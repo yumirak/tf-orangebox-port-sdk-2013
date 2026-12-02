@@ -472,7 +472,7 @@ CBaseEntity* CItem::Respawn( void )
 	UTIL_SetOrigin( this, g_pGameRules->VecItemRespawnSpot( this ) );// blip to whereever you should respawn.
 	SetAbsAngles( g_pGameRules->VecItemRespawnAngles( this ) );// set the angles.
 
-#if !defined( TF_DLL )
+#if !defined( TF_DLL ) && !defined( TF_ORANGEBOX_DLL )
 	UTIL_DropToFloor( this, MASK_SOLID );
 #endif
 

@@ -84,7 +84,7 @@ CTeamControlPoint::CTeamControlPoint()
 	m_bLocked = false;
 	m_flUnlockTime = -1;
 
-#ifdef  TF_DLL
+#if defined( TF_DLL ) || defined( TF_ORANGEBOX_DLL )
 	UseClientSideAnimation();
 #endif
 }
@@ -101,7 +101,7 @@ void CTeamControlPoint::Spawn( void )
 		m_iDefaultOwner = TEAM_UNASSIGNED;
 	}
 
-#ifdef TF_DLL
+#if defined( TF_DLL ) || defined( TF_ORANGEBOX_DLL )
 	if ( m_iszCaptureStartSound == NULL_STRING )
 	{
 		m_iszCaptureStartSound = AllocPooledString( "Hologram.Start" );
@@ -271,6 +271,9 @@ void CTeamControlPoint::Precache( void )
 #ifdef TF_DLL
 	PrecacheScriptSound( "Announcer.ControlPointContested" );
 	PrecacheScriptSound( "Announcer.ControlPointContested_Neutral" );
+#endif
+#if defined( TF_ORANGEBOX_DLL )
+	PrecacheScriptSound( "Announcer.ControlPointContested" );
 #endif
 }
 
