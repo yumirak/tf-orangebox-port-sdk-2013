@@ -50,8 +50,6 @@ private:
 	};
 	CUtlVector<healingtargeteffects_t> m_hHealingTargetEffects;
 
-	CNewParticleEffect *m_pDamageEffects;
-
 private:
 	C_ObjectDispenser( const C_ObjectDispenser & ); // not defined, not accessible
 };

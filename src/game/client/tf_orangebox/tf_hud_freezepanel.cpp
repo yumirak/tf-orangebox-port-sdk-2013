@@ -521,6 +521,7 @@ void CTFFreezePanel::UpdateCallout( void )
 			pCallout->UpdateForRagdoll();
 		}
 
+#if 0
 		// even if the callout failed, check that our ragdoll is onscreen and our killer is taunting us (for an achievement)
 		if ( GetVectorInScreenSpace( origin, iX, iY ) )
 		{
@@ -536,6 +537,7 @@ void CTFFreezePanel::UpdateCallout( void )
 				engine->ClientCmd_Unrestricted( cmd );
 			}
 		}
+#endif
 	}
 }
 

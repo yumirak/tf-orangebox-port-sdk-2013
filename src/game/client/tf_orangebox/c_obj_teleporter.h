@@ -65,8 +65,6 @@ private:
 	CNewParticleEffect			*m_pChargedLeftArmEffect;
 	CNewParticleEffect			*m_pChargedRightArmEffect;
 
-	CNewParticleEffect			*m_pDamageEffects;
-
 	CSoundPatch		*m_pSpinSound;
 
 private:

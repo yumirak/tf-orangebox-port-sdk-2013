@@ -172,7 +172,7 @@ public:
 
 	IRagdoll* GetIRagdoll() const;
 
-	void ImpactTrace( trace_t *pTrace, int iDamageType, char *pCustomImpactName );
+	void ImpactTrace( trace_t *pTrace, int iDamageType, const char *pCustomImpactName );
 
 	void ClientThink( void );
 	void StartFadeOut( float fDelay );
@@ -301,7 +301,7 @@ void C_TFRagdoll::SetupWeights( const matrix3x4_t *pBoneToWorld, int nFlexWeight
 //			iDamageType - 
 //			*pCustomImpactName - 
 //-----------------------------------------------------------------------------
-void C_TFRagdoll::ImpactTrace( trace_t *pTrace, int iDamageType, char *pCustomImpactName )
+void C_TFRagdoll::ImpactTrace( trace_t *pTrace, int iDamageType, const char *pCustomImpactName )
 {
 	VPROF( "C_TFRagdoll::ImpactTrace" );
 	IPhysicsObject *pPhysicsObject = VPhysicsGetObject();
@@ -1021,6 +1021,8 @@ C_TFPlayer::C_TFPlayer() :
 	m_bWaterExitEffectActive = false;
 
 	m_bUpdateObjectHudState = false;
+
+	m_flChangeClassTime = 0.f;
 }
 
 C_TFPlayer::~C_TFPlayer()
@@ -1204,6 +1206,8 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 	
 	BaseClass::OnDataChanged( updateType );
 
+	UpdateVisibility();
+
 	if ( updateType == DATA_UPDATE_CREATED )
 	{
 		SetNextClientThink( CLIENT_THINK_ALWAYS );
@@ -1335,6 +1339,8 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 
 		if ( !IsPlayerClass(m_iOldClass) )
 		{
+			m_flChangeClassTime = gpGlobals->curtime;
+
 			IGameEvent *event = gameeventmanager->CreateEvent( "localplayer_changeclass" );
 			if ( event )
 			{
@@ -1713,6 +1719,10 @@ void C_TFPlayer::TurnOnTauntCam( void )
 	m_TauntCameraData.m_vecHullMax.Init( 9.0f, 9.0f, 9.0f );
 
 	QAngle vecCameraOffset( tf_tauntcam_pitch.GetFloat(), tf_tauntcam_yaw.GetFloat(), tf_tauntcam_dist.GetFloat() );
+
+	g_ThirdPersonManager.SetDesiredCameraOffset( Vector( tf_tauntcam_dist.GetFloat(), 0.0f, 0.0f ) );
+	g_ThirdPersonManager.SetOverridingThirdPerson( true );
+
 	::input->CAM_ToThirdPerson();
 	ThirdPersonSwitch( true );
 	::input->CAM_SetCameraThirdData( &m_TauntCameraData, vecCameraOffset );
@@ -1731,11 +1741,12 @@ void C_TFPlayer::TurnOffTauntCam( void )
 	if ( !IsLocalPlayer() )
 		return;	
 
-	Vector vecOffset;
-	::input->CAM_GetCameraOffset( vecOffset );
+	Vector vecOffset = g_ThirdPersonManager.GetCameraOffsetAngles();
 	tf_tauntcam_pitch.SetValue( vecOffset[PITCH] - m_angTauntPredViewAngles[PITCH] );
 	tf_tauntcam_yaw.SetValue( vecOffset[YAW] - m_angTauntPredViewAngles[YAW] );
 
+	g_ThirdPersonManager.SetDesiredCameraOffset( vec3_origin );
+	g_ThirdPersonManager.SetOverridingThirdPerson( false );
 	::input->CAM_ToFirstPerson();
 	ThirdPersonSwitch( false );
 	::input->CAM_SetCameraThirdData( NULL, vec3_angle );
@@ -2549,7 +2560,7 @@ void C_TFPlayer::CalcDeathCamView(Vector& eyeOrigin, QAngle& eyeAngles, float& f
 	interpolation = SimpleSpline( interpolation );
 
 	m_flObserverChaseDistance += gpGlobals->frametime*48.0f;
-	m_flObserverChaseDistance = clamp( m_flObserverChaseDistance, 16, CHASE_CAM_DISTANCE );
+	m_flObserverChaseDistance = clamp( m_flObserverChaseDistance, CHASE_CAM_DISTANCE_MIN, CHASE_CAM_DISTANCE_MAX );
 
 	QAngle aForward = eyeAngles = EyeAngles();
 	Vector origin = EyePosition();			

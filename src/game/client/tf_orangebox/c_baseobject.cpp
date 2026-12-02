@@ -73,6 +73,8 @@ C_BaseObject::C_BaseObject(  )
 	m_damageLevel = BUILDING_DAMAGE_LEVEL_NONE;
 
 	m_iLastPlacementPosValid = -1;
+
+	m_hDamageEffects = NULL;
 }
 
 //-----------------------------------------------------------------------------
@@ -643,7 +645,7 @@ const char *C_BaseObject::GetTargetDescription( void ) const
 //-----------------------------------------------------------------------------
 // Purpose: Get a text description for the object target (more verbose)
 //-----------------------------------------------------------------------------
-char *C_BaseObject::GetIDString( void )
+const char *C_BaseObject::GetIDString( void )
 {
 	m_szIDString[0] = 0;
 	RecalculateIDString();

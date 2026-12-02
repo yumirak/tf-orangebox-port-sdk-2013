@@ -45,7 +45,6 @@ END_RECV_TABLE()
 //-----------------------------------------------------------------------------
 C_ObjectSentrygun::C_ObjectSentrygun()
 {
-	m_pDamageEffects = NULL;
 	m_iOldUpgradeLevel = 0;
 	m_iMaxAmmoShells = SENTRYGUN_MAX_SHELLS_1;
 }
@@ -420,10 +419,10 @@ CStudioHdr *C_ObjectSentrygun::OnNewModel( void )
 //-----------------------------------------------------------------------------
 void C_ObjectSentrygun::UpdateDamageEffects( BuildingDamageLevel_t damageLevel )
 {
-	if ( m_pDamageEffects )
+	if ( m_hDamageEffects )
 	{
-		m_pDamageEffects->StopEmission( false, false );
-		m_pDamageEffects = NULL;
+		m_hDamageEffects->StopEmission( false, false );
+		m_hDamageEffects = NULL;
 	}
 
 	const char *pszEffect = "";
@@ -453,11 +452,11 @@ void C_ObjectSentrygun::UpdateDamageEffects( BuildingDamageLevel_t damageLevel )
 		{
 		case 1:
 		case 2:
-			m_pDamageEffects = ParticleProp()->Create( pszEffect, PATTACH_POINT_FOLLOW, "build_point_0" );
+			m_hDamageEffects = ParticleProp()->Create( pszEffect, PATTACH_POINT_FOLLOW, "build_point_0" );
 			break;
 
 		case 3:
-			m_pDamageEffects = ParticleProp()->Create( pszEffect, PATTACH_POINT_FOLLOW, "sentrydamage" );
+			m_hDamageEffects = ParticleProp()->Create( pszEffect, PATTACH_POINT_FOLLOW, "sentrydamage" );
 			break;
 		}		
 	}
@@ -487,13 +486,13 @@ void C_ObjectSentrygun::DebugDamageParticles( void )
 	BuildingDamageLevel_t damageLevel = CalculateDamageLevel();
 	Msg( "Damage Level %d\n", (int)damageLevel );
 
-	if ( m_pDamageEffects )
+	if ( m_hDamageEffects )
 	{
-		Msg( "m_pDamageEffects is valid\n" );
+		Msg( "m_hDamageEffects is valid\n" );
 	}
 	else
 	{
-		Msg( "m_pDamageEffects is NULL\n" );
+		Msg( "m_hDamageEffects is NULL\n" );
 	}
 
 	// print all particles owned by particleprop

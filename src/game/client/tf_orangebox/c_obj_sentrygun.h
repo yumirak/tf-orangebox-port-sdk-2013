@@ -82,8 +82,6 @@ private:
 
 	int m_iKills;
 
-	CNewParticleEffect *m_pDamageEffects;
-
 	int m_iPlacementBodygroup;
 
 	int m_iOldBodygroups;

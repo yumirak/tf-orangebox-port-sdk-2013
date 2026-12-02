@@ -63,8 +63,6 @@ C_ObjectDispenser::C_ObjectDispenser()
 {
 	m_bUpdateHealingTargets = false;
 	m_bPlayingSound = false;
-
-	m_pDamageEffects = NULL;
 }
 
 C_ObjectDispenser::~C_ObjectDispenser()
@@ -204,10 +202,10 @@ void C_ObjectDispenser::UpdateEffects( void )
 //-----------------------------------------------------------------------------
 void C_ObjectDispenser::UpdateDamageEffects( BuildingDamageLevel_t damageLevel )
 {
-	if ( m_pDamageEffects )
+	if ( m_hDamageEffects )
 	{
-		m_pDamageEffects->StopEmission( false, false );
-		m_pDamageEffects = NULL;
+		m_hDamageEffects->StopEmission( false, false );
+		m_hDamageEffects = NULL;
 	}
 
 	const char *pszEffect = "";
@@ -233,7 +231,7 @@ void C_ObjectDispenser::UpdateDamageEffects( BuildingDamageLevel_t damageLevel )
 
 	if ( Q_strlen(pszEffect) > 0 )
 	{
-		m_pDamageEffects = ParticleProp()->Create( pszEffect, PATTACH_ABSORIGIN );
+		m_hDamageEffects = ParticleProp()->Create( pszEffect, PATTACH_ABSORIGIN );
 	}
 }
 

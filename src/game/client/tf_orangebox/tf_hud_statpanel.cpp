@@ -476,13 +476,19 @@ bool CTFStatPanel::ReadStats( void )
 		CDmxElement *pClass = aClassStatsList[ i ];
 		ClassStats_t &stat = m_aClassStats[ i ];
 
-		pClass->UnpackIntoStructure( &stat, s_ClassStatsUnpack );
+		pClass->UnpackIntoStructure( &stat, sizeof( stat ), s_ClassStatsUnpack );
 
 		CDmxElement *pAccumulated = pClass->GetValue< CDmxElement * >( "accumulated" );
-		pAccumulated->UnpackIntoStructure( &stat.accumulated, s_RoundStatsUnpack );
+		if ( pAccumulated )
+		{
+			pAccumulated->UnpackIntoStructure( &stat.accumulated, sizeof( stat.accumulated ), s_RoundStatsUnpack );
+		}
 
 		CDmxElement *pMax = pClass->GetValue< CDmxElement * >( "max" );
-		pMax->UnpackIntoStructure( &stat.max, s_RoundStatsUnpack );
+		if ( pMax )
+		{
+			pMax->UnpackIntoStructure( &stat.max, sizeof( stat.max ), s_RoundStatsUnpack );
+		}
 	}
 
 	CleanupDMX( pPlayerStats );
@@ -492,14 +498,14 @@ bool CTFStatPanel::ReadStats( void )
 	// check file CRC and steam ID to see if we think this file has not been tampered with
 	int iCRC = CalcCRC( iSteamID );
 	// does file CRC match CRC generated from file data, and is there a Steam ID in the file
-	if ( ( iCRC == iCRCFile ) && ( iSteamID > 0 ) ) 
-	{		
+	if ( ( iCRC == iCRCFile ) && ( iSteamID > 0 ) && steamapicontext->SteamUser() )
+	{
 		// does the file Steam ID match current Steam ID (so you can't hand around files)
-		/*CSteamID steamID = SteamUser()->GetSteamID();
+		CSteamID steamID = steamapicontext->SteamUser()->GetSteamID();
 		if ( steamID.GetAccountID() == (uint32) iSteamID )
 		{
 			m_bLocalFileTrusted = true;
-		}*/
+		}
 	}
 
 	m_bStatsChanged = false;

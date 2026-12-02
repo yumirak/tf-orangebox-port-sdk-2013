@@ -43,6 +43,8 @@ $Project "Client (TF)"
 		$File	"$SRCDIR\game\shared\teamplay_round_timer.h"
 		$File	"TeamBitmapImage.cpp"
 		$File	"voice_menu.cpp"
+		$File	"c_team_train_watcher.cpp"
+		$File	"c_team_train_watcher.h"
 
 		$Folder	"TF"
 		{
@@ -142,8 +144,8 @@ $Project "Client (TF)"
 			$File	"$GAMENAME\tf_hud_winpanel.h"
 			$File	"$GAMENAME\vgui\tf_imagepanel.cpp"
 			$File	"$GAMENAME\vgui\tf_imagepanel.h"
-			$File	"$GAMENAME\vgui\tf_modelpanel.cpp"
-			$File	"$GAMENAME\vgui\tf_modelpanel.h"
+			$File	"$GAMENAME\vgui\tf_modelpanel.cpp" [$TF_UNUSED] // replaced by basemodelpanel
+			$File	"$GAMENAME\vgui\tf_modelpanel.h" [$TF_UNUSED]
 			$File	"$GAMENAME\tf_input_main.cpp"
 			$File	"$GAMENAME\tf_presence.cpp"
 			$File	"$GAMENAME\tf_presence.h"

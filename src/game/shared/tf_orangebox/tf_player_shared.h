@@ -47,12 +47,15 @@ class CTFPlayer;
 // Damage storage for crit multiplier calculation
 class CTFDamageEvent
 {
-	DECLARE_EMBEDDED_NETWORKVAR()
 #ifdef CLIENT_DLL
-	DECLARE_CLIENTCLASS_NOBASE();
+	// This redundantly declares friendship which leads to gcc warnings.
+	//DECLARE_CLIENTCLASS_NOBASE();
 #else
-	DECLARE_SERVERCLASS_NOBASE();
+public:
+	// This redundantly declares friendship which leads to gcc warnings.
+	//DECLARE_SERVERCLASS_NOBASE();
 #endif
+	DECLARE_EMBEDDED_NETWORKVAR();
 
 public:
 	float flDamage;
@@ -113,6 +116,7 @@ public:
 
 	int		GetMaxBuffedHealth( void );
 
+	bool	ShouldSuppressPrediction( void ) { return false; }
 #ifdef CLIENT_DLL
 	// This class only receives calls for these from C_TFPlayer, not
 	// natively from the networking system

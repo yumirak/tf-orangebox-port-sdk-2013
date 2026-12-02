@@ -40,7 +40,6 @@ C_ObjectTeleporter::C_ObjectTeleporter()
 	m_pDirectionEffect = NULL;
 	m_pChargedLeftArmEffect = NULL;
 	m_pChargedRightArmEffect = NULL;
-	m_pDamageEffects = NULL;
 
 	m_iDirectionArrowPoseParam = 0;
 
@@ -387,10 +386,10 @@ void C_ObjectTeleporter::GetTargetIDDataString( wchar_t *sDataString, int iMaxLe
 //-----------------------------------------------------------------------------
 void C_ObjectTeleporter::UpdateDamageEffects( BuildingDamageLevel_t damageLevel )
 {
-	if ( m_pDamageEffects )
+	if ( m_hDamageEffects )
 	{
-		m_pDamageEffects->StopEmission( false, false );
-		m_pDamageEffects = NULL;
+		m_hDamageEffects->StopEmission( false, false );
+		m_hDamageEffects = NULL;
 	}
 
 	const char *pszEffect = "";
@@ -416,7 +415,7 @@ void C_ObjectTeleporter::UpdateDamageEffects( BuildingDamageLevel_t damageLevel 
 
 	if ( Q_strlen(pszEffect) > 0 )
 	{
-		m_pDamageEffects = ParticleProp()->Create( pszEffect, PATTACH_ABSORIGIN );
+		m_hDamageEffects = ParticleProp()->Create( pszEffect, PATTACH_ABSORIGIN );
 	}
 }
 

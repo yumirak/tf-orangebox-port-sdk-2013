@@ -295,6 +295,7 @@ public:
 
 // Called by shared code.
 public:
+	float GetClassChangeTime() const { return m_flChangeClassTime; }
 
 	void DoAnimationEvent( PlayerAnimEvent_t event, int nData = 0 );
 
@@ -351,6 +352,7 @@ public:
 	CHandle<C_PlayerAttachedModel>	m_hPartyHat;
 
 private:
+	float			m_flChangeClassTime;
 
 	float m_flWaterImpactTime;
 

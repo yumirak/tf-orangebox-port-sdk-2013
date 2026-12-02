@@ -66,7 +66,7 @@ public:
 	virtual	void	SetupAttachedVersion( void ) { return; }
 
 	virtual const char	*GetTargetDescription( void ) const;
-	virtual char	*GetIDString( void );
+	virtual const char	*GetIDString( void );
 	virtual bool	IsValidIDTarget( void );
 
 	virtual void	GetTargetIDString( wchar_t *sIDString, int iMaxLenInBytes );
@@ -201,6 +201,8 @@ protected:
 	BuildingDamageLevel_t m_damageLevel;
 
 	Vector m_vecBuildOrigin;
+
+	HPARTICLEFFECT	m_hDamageEffects;
 
 private:
 	enum
