@@ -8,6 +8,9 @@ $Macro SRCDIR		"..\.."
 $Macro GAMENAME 	"tf_orangebox"
 
 $Include "$SRCDIR\game\server\server_base.vpc"
+$Include "$SRCDIR\game\server\nav_mesh.vpc"
+
+$Conditional NEXT_BOT "1"
 
 $Linux
 {
@@ -20,6 +23,7 @@ $Configuration
 	{
 		$AdditionalIncludeDirectories	"$BASE;$SRCDIR\game\shared\hl2;.\$GAMENAME\;.\$GAMENAME\vgui;$SRCDIR\statemachine;$SRCDIR\game\shared\Multiplayer;$SRCDIR\game\shared\$GAMENAME\"
 		$PreprocessorDefinitions		"$BASE;TF_ORANGEBOX_DLL"
+		$PreprocessorDefinitions		"$BASE;NEXT_BOT" [$NEXT_BOT]
 	}
 }
 
@@ -242,8 +246,329 @@ $Project "Server (TF)"
 				$File	"$SRCDIR\game\shared\$GAMENAME\tf_weaponbase_rocket.cpp"
 				$File	"$SRCDIR\game\shared\$GAMENAME\tf_weaponbase_rocket.h"
 			}
+
+			$Folder	"Bot" [$NEXT_BOT]
+			{
+				$Folder	"Behavior"
+				{
+					$File	"$GAMENAME\bot\behavior\tf_bot_behavior.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_behavior.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_tactical_monitor.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_tactical_monitor.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_scenario_monitor.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_scenario_monitor.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_attack.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_attack.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_seek_and_destroy.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_seek_and_destroy.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_retreat_to_cover.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_retreat_to_cover.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_melee_attack.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_melee_attack.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_approach_object.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_approach_object.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_get_health.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_get_health.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_get_ammo.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_get_ammo.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_dead.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_dead.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_move_to_vantage_point.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_move_to_vantage_point.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_taunt.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_taunt.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_use_teleporter.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_use_teleporter.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_destroy_enemy_sentry.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_destroy_enemy_sentry.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_escort.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_escort.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_use_item.cpp"
+					$File	"$GAMENAME\bot\behavior\tf_bot_use_item.h"
+					$File	"$GAMENAME\bot\behavior\tf_bot_mvm_deploy_bomb.cpp" [$TF_MVM_MODE] // NOT YET IMPLEMENTED
+					$File	"$GAMENAME\bot\behavior\tf_bot_mvm_deploy_bomb.h" [$TF_MVM_MODE] // NOT YET IMPLEMENTED
+
+					$Folder	"Scenario"
+					{
+						$Folder	"CapturePoint"
+						{
+							$File	"$GAMENAME\bot\behavior\scenario\capture_point\tf_bot_capture_point.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_point\tf_bot_capture_point.h"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_point\tf_bot_defend_point.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_point\tf_bot_defend_point.h"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_point\tf_bot_defend_point_block_capture.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_point\tf_bot_defend_point_block_capture.h"
+						}
+
+						$Folder	"Payload" [$TF_PAYLOAD_MODE] // NOT YET IMPLEMENTED
+						{
+							$File	"$GAMENAME\bot\behavior\scenario\payload\tf_bot_payload_push.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\payload\tf_bot_payload_push.h"
+							$File	"$GAMENAME\bot\behavior\scenario\payload\tf_bot_payload_block.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\payload\tf_bot_payload_block.h"
+							$File	"$GAMENAME\bot\behavior\scenario\payload\tf_bot_payload_guard.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\payload\tf_bot_payload_guard.h"
+						}
+
+						$Folder	"Raid" [$TF_RAID_MODE] // NOT USED
+						{
+							$File	"$GAMENAME\bot\behavior\scenario\raid\tf_bot_wander.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\raid\tf_bot_wander.h"
+							$File	"$GAMENAME\bot\behavior\scenario\raid\tf_bot_companion.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\raid\tf_bot_companion.h"
+							$File	"$GAMENAME\bot\behavior\scenario\raid\tf_bot_mob_rush.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\raid\tf_bot_mob_rush.h"
+							$File	"$GAMENAME\bot\behavior\scenario\raid\tf_bot_squad_attack.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\raid\tf_bot_squad_attack.h"
+							$File	"$GAMENAME\bot\behavior\scenario\raid\tf_bot_guard_area.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\raid\tf_bot_guard_area.h"
+						}
+
+						$Folder	"CreepWave" [$TF_RAID_MODE] // NOT USED
+						{
+							$File	"$GAMENAME\bot\behavior\scenario\creep_wave\tf_bot_creep_wave.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\creep_wave\tf_bot_creep_wave.h"
+						}
+
+						$Folder	"CaptureTheFlag"
+						{
+							$File	"$GAMENAME\bot\behavior\scenario\capture_the_flag\tf_bot_fetch_flag.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_the_flag\tf_bot_fetch_flag.h"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_the_flag\tf_bot_deliver_flag.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_the_flag\tf_bot_deliver_flag.h"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_the_flag\tf_bot_escort_flag_carrier.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_the_flag\tf_bot_escort_flag_carrier.h"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_the_flag\tf_bot_attack_flag_defenders.cpp"
+							$File	"$GAMENAME\bot\behavior\scenario\capture_the_flag\tf_bot_attack_flag_defenders.h"
+						}
+					}
+
+					$Folder	"Engineer"
+					{
+						$Folder	"MvMEngineer" [$TF_MVM_MODE] // NOT YET IMPLEMENTED
+						{
+							$File	"$GAMENAME\bot\behavior\engineer\mvm_engineer\tf_bot_mvm_engineer_idle.cpp"
+							$File	"$GAMENAME\bot\behavior\engineer\mvm_engineer\tf_bot_mvm_engineer_idle.h"
+							$File	"$GAMENAME\bot\behavior\engineer\mvm_engineer\tf_bot_mvm_engineer_build_sentry.cpp"
+							$File	"$GAMENAME\bot\behavior\engineer\mvm_engineer\tf_bot_mvm_engineer_build_sentry.h"
+							$File	"$GAMENAME\bot\behavior\engineer\mvm_engineer\tf_bot_mvm_engineer_build_teleporter.cpp"
+							$File	"$GAMENAME\bot\behavior\engineer\mvm_engineer\tf_bot_mvm_engineer_build_teleporter.h"
+							$File	"$GAMENAME\bot\behavior\engineer\mvm_engineer\tf_bot_mvm_engineer_teleport_spawn.cpp"
+							$File	"$GAMENAME\bot\behavior\engineer\mvm_engineer\tf_bot_mvm_engineer_teleport_spawn.h"
+						}
+
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_build.cpp"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_build.h"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_move_to_build.cpp"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_move_to_build.h"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_build_teleport_entrance.cpp"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_build_teleport_entrance.h"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_build_teleport_exit.cpp"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_build_teleport_exit.h"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_build_sentrygun.cpp"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_build_sentrygun.h"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_build_dispenser.cpp"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_build_dispenser.h"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_building.cpp"
+						$File	"$GAMENAME\bot\behavior\engineer\tf_bot_engineer_building.h"
+					}
+
+					$Folder	"Medic"
+					{
+						$File	"$GAMENAME\bot\behavior\medic\tf_bot_medic_heal.cpp"
+						$File	"$GAMENAME\bot\behavior\medic\tf_bot_medic_heal.h"
+						$File	"$GAMENAME\bot\behavior\medic\tf_bot_medic_retreat.cpp"
+						$File	"$GAMENAME\bot\behavior\medic\tf_bot_medic_retreat.h"
+					}
+
+					$Folder	"Sniper"
+					{
+						$File	"$GAMENAME\bot\behavior\sniper\tf_bot_sniper_attack.cpp"
+						$File	"$GAMENAME\bot\behavior\sniper\tf_bot_sniper_attack.h"
+						$File	"$GAMENAME\bot\behavior\sniper\tf_bot_sniper_lurk.cpp"
+						$File	"$GAMENAME\bot\behavior\sniper\tf_bot_sniper_lurk.h"
+					}
+
+					$Folder	"Spy"
+					{
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_infiltrate.cpp"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_infiltrate.h"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_backstab.cpp"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_backstab.h"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_sap.cpp"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_sap.h"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_escape.cpp"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_escape.h"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_attack.cpp"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_attack.h"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_leave_spawn_room.cpp" [$TF_MVM_MODE]
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_leave_spawn_room.h" [$TF_MVM_MODE]
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_lurk.cpp"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_lurk.h"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_hide.cpp"
+						$File	"$GAMENAME\bot\behavior\spy\tf_bot_spy_hide.h"
+					}
+
+					$Folder	"Demoman"
+					{
+						$File	"$GAMENAME\bot\behavior\demoman\tf_bot_prepare_stickybomb_trap.cpp"
+						$File	"$GAMENAME\bot\behavior\demoman\tf_bot_prepare_stickybomb_trap.h"
+						$File	"$GAMENAME\bot\behavior\demoman\tf_bot_stickybomb_sentrygun.cpp"
+						$File	"$GAMENAME\bot\behavior\demoman\tf_bot_stickybomb_sentrygun.h"
+					}
+
+					$Folder	"NavEntities"
+					{
+						$File	"$GAMENAME\bot\behavior\nav_entities\tf_bot_nav_ent_move_to.cpp"
+						$File	"$GAMENAME\bot\behavior\nav_entities\tf_bot_nav_ent_move_to.h"
+						$File	"$GAMENAME\bot\behavior\nav_entities\tf_bot_nav_ent_wait.cpp"
+						$File	"$GAMENAME\bot\behavior\nav_entities\tf_bot_nav_ent_wait.h"
+						$File	"$GAMENAME\bot\behavior\nav_entities\tf_bot_nav_ent_destroy_entity.cpp"
+						$File	"$GAMENAME\bot\behavior\nav_entities\tf_bot_nav_ent_destroy_entity.h"
+					}
+
+					$Folder "Training"
+					{
+						$File	"$GAMENAME\bot\behavior\training\tf_bot_training.cpp"
+						$File	"$GAMENAME\bot\behavior\training\tf_bot_training.h"
+					}
+
+					$Folder "Missions" [$TF_UNUSED]
+					{
+						$File	"$GAMENAME\bot\behavior\missions\tf_bot_mission_destroy_sentries.cpp"
+						$File	"$GAMENAME\bot\behavior\missions\tf_bot_mission_destroy_sentries.h"
+						$File	"$GAMENAME\bot\behavior\missions\tf_bot_mission_reprogrammed.cpp"
+						$File	"$GAMENAME\bot\behavior\missions\tf_bot_mission_reprogrammed.h"
+						$File	"$GAMENAME\bot\behavior\missions\tf_bot_mission_suicide_bomber.cpp"
+						$File	"$GAMENAME\bot\behavior\missions\tf_bot_mission_suicide_bomber.h"
+					}
+
+					$Folder "Squad"
+					{
+						$File	"$GAMENAME\bot\behavior\squad\tf_bot_escort_squad_leader.cpp"
+						$File	"$GAMENAME\bot\behavior\squad\tf_bot_escort_squad_leader.h"
+					}
+				}
+
+				$Folder "MapEntities"
+				{
+						$File	"$GAMENAME\bot\map_entities\tf_bot_generator.cpp"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_generator.h"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_proxy.cpp"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_proxy.h"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_hint_engineer_nest.cpp"	[$TF_MVM_MODE]
+						$File	"$GAMENAME\bot\map_entities\tf_bot_hint_engineer_nest.h"	[$TF_MVM_MODE]
+						$File	"$GAMENAME\bot\map_entities\tf_bot_hint_sentrygun.cpp"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_hint_sentrygun.h"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_hint_teleporter_exit.cpp"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_hint_teleporter_exit.h"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_hint_entity.cpp"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_hint_entity.h"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_roster.cpp"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_roster.h"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_hint.cpp"
+						$File	"$GAMENAME\bot\map_entities\tf_bot_hint.h"
+						$File	"$GAMENAME\bot\map_entities\tf_spawner_boss.cpp"
+						$File	"$GAMENAME\bot\map_entities\tf_spawner_boss.h"
+						$File	"$GAMENAME\bot\map_entities\tf_spawner.cpp"
+						$File	"$GAMENAME\bot\map_entities\tf_spawner.h"
+				}
+
+				$File	"$GAMENAME\bot\tf_bot.cpp"
+				$File	"$GAMENAME\bot\tf_bot.h"
+				$File	"$GAMENAME\bot\tf_bot_manager.cpp"
+				$File	"$GAMENAME\bot\tf_bot_manager.h"
+				$File	"$GAMENAME\bot\tf_bot_vision.cpp"
+				$File	"$GAMENAME\bot\tf_bot_vision.h"
+				$File	"$GAMENAME\bot\tf_bot_body.cpp"
+				$File	"$GAMENAME\bot\tf_bot_body.h"
+				$File	"$GAMENAME\bot\tf_bot_squad.cpp"
+				$File	"$GAMENAME\bot\tf_bot_squad.h"
+				$File	"$GAMENAME\bot\tf_bot_locomotion.cpp"
+				$File	"$GAMENAME\bot\tf_bot_locomotion.h"
+			}
+
+			$Folder "NavMesh" [$NEXT_BOT]
+			{
+				$File	"$GAMENAME\nav_mesh\tf_nav_mesh.h"
+				$File	"$GAMENAME\nav_mesh\tf_nav_mesh.cpp"
+				$File	"$GAMENAME\nav_mesh\tf_nav_mesh_edit.h"
+				$File	"$GAMENAME\nav_mesh\tf_nav_mesh_edit.cpp"
+				$File	"$GAMENAME\nav_mesh\tf_nav_area.h"
+				$File	"$GAMENAME\nav_mesh\tf_nav_area.cpp"
+				$File	"$GAMENAME\nav_mesh\tf_path_follower.h"
+				$File	"$GAMENAME\nav_mesh\tf_path_follower.cpp"
+				$File	"$GAMENAME\nav_mesh\tf_nav_interface.cpp"
+			}
 		}
 		
+		$Folder "NextBot" [$NEXT_BOT]
+		{
+			$File	"NextBot\NextBot.cpp"
+			$File	"NextBot\NextBot.h"
+			$File	"NextBot\NextBotBehavior.h"
+			$File	"NextBot\NextBotManager.cpp"
+			$File	"NextBot\NextBotManager.h"
+			$File	"NextBot\NextBotUtil.h"
+			$File	"NextBot\NextBotKnownEntity.h"
+			$File	"NextBot\NextBotGroundLocomotion.cpp"
+			$File	"NextBot\NextBotGroundLocomotion.h"
+			$File	"NextBot\simple_bot.cpp"
+			$File	"NextBot\simple_bot.h"
+
+			$Folder "NextBotInterfaces"
+			{
+				$File	"NextBot\NextBotBodyInterface.cpp"
+				$File	"NextBot\NextBotBodyInterface.h"
+				$File	"NextBot\NextBotComponentInterface.cpp"
+				$File	"NextBot\NextBotComponentInterface.h"
+				$File	"NextBot\NextBotEventResponderInterface.h"
+				$File	"NextBot\NextBotHearingInterface.h"
+				$File	"NextBot\NextBotIntentionInterface.cpp"
+				$File	"NextBot\NextBotIntentionInterface.h"
+				$File	"NextBot\NextBotInterface.cpp"
+				$File	"NextBot\NextBotInterface.h"
+				$File	"NextBot\NextBotLocomotionInterface.cpp"
+				$File	"NextBot\NextBotLocomotionInterface.h"
+				$File	"NextBot\NextBotVisionInterface.cpp"
+				$File	"NextBot\NextBotVisionInterface.h"
+				$File	"NextBot\NextBotContextualQueryInterface.h"
+			}
+
+			$Folder "NextBotPath"
+			{
+				$File	"NextBot\Path\NextBotChasePath.cpp"
+				$File	"NextBot\Path\NextBotChasePath.h"
+				$File	"NextBot\Path\NextBotRetreatPath.h"
+				$File	"NextBot\Path\NextBotPath.cpp"
+				$File	"NextBot\Path\NextBotPath.h"
+				$File	"NextBot\Path\NextBotPathFollow.cpp"
+				$File	"NextBot\Path\NextBotPathFollow.h"
+			}
+
+			$Folder "NextBotPlayer"
+			{
+				$File	"NextBot\Player\NextBotPlayerBody.cpp"
+				$File	"NextBot\Player\NextBotPlayerBody.h"
+				$File	"NextBot\Player\NextBotPlayerLocomotion.cpp"
+				$File	"NextBot\Player\NextBotPlayerLocomotion.h"
+				$File	"NextBot\Player\NextBotPlayer.cpp"
+				$File	"NextBot\Player\NextBotPlayer.h"
+			}
+
+			$Folder "NextBotCommonBehaviors"
+			{
+				$File	"NextBot\Behavior\BehaviorBackUp.h"
+				$File	"NextBot\Behavior\BehaviorMoveTo.h"
+			}
+
+			$Folder "NextBotNavMeshEntities"
+			{
+				$File	"NextBot\NavMeshEntities\func_nav_prerequisite.cpp"
+				$File	"NextBot\NavMeshEntities\func_nav_prerequisite.h"
+			}
+		}
+
 		$Folder	"IFM"
 		{
 			$File	"$SRCDIR\game\shared\weapon_ifmbase.cpp"

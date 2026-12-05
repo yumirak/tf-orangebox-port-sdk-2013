@@ -16,10 +16,21 @@
 #include "tf_gamerules.h"
 #include "ammodef.h"
 
+#ifdef NEXT_BOT
+#include "bot/map_entities/tf_bot_hint_sentrygun.h"
+#include "bot/tf_bot.h"
+#include "nav_mesh/tf_nav_mesh.h"
+#include "nav_pathfind.h"
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
 extern bool IsInCommentaryMode();
+
+#ifdef NEXT_BOT
+extern ConVar tf_nav_in_combat_range;
+#endif
 
 // Ground placed version
 #define SENTRY_MODEL_PLACEMENT			"models/buildables/sentry1_blueprint.mdl"
@@ -650,7 +661,7 @@ bool CObjectSentrygun::FindTarget()
 	// If we have an enemy get his minimum distance to check against.
 	Vector vecSegment;
 	Vector vecTargetCenter;
-	float flMinDist2 = 1100.0f * 1100.0f;
+	float flMinDist2 = SENTRY_MAX_RANGE * SENTRY_MAX_RANGE;
 	CBaseEntity *pTargetCurrent = NULL;
 	CBaseEntity *pTargetOld = m_hEnemy.Get();
 	float flOldTargetDist2 = FLT_MAX;
@@ -809,6 +820,16 @@ void CObjectSentrygun::FoundTarget( CBaseEntity *pTarget, const Vector &vecSound
 			CSingleUserRecipientFilter singleFilter( pPlayer );
 			EmitSound( singleFilter, entindex(), "Building_Sentrygun.AlertTarget" );
 			filter.RemoveRecipient( pPlayer );
+
+#ifdef NEXT_BOT
+			// if the target is a bot, alert it
+			CTFBot *bot = ToTFBot( pPlayer );
+			if ( bot )
+			{
+				bot->GetVisionInterface()->AddKnownEntity( this );
+				bot->RememberEnemySentry( this, bot->GetAbsOrigin() );
+			}
+#endif
 		}
 
 		EmitSound( filter, entindex(), "Building_Sentrygun.Alert" );
@@ -1030,6 +1051,11 @@ bool CObjectSentrygun::Fire()
 
 		FireBullets( info );
 
+#ifdef NEXT_BOT
+		// sentry gun fire 'heats up' the nav mesh around it
+		UpdateNavMeshCombatStatus();
+#endif
+
 		//NDebugOverlay::Line( vecSrc, vecSrc + vecAimDir * 1000, 255, 0, 0, false, 0.1 );
 
 		CEffectData data;
@@ -1073,6 +1099,9 @@ bool CObjectSentrygun::Fire()
 		EmitSound( "Building_Sentrygun.Empty" );
 		m_flNextAttack = gpGlobals->curtime + 0.2;
 	}
+
+	// note when we last fired at en enemy (or tried to)
+	m_timeSinceLastFired.Start();
 
 	return true;
 }
@@ -1387,6 +1416,30 @@ int CObjectSentrygun::OnTakeDamage( const CTakeDamageInfo &info )
 //-----------------------------------------------------------------------------
 void CObjectSentrygun::Killed( const CTakeDamageInfo &info )
 {
+#ifdef NEXT_BOT
+	// find nearby sentry hint
+	if ( TFGameRules() && TFGameRules()->IsInTraining() )
+	{
+		CTFBotHintSentrygun *sentryHint;
+		for( sentryHint = static_cast< CTFBotHintSentrygun * >( gEntList.FindEntityByClassname( NULL, "bot_hint_sentrygun" ) );
+			sentryHint;
+			sentryHint = static_cast< CTFBotHintSentrygun * >( gEntList.FindEntityByClassname( sentryHint, "bot_hint_sentrygun" ) ) )
+		{
+			if ( sentryHint->IsEnabled() && sentryHint->InSameTeam( this ) )
+			{
+				Vector toMe = GetAbsOrigin() - sentryHint->GetAbsOrigin();
+				float dist2 = toMe.LengthSqr();
+				if ( dist2 < 1.0f )
+				{
+					sentryHint->OnSentryGunDestroyed( this );
+					sentryHint->DecrementUseCount();
+					break;
+				}
+			}
+		}
+	}
+#endif
+
 	// do normal handling
 	BaseClass::Killed( info );
 }
@@ -1429,6 +1482,37 @@ void CObjectSentrygun::SetModel( const char *pModel )
 
 	ResetSequenceInfo();
 }
+
+#ifdef NEXT_BOT
+//-----------------------------------------------------------------------------
+void CObjectSentrygun::UpdateNavMeshCombatStatus( void )
+{
+	// mark region as 'in combat'
+	if ( m_inCombatThrottleTimer.IsElapsed() )
+	{
+		// important to keep this at one second, so rate cvars make sense (units/sec)
+		m_inCombatThrottleTimer.Start( 1.0f );
+
+		UpdateLastKnownArea();
+
+		// only search up/down StepHeight as a cheap substitute for line of sight
+		CUtlVector< CNavArea * > nearbyAreaVector;
+		CollectSurroundingAreas( &nearbyAreaVector, GetLastKnownArea(), tf_nav_in_combat_range.GetFloat(), StepHeight, StepHeight );
+
+		for( int i=0; i<nearbyAreaVector.Count(); ++i )
+		{
+			CTFNavArea *area = static_cast< CTFNavArea * >( nearbyAreaVector[i] );
+
+			// hacky - we want sentry gunfire to immediately heat the area since it is so dangerous
+			area->OnCombat();
+			area->OnCombat();
+			area->OnCombat();
+			area->OnCombat();
+			area->OnCombat();
+		}
+	}
+}
+#endif
 
 LINK_ENTITY_TO_CLASS( tf_projectile_sentryrocket, CTFProjectile_SentryRocket );
 

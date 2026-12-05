@@ -10,6 +10,7 @@
 #include "engine/IEngineSound.h"
 #include "tf_player.h"
 #include "tf_team.h"
+#include "tf_gamerules.h"
 #include "vguiscreen.h"
 #include "world.h"
 #include "explode.h"
@@ -184,6 +185,9 @@ bool CObjectDispenser::StartBuilding( CBaseEntity *pBuilder )
 
 	CreateBuildPoints();
 
+	if( TFGameRules() )
+		TFGameRules()->OnDispenserBuilt( this );
+
 	return BaseClass::StartBuilding( pBuilder );
 }
 
@@ -294,6 +298,8 @@ void CObjectDispenser::DetonateObject( void )
 		this,				//inflictor
 		DMG_BLAST | DMG_HALF_FALLOFF);
 	*/
+	if( TFGameRules() )
+		TFGameRules()->OnDispenserDestroyed( this );
 
 	BaseClass::DetonateObject();
 }

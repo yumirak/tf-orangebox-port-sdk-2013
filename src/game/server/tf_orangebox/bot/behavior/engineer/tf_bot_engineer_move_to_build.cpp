@@ -20,7 +20,9 @@
 #include "bot/behavior/engineer/tf_bot_engineer_build_teleport_exit.h"
 #include "trigger_area_capture.h"
 
+#ifdef TF_RAID_MODE
 #include "raid/tf_raid_logic.h"
+#endif
 
 
 extern ConVar tf_bot_path_lookahead_range;
@@ -77,6 +79,7 @@ void CTFBotEngineerMoveToBuild::CollectBuildAreas( CTFBot *me )
 			pointEnemyIncursion += zoneArea->GetIncursionDistance( enemyTeam );
 		}
 	}
+#if defined( TF_GAMETYPE_ESCORT )
 	else if ( TFGameRules()->GetGameType() == TF_GAMETYPE_ESCORT )
 	{
 		CTeamTrainWatcher *trainWatcher;
@@ -103,6 +106,7 @@ void CTFBotEngineerMoveToBuild::CollectBuildAreas( CTFBot *me )
 			}
 		}
 	}
+#endif
 	else
 	{
 		// collect all areas overlapping the point
@@ -363,7 +367,7 @@ ActionResult< CTFBot >	CTFBotEngineerMoveToBuild::Update( CTFBot *me, float inte
 	// offensive engineers need to place a forward teleporter
 	if ( TFGameRules()->GetGameType() == TF_GAMETYPE_CP && !TFGameRules()->IsInKothMode() && me->GetTeamNumber() == TF_TEAM_BLUE )
 	{
-		CObjectTeleporter *myTeleportExit = (CObjectTeleporter *)me->GetObjectOfType( OBJ_TELEPORTER, MODE_TELEPORTER_EXIT );
+		CObjectTeleporter *myTeleportExit = (CObjectTeleporter *)me->GetObjectOfType( OBJ_TELEPORTER_EXIT );
 		int myTeam = me->GetTeamNumber();
 
 		if ( myTeleportExit )
@@ -392,7 +396,7 @@ ActionResult< CTFBot >	CTFBotEngineerMoveToBuild::Update( CTFBot *me, float inte
 		}
 		else
 		{
-			CObjectTeleporter *myTeleportEntrance = (CObjectTeleporter *)me->GetObjectOfType( OBJ_TELEPORTER, MODE_TELEPORTER_ENTRANCE );
+			CObjectTeleporter *myTeleportEntrance = (CObjectTeleporter *)me->GetObjectOfType( OBJ_TELEPORTER_ENTRANCE );
 			CTFNavArea *myArea = me->GetLastKnownArea();
 
 			bool shouldBuildExit = true;

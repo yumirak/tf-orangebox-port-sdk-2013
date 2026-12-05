@@ -65,15 +65,19 @@ public:
 	virtual void		AvoidPlayers( CUserCmd *pCmd );				// some game types allow players to pass through each other, this method pushes them apart
 	virtual void		UpdateOnRemove( void );
 	virtual int			ShouldTransmit( const CCheckTransmitInfo *pInfo ) OVERRIDE;
+#if defined( TF_UNUSED )
 	virtual void		ChangeTeam( int iTeamNum, bool bAutoTeam, bool bSilent, bool bAutoBalance = false ) OVERRIDE;
 	virtual bool		ShouldGib( const CTakeDamageInfo &info ) OVERRIDE;
+#endif
 
 	virtual int			DrawDebugTextOverlays(void);
 
 	virtual bool IsAllowedToPickUpFlag( void ) const;
 
+#if defined( TF_MVM_MODE )
 	virtual void		InitClass( void );				// set health/etc 
 	void				ModifyMaxHealth( int nNewMaxHealth, bool bSetCurrentHealth = true, bool bAllowModelScaling = true );
+#endif
 
 	virtual int GetBotType( void ) const;				// return a unique int representing the type of bot instance this is
 
@@ -98,7 +102,9 @@ public:
 
 	virtual bool IsDebugFilterMatch( const char *name ) const;	// return true if we match the given debug symbol
 
+#if defined( TF_UNUSED )
 	virtual int	GetAllowedTauntPartnerTeam() const OVERRIDE { return GetTeamNumber(); }
+#endif
 
 	// CTFBot specific
 	CTeamControlPoint *GetMyControlPoint( void ) const;				// return point we want to capture, or need to defend
@@ -110,7 +116,7 @@ public:
 	bool IsNearPoint( CTeamControlPoint *point ) const;				// return true if we are within a short travel distance of the current point
 	float GetTimeLeftToCapture( void ) const;						// return time left to capture the point before we lose the game
 
-	CCaptureFlag *GetFlagToFetch( void ) const;						// return flag we want to fetch
+	CCaptureFlag *GetFlagToFetch( void );						// return flag we want to fetch
 	CCaptureZone *GetFlagCaptureZone( void ) const;					// return capture zone for our flag(s)
 
 	struct SniperSpotInfo
@@ -192,7 +198,9 @@ public:
 	bool HasWeaponRestriction( int restrictionFlags ) const;
 	bool IsWeaponRestricted( CTFWeaponBase *weapon ) const;
 
+#if defined( TF_UNUSED )
 	bool ShouldFireCompressionBlast( void );
+#endif
 
 	bool IsLineOfFireClear( const Vector &where ) const;			// return true if a weapon has no obstructions along the line from our eye to the given position
 	bool IsLineOfFireClear( CBaseEntity *who ) const;				// return true if a weapon has no obstructions along the line from our eye to the given entity
@@ -311,7 +319,9 @@ public:
 
 	bool FindSplashTarget( CBaseEntity *target, float maxSplashRadius, Vector *splashTarget ) const;
 
+#if defined( TF_ITEM_ECON )
 	void GiveRandomItem( loadout_positions_t loadoutPosition );
+#endif
 
 	enum MissionType
 	{
@@ -391,6 +401,7 @@ public:
 			m_attributeFlags = copy.m_attributeFlags;
 			m_maxVisionRange = copy.m_maxVisionRange;
 
+#if defined( TF_ITEM_ECON )
 			for ( int i=0; i<copy.m_items.Count(); ++i )
 			{
 				m_items.CopyAndAddToTail( copy.m_items[i] );
@@ -403,6 +414,7 @@ public:
 			{
 				m_tags.CopyAndAddToTail( copy.m_tags[i] );
 			}
+#endif
 		}
 
 		void Reset()
@@ -416,11 +428,13 @@ public:
 			m_attributeFlags = 0;
 			m_maxVisionRange = -1.f;
 
+#if defined( TF_ITEM_ECON )
 			m_items.RemoveAll();
 			
 			m_itemsAttributes.RemoveAll();
 			m_characterAttributes.RemoveAll();
 			m_tags.RemoveAll();
+#endif
 		}
 
 		CUtlString m_eventName;
@@ -432,6 +446,7 @@ public:
 		int m_attributeFlags;
 		float m_maxVisionRange;
 
+#if defined( TF_ITEM_ECON )
 		CUtlStringList m_items;
 
 		struct item_attributes_t
@@ -442,13 +457,18 @@ public:
 		CUtlVector< item_attributes_t > m_itemsAttributes;
 		CUtlVector< static_attrib_t >	m_characterAttributes;
 		CUtlStringList m_tags;
+#endif
 	};
+#if defined( TF_MVM_MODE )
 	void ClearEventChangeAttributes() { m_eventChangeAttributes.RemoveAll(); }
 	void AddEventChangeAttributes( const EventChangeAttributes_t* newEvent );
 	const EventChangeAttributes_t* GetEventChangeAttributes( const char* pszEventName ) const;
 	void OnEventChangeAttributes( const CTFBot::EventChangeAttributes_t* pEvent );
+#endif
 
+#if defined( TF_ITEM_ECON )
 	void AddItem( const char* pszItemName );
+#endif
 
 	int GetUberHealthThreshold();
 	float GetUberDeployDelayDuration();
@@ -670,7 +690,9 @@ inline void CTFBot::SetDifficulty( CTFBot::DifficultyType difficulty )
 {
 	m_difficulty = difficulty;
 
+#if defined( TF_UNUSED )
 	m_nBotSkill = m_difficulty;
+#endif
 }
 
 inline bool CTFBot::IsDifficulty( DifficultyType skill ) const
@@ -948,7 +970,11 @@ public:
 			// add a random penalty unique to this character so they choose different routes to the same place
 			float preference = 1.0f;
 
-			if ( m_routeType == DEFAULT_ROUTE && !m_me->IsMiniBoss() ) 
+			if ( m_routeType == DEFAULT_ROUTE
+#if defined( TF_MVM_MODE )
+				&& !m_me->IsMiniBoss()
+#endif
+			)
 			{
 				// this term causes the same bot to choose different routes over time,
 				// but keep the same route for a period in case of repaths

@@ -86,7 +86,11 @@ public:
 			{
 				// for now, assume Engineers want to go fetch ammo boxes unless their dispenser is fully upgraded
 				// unless we have no sentry yet, then we need to leech off of buddy's dispenser to get started
-				if ( !m_me->IsPlayerClass( TF_CLASS_ENGINEER ) || ( (CBaseObject *)candidate )->GetUpgradeLevel() >= 3 || !m_me->GetObjectOfType( OBJ_SENTRYGUN ) )
+				if ( !m_me->IsPlayerClass( TF_CLASS_ENGINEER )
+#if defined( TF_UNUSED )
+					|| ( (CBaseObject *)candidate )->GetUpgradeLevel() >= 3
+#endif
+					|| !m_me->GetObject( OBJ_SENTRYGUN ) )
 				{
 					CBaseObject	*dispenser = (CBaseObject *)candidate;
 					if ( !dispenser->IsBuilding() && !dispenser->IsDisabled() )

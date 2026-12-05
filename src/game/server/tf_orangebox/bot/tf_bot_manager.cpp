@@ -485,12 +485,14 @@ void CTFBotManager::MaintainBotQuota()
 				CreateBotName( pBot->GetTeamNumber(), pBot->GetPlayerClass()->GetClassIndex(), skill, name, sizeof( name ) );
 				engine->SetFakeClientConVarValue( pBot->edict(), "name", name );
 				
+#if defined( TF_UNUSED )
 				// Keep track of any bots we add during a match
 				CMatchInfo *pMatchInfo = GTFGCClientSystem()->GetMatch();
 				if ( pMatchInfo )
 				{
 					pMatchInfo->m_nBotsAdded++;
 				}
+#endif
 			}
 		}
 	}

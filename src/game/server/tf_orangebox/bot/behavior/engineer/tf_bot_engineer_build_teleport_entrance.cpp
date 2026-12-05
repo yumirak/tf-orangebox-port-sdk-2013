@@ -53,7 +53,7 @@ ActionResult< CTFBot >	CTFBotEngineerBuildTeleportEntrance::Update( CTFBot *me, 
 		return SuspendFor( new CTFBotGetAmmo, "Refilling ammo" );
 	}
 
-	CBaseObject	*myTeleportEntrance = me->GetObjectOfType( OBJ_TELEPORTER, MODE_TELEPORTER_ENTRANCE );
+	CBaseObject	*myTeleportEntrance = me->GetObjectOfType( OBJ_TELEPORTER_ENTRANCE );
 	if ( myTeleportEntrance )
 	{
 		// successfully built
@@ -95,7 +95,7 @@ ActionResult< CTFBot >	CTFBotEngineerBuildTeleportEntrance::Update( CTFBot *me, 
 		else
 		{
 			// switch to teleporter builder
-			me->StartBuildingObjectOfType( OBJ_TELEPORTER, MODE_TELEPORTER_ENTRANCE );
+			me->StartBuildingObjectOfType( OBJ_TELEPORTER_ENTRANCE );
 		}
 	}
 

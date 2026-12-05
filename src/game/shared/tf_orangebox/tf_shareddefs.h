@@ -917,4 +917,20 @@ typedef enum
 } HudNotification_t;
 
 
+
+// common utility
+inline int GetEnemyTeam( int team )
+{
+	if ( team == TF_TEAM_RED )
+		return TF_TEAM_BLUE;
+
+	if ( team == TF_TEAM_BLUE )
+		return TF_TEAM_RED;
+
+	// no enemy team
+	return team;
+}
+
+int GetClassIndexFromString( const char *pClassName, int nLastClassIndex = TF_LAST_NORMAL_CLASS );
+
 #endif // TF_SHAREDDEFS_H

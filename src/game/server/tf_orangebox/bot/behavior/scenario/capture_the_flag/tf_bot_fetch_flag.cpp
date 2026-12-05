@@ -35,10 +35,12 @@ ActionResult< CTFBot > CTFBotFetchFlag::Update( CTFBot *me, float interval )
 
 	if ( !flag )
 	{
+#if defined( TF_MVM_MODE )
 		if ( TFGameRules()->IsMannVsMachineMode() )
 		{
 			return SuspendFor( new CTFBotAttackFlagDefenders, "Flag flag exists - Attacking the enemy flag defenders" );
 		}
+#endif
 
 		return Done( "No flag" );
 	}
@@ -49,6 +51,7 @@ ActionResult< CTFBot > CTFBotFetchFlag::Update( CTFBot *me, float interval )
 		me->PressAltFireButton();
 	}
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() && flag->IsHome() )
 	{
 		if ( gpGlobals->curtime - me->GetSpawnTime() < 1.0f && me->GetTeamNumber() != TEAM_SPECTATOR )
@@ -67,6 +70,7 @@ ActionResult< CTFBot > CTFBotFetchFlag::Update( CTFBot *me, float interval )
 			return SuspendFor( new CTFBotAttackFlagDefenders, "Flag unreachable at home - Attacking the enemy flag defenders" );
 		}
 	}
+#endif
 
 	const CKnownEntity *threat = me->GetVisionInterface()->GetPrimaryKnownThreat();
 	if ( threat )
@@ -90,7 +94,11 @@ ActionResult< CTFBot > CTFBotFetchFlag::Update( CTFBot *me, float interval )
 	if ( m_repathTimer.IsElapsed() )
 	{
 		CTFBotPathCost cost( me, DEFAULT_ROUTE );
-		float maxPathLength = TFGameRules()->IsMannVsMachineMode() ? TFBOT_MVM_MAX_PATH_LENGTH : 0.0f;
+		float maxPathLength = 0.0f;
+#if defined( TF_MVM_MODE )
+		if ( TFGameRules()->IsMannVsMachineMode() )
+			maxPathLength = TFBOT_MVM_MAX_PATH_LENGTH;
+#endif
 		if ( m_path.Compute( me, flag->WorldSpaceCenter(), cost, maxPathLength ) == false )
 		{
 			if ( flag->IsDropped() )

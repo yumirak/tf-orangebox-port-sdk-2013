@@ -2201,3 +2201,8 @@ IMaterial *CWeaponInvisProxy::GetMaterial()
 EXPOSE_INTERFACE( CWeaponInvisProxy, IMaterialProxy, "weapon_invis" IMATERIAL_PROXY_INTERFACE_VERSION );
 
 #endif // CLIENT_DLL
+
+bool WeaponID_IsSniperRifle( int iWeaponID )
+{
+	return ( iWeaponID == TF_WEAPON_SNIPERRIFLE );
+}

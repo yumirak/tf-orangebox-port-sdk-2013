@@ -25,6 +25,8 @@ enum
 	SENTRY_LEVEL_3,
 };
 
+#define SENTRY_MAX_RANGE 1100.0f		// magic numbers are evil, people. adding this #define to demystify the value. (MSB 5/14/09)
+
 // ------------------------------------------------------------------------ //
 // Sentrygun object that's built by the player
 // ------------------------------------------------------------------------ //
@@ -63,6 +65,10 @@ public:
 
 	int				GetUpgradeLevel( void ) { return m_iUpgradeLevel; }
 
+	virtual float	GetTimeSinceLastFired( void ) const		{ return m_timeSinceLastFired.GetElapsedTime();	}
+
+	virtual const QAngle &GetTurretAngles( void ) const		{ return m_vecCurAngles; }
+
 private:
 
 	// Main think
@@ -96,6 +102,7 @@ private:
 	CNetworkVar( int, m_iState );
 
 	float m_flNextAttack;
+	IntervalTimer m_timeSinceLastFired;
 
 	// Upgrade Level ( 1, 2, 3 )
 	CNetworkVar( int, m_iUpgradeLevel );
@@ -143,6 +150,11 @@ private:
 	int m_iPlacementBodygroup;
 
 	DECLARE_DATADESC();
+
+#ifdef NEXT_BOT
+	CountdownTimer m_inCombatThrottleTimer;
+	void UpdateNavMeshCombatStatus( void );
+#endif
 };
 
 // sentry rocket class just to give it a unique class name, so we can distinguish it from other rockets

@@ -38,6 +38,11 @@
 #include "tf_playerclass.h"
 #endif
 
+#if defined( GAME_DLL ) && defined( NEXT_BOT )
+#include "NextBotManager.h"
+#include "tf_weapon_invis.h"
+#endif
+
 ConVar tf_spy_invis_time( "tf_spy_invis_time", "1.0", FCVAR_DEVELOPMENTONLY | FCVAR_REPLICATED, "Transition time in and out of spy invisibility", true, 0.1, true, 5.0 );
 ConVar tf_spy_invis_unstealth_time( "tf_spy_invis_unstealth_time", "2.0", FCVAR_DEVELOPMENTONLY | FCVAR_REPLICATED, "Transition time in and out of spy invisibility", true, 0.1, true, 5.0 );
 
@@ -1195,6 +1200,17 @@ void CTFPlayerShared::FadeInvis( float flInvisFadeTime )
 {
 	RemoveCond( TF_COND_STEALTHED );
 
+#ifdef GAME_DLL
+#ifdef NEXT_BOT
+	// inform the bots
+	CTFWeaponInvis *pInvis = dynamic_cast< CTFWeaponInvis * >( m_pOuter->Weapon_OwnsThisID( TF_WEAPON_INVIS ) );
+	if ( pInvis )
+	{
+		TheNextBots().OnWeaponFired( m_pOuter, pInvis );
+	}
+#endif
+#endif
+
 	if ( flInvisFadeTime < 0.15 )
 	{
 		// this was a force respawn, they can attack whenever
@@ -1640,6 +1656,31 @@ EHANDLE CTFPlayerShared::GetFirstHealer()
 		return m_aHealers.Head().pPlayer;
 
 	return NULL;
+}
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+CBaseEntity *CTFPlayerShared::GetHealerByIndex( int index )
+{
+	int iNumHealers = m_aHealers.Count();
+
+	if ( index < 0 || index >= iNumHealers )
+		return NULL;
+
+	return m_aHealers[index].pPlayer;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+bool CTFPlayerShared::HealerIsDispenser( int index )
+{
+	int iNumHealers = m_aHealers.Count();
+
+	if ( index < 0 || index >= iNumHealers )
+		return false;
+
+	return m_aHealers[index].bDispenserHeal;
 }
 #endif
 
@@ -2519,3 +2560,107 @@ CTFWeaponBase *CTFPlayer::Weapon_GetWeaponByType( int iType )
 
 }
 
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+bool CTFPlayerShared::IsInvulnerable( void )
+{
+	bool bInvuln = InCond( TF_COND_INVULNERABLE );
+#if defined( TF_COND_INVULNERABLE_USER_BUFF )
+	bInvuln = InCond( TF_COND_INVULNERABLE ) ||
+				   InCond( TF_COND_INVULNERABLE_USER_BUFF ) ||
+				   InCond( TF_COND_INVULNERABLE_HIDE_UNLESS_DAMAGED ) ||
+				   InCond( TF_COND_INVULNERABLE_CARD_EFFECT );
+#endif
+
+	return bInvuln;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+bool CTFPlayerShared::IsStealthed( void )
+{
+	bool bStealthed = InCond( TF_COND_STEALTHED );
+
+#if defined( TF_COND_STEALTHED_USER_BUFF )
+	bStealthed = InCond( TF_COND_STEALTHED ) || InCond( TF_COND_STEALTHED_USER_BUFF ) || InCond( TF_COND_STEALTHED_USER_BUFF_FADING );
+#endif
+
+	return bStealthed;
+}
+
+int	CTFPlayer::GetMaxAmmo( int iAmmoIndex, int iClassIndex /*= -1*/ )
+{
+	int iMax = ( iClassIndex == -1 ) ? m_PlayerClass.GetData()->m_aAmmoMax[iAmmoIndex] : GetPlayerClassData( iClassIndex )->m_aAmmoMax[iAmmoIndex];
+#if defined( TF_ITEM_ECON )
+	if ( iAmmoIndex == TF_AMMO_PRIMARY )
+	{
+		CALL_ATTRIB_HOOK_INT( iMax, mult_maxammo_primary );
+	}
+	else if ( iAmmoIndex == TF_AMMO_SECONDARY )
+	{
+		CALL_ATTRIB_HOOK_INT( iMax, mult_maxammo_secondary );
+	}
+	else if ( iAmmoIndex == TF_AMMO_METAL )
+	{
+		CALL_ATTRIB_HOOK_INT( iMax, mult_maxammo_metal );
+	}
+	else if ( iAmmoIndex == TF_AMMO_GRENADES1 )
+	{
+		CALL_ATTRIB_HOOK_INT( iMax, mult_maxammo_grenades1 );
+	}
+	else if ( iAmmoIndex == TF_AMMO_GRENADES3 )
+	{
+		// All classes by default can carry a max of 1 "Grenade3" which is being used as ACTIONSLOT Throwables
+		iMax = 1;
+	}
+
+	// Haste Powerup Rune adds multiplier to Max Ammo
+	if ( m_Shared.GetCarryingRuneType() == RUNE_HASTE )
+	{
+		iMax *= 2.0f;
+	}
+#endif
+
+	return iMax;
+}
+
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+float CTFPlayer::MedicGetChargeLevel( void )
+{
+	if ( IsPlayerClass(TF_CLASS_MEDIC) )
+	{
+		CTFWeaponBase *pWpn = ( CTFWeaponBase *)Weapon_OwnsThisID( TF_WEAPON_MEDIGUN );
+
+		if ( pWpn == NULL )
+			return 0;
+
+		CWeaponMedigun *pWeapon = dynamic_cast <CWeaponMedigun*>( pWpn );
+
+		if ( pWeapon )
+			return pWeapon->GetChargeLevel();
+	}
+
+	return 0;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+CBaseEntity *CTFPlayer::MedicGetHealTarget( void )
+{
+	if ( IsPlayerClass(TF_CLASS_MEDIC) )
+	{
+		CWeaponMedigun *pWeapon = dynamic_cast <CWeaponMedigun*>( GetActiveWeapon() );
+
+		if ( pWeapon )
+			return pWeapon->GetHealTarget();
+	}
+
+	return NULL;
+}

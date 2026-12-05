@@ -44,11 +44,21 @@
 
 	class CHealthKit;
 
+	class CObjectSentrygun;
+
+#ifdef NEXT_BOT
+	class CTFNavArea;
+	class CTFBot;
+	class CTFBotRoster;
+#endif // NEXT_BOT
 #endif
 
 extern ConVar	tf_avoidteammates;
+extern ConVar	tf_avoidteammates_pushaway;
 
 extern Vector g_TFClassViewVectors[];
+
+#define NO_CLASS_LIMIT -1
 
 class CTFGameRulesProxy : public CTeamplayRoundBasedRulesProxy
 {
@@ -317,6 +327,51 @@ public:
 	int	 m_iPreviousRoundWinners;
 
 	int		m_iBirthdayMode;
+
+#ifdef GAME_DLL
+private:
+	CUtlVector< CHandle< CBaseEntity > > m_ammoVector;			// vector of active ammo entities
+	bool m_isAmmoVectorReady;									// for lazy evaluation
+
+	CUtlVector< CHandle< CBaseEntity > > m_healthVector;		// vector of active health entities
+	bool m_isHealthVectorReady;									// for lazy evaluation
+
+	void ComputeHealthAndAmmoVectors( void );		// compute internal vectors of health and ammo locations
+	bool m_areHealthAndAmmoVectorsReady;
+
+#ifdef NEXT_BOT
+	// for bot rosters
+	CHandle<CTFBotRoster> m_hBlueBotRoster;
+	CHandle<CTFBotRoster> m_hRedBotRoster;
+#endif
+
+public:
+
+	void	OnDispenserBuilt( CBaseEntity *dispenser );
+	void	OnDispenserDestroyed( CBaseEntity *dispenser );
+
+	const CUtlVector< CHandle< CBaseEntity > > &GetHealthEntityVector( void );		// return vector of health entities
+	const CUtlVector< CHandle< CBaseEntity > > &GetAmmoEntityVector( void );		// return vector of ammo entities
+
+public:
+	// populate vector with set of control points the player needs to capture
+	virtual void CollectCapturePoints( CBasePlayer *player, CUtlVector< CTeamControlPoint * > *captureVector );
+
+	// populate vector with set of control points the player needs to defend from capture
+	virtual void CollectDefendPoints( CBasePlayer *player, CUtlVector< CTeamControlPoint * > *defendVector );
+
+	CObjectSentrygun *FindSentryGunWithMostKills( int team = TEAM_ANY );
+
+	int				GetAssignedHumanTeam( void );
+
+	int				GetClassLimit( int iClass );
+	bool			CanPlayerChooseClass( CBasePlayer *pPlayer, int iClass );
+#ifdef NEXT_BOT
+	void            OnNavMeshLoad( void );
+	bool            CanBotChangeClass( CBasePlayer* pPlayer );
+	bool            CanBotChooseClass( CBasePlayer *pPlayer, int iClass );
+#endif // NEXT_BOT
+#endif
 };
 
 //-----------------------------------------------------------------------------

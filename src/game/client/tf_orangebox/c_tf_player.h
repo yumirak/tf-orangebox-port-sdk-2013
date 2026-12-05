@@ -200,6 +200,7 @@ public:
 
 	bool	DoClassSpecialSkill( void );
 	bool	CanGoInvisible( void );
+	int		GetMaxAmmo( int iAmmoIndex, int iClassIndex = -1 );
 
 public:
 	// Ragdolls.

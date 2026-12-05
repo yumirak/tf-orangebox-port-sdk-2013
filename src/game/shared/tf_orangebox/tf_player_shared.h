@@ -126,6 +126,8 @@ public:
 	// check the newly networked conditions for changes
 	void	UpdateConditions( void );
 #endif
+	bool	IsInvulnerable( void );
+	bool	IsStealthed( void );
 
 	void	Disguise( int nTeam, int nClass );
 	void	CompleteDisguise( void );
@@ -161,6 +163,8 @@ public:
 	void	RecalculateInvuln( bool bInstantRemove = false );
 	int		FindHealerIndex( CTFPlayer *pPlayer );
 	EHANDLE	GetFirstHealer();
+	CBaseEntity *GetHealerByIndex( int index );
+	bool HealerIsDispenser( int index );
 #endif
 	int		GetNumHealers( void ) { return m_nNumHealers; }
 

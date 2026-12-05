@@ -106,6 +106,7 @@ public:
 	virtual void StopLoopingSounds( void );
 
 	bool		IsLocked( void ){ return m_bLocked; }
+	bool		ShouldBotsIgnore( void ) { return false; }
 
 	void EXPORT UnlockThink( void );
 

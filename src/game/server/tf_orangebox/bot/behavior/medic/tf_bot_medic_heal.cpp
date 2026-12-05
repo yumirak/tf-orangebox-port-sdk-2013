@@ -272,6 +272,7 @@ CTFPlayer *CTFBotMedicHeal::SelectPatient( CTFBot *me, CTFPlayer *current )
 
 	CSelectPrimaryPatient choose( me, current );
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsPVEModeActive() )
 	{
 		// assume perfect knowledge
@@ -287,6 +288,7 @@ CTFPlayer *CTFBotMedicHeal::SelectPatient( CTFBot *me, CTFPlayer *current )
 		}
 	}
 	else
+#endif
 	{
 		me->GetVisionInterface()->ForEachKnownEntity( choose );
 	}
@@ -314,8 +316,10 @@ bool CTFBotMedicHeal::IsStable( CTFPlayer *patient ) const
 	if ( patient->m_Shared.InCond( TF_COND_BURNING ) )
 		return false;
 
+#if defined( TF_COND_BLEEDING )
 	if ( patient->m_Shared.InCond( TF_COND_BLEEDING ) )
 		return false;
+#endif
 
 	return true;
 }
@@ -399,12 +403,14 @@ public:
 bool CTFBotMedicHeal::CanDeployUber( CTFBot *me, const CWeaponMedigun* pMedigun ) const
 {
 #ifdef STAGING_ONLY
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() && 
 			me && me->HasAttribute( CTFBot::PROJECTILE_SHIELD ) && 
 			pMedigun && ( pMedigun->GetMedigunShield() != NULL ) && pMedigun->HasPermanentShield() && ( ( pMedigun->GetMedigunType() == MEDIGUN_STANDARD ) || ( pMedigun->GetMedigunType() == MEDIGUN_UBER ) ) )
 	{
 		return false;
 	}
+#endif
 #endif
 
 	return true;
@@ -417,7 +423,7 @@ bool CTFBotMedicHeal::CanDeployUber( CTFBot *me, const CWeaponMedigun* pMedigun 
 // Don't use uber in setup.
 // We don't pay attention to our patient here, because we might need to pop uber to save ourselves.
 //
-bool CTFBotMedicHeal::IsReadyToDeployUber( const CWeaponMedigun* pMedigun ) const
+bool CTFBotMedicHeal::IsReadyToDeployUber( CWeaponMedigun* pMedigun ) const
 {
 	if( !pMedigun )
 		return false;
@@ -455,10 +461,12 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 	if ( me->IsInASquad() )
 	{
 		CTFBotSquad *squad = me->GetSquad();
+#if defined( TF_MVM_MODE )
 		if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() && squad->IsLeader( me ) )
 		{
 			return ChangeTo( new CTFBotFetchFlag, "I'm now a squad leader! Going for the flag!" );
 		}
+#endif
 
 		if ( !squad->ShouldPreserveSquad() )
 		{
@@ -492,6 +500,7 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 
 	m_patient = SelectPatient( me, m_patient );
 
+#if defined( TF_MVM_MODE )
 	// prevent a group of medic healing each other in a loop. always heal the top guy in the chain
 	if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() && m_patient != NULL && m_patient->IsPlayerClass( TF_CLASS_MEDIC ) )
 	{
@@ -509,22 +518,27 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 			m_patient = ToTFPlayer( pTestPatient );
 		}
 	}
+#endif
 
 	if ( m_patient == NULL )
 	{
 		// no patients
 
+#if defined( TF_MVM_MODE )
 		if ( TFGameRules()->IsMannVsMachineMode() )
 		{
 			// no-one is left to heal - get the flag!
 			return ChangeTo( new CTFBotFetchFlag, "Everyone is gone! Going for the flag" );
 		}
+#endif
 
+#if defined( TF_RAID_MODE )
 		if ( TFGameRules()->IsPVEModeActive() )
 		{
 			// don't retreat, just wait
 			return Continue();
 		}
+#endif
 
 		// no patients - retreat to spawn to find another one
 		return SuspendFor( new CTFBotMedicRetreat, "Retreating to find another patient to heal" );
@@ -550,7 +564,7 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 
 		for( int i=0; i<objVector.Count(); ++i )
 		{
-			if ( objVector[i]->GetType() == OBJ_TELEPORTER )
+			if ( objVector[i]->GetType() == OBJ_TELEPORTER_ENTRANCE )
 			{
 				CObjectTeleporter *teleporter = (CObjectTeleporter *)objVector[i];
 
@@ -583,6 +597,7 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 	CWeaponMedigun *medigun = dynamic_cast< CWeaponMedigun * >( me->m_Shared.GetActiveTFWeapon() );
 	if ( medigun )
 	{
+#if defined( MEDIGUN_RESIST )
 		if( medigun->GetMedigunType() == MEDIGUN_RESIST )
 		{
 			// If I'm a Vaccinnator medic and am told to prefer a certain type of resist, then cycle to that resist
@@ -593,6 +608,7 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 				medigun->CycleResistType();
 			}
 		}
+#endif
 
 		// if our primary patient is healthy and safe, heal others in our immediate vicinity who need it
 		// No opportunistic healing in training - focus on the trainee
@@ -640,6 +656,7 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 		bool useUber = false;
 		if ( IsReadyToDeployUber( medigun ) && CanDeployUber( me, medigun ) )
 		{
+#if defined( MEDIGUN_RESIST )
 			if( medigun->GetMedigunType() == MEDIGUN_RESIST )
 			{
 				// uber if I'm getting low and have recently taken damage
@@ -654,13 +671,18 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 				}
 			}
 			else
+#endif
 			{
 				// use uber if our patient's health is getting low
 				const float healthyRatio = 0.5f;
 				useUber = ( ( (float)m_patient->GetHealth() / (float)m_patient->GetMaxHealth() ) < healthyRatio );
 
 				// don't uber our patient if he's already uber from some other source
-				if ( m_patient->m_Shared.InCond( TF_COND_INVULNERABLE ) || m_patient->m_Shared.InCond( TF_COND_MEGAHEAL ) )
+				if ( m_patient->m_Shared.InCond( TF_COND_INVULNERABLE )
+#if defined( TF_COND_MEGAHEAL )
+					|| m_patient->m_Shared.InCond( TF_COND_MEGAHEAL )
+#endif
+				)
 				{
 					useUber = false;
 				}
@@ -668,7 +690,11 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 				// uber if I'm getting low and have recently taken damage
 				if ( me->GetHealth() < me->GetUberHealthThreshold() )
 				{
-					if ( me->GetTimeSinceLastInjury( GetEnemyTeam( me->GetTeamNumber() ) ) < 1.0f || TFGameRules()->IsMannVsMachineMode() )
+					if ( me->GetTimeSinceLastInjury( GetEnemyTeam( me->GetTeamNumber() ) ) < 1.0f
+#if defined( TF_MVM_MODE )
+						|| TFGameRules()->IsMannVsMachineMode()
+#endif
+					)
 					{
 						useUber = true;
 					}
@@ -680,6 +706,7 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 					useUber = true;
 				}
 
+#if defined( TF_MVM_MODE )
 				// special case for bots in mvm spawn zones
 				if ( TFGameRules()->IsMannVsMachineMode() )
 				{
@@ -689,6 +716,7 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 						useUber = false;
 					}
 				}
+#endif
 			}
 
 			if ( useUber )
@@ -708,6 +736,7 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 			}
 		}
 		
+#if defined( TF_MVM_MODE )
 #ifdef STAGING_ONLY
 		// try to activate shield when I'm not using uber so I don't waste it
 		if ( TFGameRules()->IsMannVsMachineMode() && me->HasAttribute( CTFBot::PROJECTILE_SHIELD ) && medigun->GetMedigunShield() == NULL )
@@ -749,6 +778,7 @@ ActionResult< CTFBot >	CTFBotMedicHeal::Update( CTFBot *me, float interval )
 				}
 			}
 		}
+#endif
 #endif
 	}
 
@@ -906,11 +936,13 @@ QueryResultType CTFBotMedicHeal::ShouldAttack( const INextBot *bot, const CKnown
 //---------------------------------------------------------------------------------------------
 QueryResultType CTFBotMedicHeal::ShouldRetreat( const INextBot *bot ) const
 {
+#if defined( TF_UNUSED )
 	CTFBot *me = (CTFBot *)bot->GetEntity();
 
 	// retreat if stunned
 	if ( me->m_Shared.IsControlStunned() || me->m_Shared.IsLoserStateStunned() )
 		return ANSWER_YES;
+#endif
 
 	// never abandon our patient
 	return ANSWER_NO;
@@ -947,12 +979,14 @@ void CTFBotMedicHeal::ComputeFollowPosition( CTFBot *me )
 
 	bool isExposed;
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() && me->GetTeamNumber() == TF_TEAM_PVE_INVADERS )
 	{
 		// robot medics in MvM don't care if the enemy sees them
 		isExposed = false;
 	}
 	else
+#endif
 	{
 		isExposed = IsVisibleToEnemy( me, me->EyePosition() );
 	}

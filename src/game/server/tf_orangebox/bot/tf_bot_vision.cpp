@@ -20,6 +20,7 @@ ConVar tf_bot_sniper_choose_target_interval( "tf_bot_sniper_choose_target_interv
 // Update internal state
 void CTFBotVision::Update( void )
 {
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
 		// Throttle vision update rate of robots in MvM for perf at the expense of reaction times
@@ -30,6 +31,7 @@ void CTFBotVision::Update( void )
 
 		m_scanTimer.Start( RandomFloat( 0.9f, 1.1f ) );
 	}
+#endif
 
 	IVision::Update();
 
@@ -110,7 +112,10 @@ void CTFBotVision::UpdatePotentiallyVisibleNPCVector( void )
 		// collect list of active buildings
 		m_potentiallyVisibleNPCVector.RemoveAll();
 
-		bool bShouldSeeTeleporter = !TFGameRules()->IsMannVsMachineMode() || GetBot()->GetEntity()->GetTeamNumber() != TF_TEAM_PVE_INVADERS;
+		bool bShouldSeeTeleporter = true;
+#if defined( TF_MVM_MODE )
+		bShouldSeeTeleporter = !TFGameRules()->IsMannVsMachineMode() || GetBot()->GetEntity()->GetTeamNumber() != TF_TEAM_PVE_INVADERS;
+#endif
 		for ( int i=0; i<IBaseObjectAutoList::AutoList().Count(); ++i )
 		{
 			CBaseObject* pObj = static_cast< CBaseObject* >( IBaseObjectAutoList::AutoList()[i] );
@@ -122,7 +127,7 @@ void CTFBotVision::UpdatePotentiallyVisibleNPCVector( void )
 			{
 				m_potentiallyVisibleNPCVector.AddToTail( pObj );
 			}
-			else if ( bShouldSeeTeleporter && pObj->ObjectType() == OBJ_TELEPORTER )
+			else if ( bShouldSeeTeleporter && pObj->ObjectType() == OBJ_TELEPORTER_ENTRANCE )
 			{
 				m_potentiallyVisibleNPCVector.AddToTail( pObj );
 			}
@@ -267,21 +272,26 @@ bool CTFBotVision::IsIgnored( CBaseEntity *subject ) const
 			return false;
 		}
 
-		if ( enemy->m_Shared.InCond( TF_COND_BURNING ) ||
-			 enemy->m_Shared.InCond( TF_COND_URINE ) ||
-			 enemy->m_Shared.InCond( TF_COND_STEALTHED_BLINK ) ||
-			 enemy->m_Shared.InCond( TF_COND_BLEEDING ) )
+		if ( enemy->m_Shared.InCond( TF_COND_BURNING )
+#if defined( TF_COND_BLEEDING )
+			|| enemy->m_Shared.InCond( TF_COND_URINE )
+			|| enemy->m_Shared.InCond( TF_COND_STEALTHED_BLINK )
+			|| enemy->m_Shared.InCond( TF_COND_BLEEDING )
+#endif
+	)
 		{
 			// always notice players with these conditions
 			return false;
 		}
 
+#if defined( TF_COND_STEALTHED_USER_BUFF_FADING )
 		// An upgrade in MvM grants AE stealth where the player can fire
 		// while in stealth, and for a short period after it drops
 		if ( enemy->m_Shared.InCond( TF_COND_STEALTHED_USER_BUFF_FADING ) )
 		{
 			return true;
 		}
+#endif
 
 		if ( enemy->m_Shared.IsStealthed() )
 		{
@@ -319,12 +329,14 @@ bool CTFBotVision::IsIgnored( CBaseEntity *subject ) const
 			// ignore sapped enemy objects
 			if ( object->HasSapper() )
 			{
+#if defined( TF_MVM_MODE )
 				// unless we're in MvM where buildings can have really large health pools,
 				// so an engineer can die and run back in time to repair their stuff
 				if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
 				{
 					return false;
 				}
+#endif
 
 				return true;
 			}
@@ -356,10 +368,13 @@ bool CTFBotVision::IsVisibleEntityNoticed( CBaseEntity *subject ) const
 	{
 		CTFPlayer *player = static_cast< CTFPlayer * >( subject );
 
-		if ( player->m_Shared.InCond( TF_COND_BURNING ) ||
-			 player->m_Shared.InCond( TF_COND_URINE ) ||
-			 player->m_Shared.InCond( TF_COND_STEALTHED_BLINK ) ||
-			 player->m_Shared.InCond( TF_COND_BLEEDING ) )
+		if ( player->m_Shared.InCond( TF_COND_BURNING )
+#if defined( TF_COND_BLEEDING )
+			|| player->m_Shared.InCond( TF_COND_URINE )
+			|| player->m_Shared.InCond( TF_COND_STEALTHED_BLINK )
+			|| player->m_Shared.InCond( TF_COND_BLEEDING )
+#endif
+		)
 		{
 			// always notice players with these conditions
 			if ( player->m_Shared.InCond( TF_COND_STEALTHED ) )
@@ -377,6 +392,7 @@ bool CTFBotVision::IsVisibleEntityNoticed( CBaseEntity *subject ) const
 		}
 #endif // STAGING_ONLY
 
+#if defined( TF_COND_STEALTHED_USER_BUFF_FADING )
 		// An upgrade in MvM grants AE stealth where the player can fire
 		// while in stealth, and for a short period after it drops
 		if ( player->m_Shared.InCond( TF_COND_STEALTHED_USER_BUFF_FADING ) )
@@ -384,6 +400,7 @@ bool CTFBotVision::IsVisibleEntityNoticed( CBaseEntity *subject ) const
 			me->ForgetSpy( player );
 			return false;
 		}
+#endif
 
 		if ( player->m_Shared.IsStealthed() )
 		{
@@ -399,6 +416,7 @@ bool CTFBotVision::IsVisibleEntityNoticed( CBaseEntity *subject ) const
 			return false;
 		}
 
+#if defined( TF_MVM_MODE )
 		if ( TFGameRules()->IsMannVsMachineMode() )	// in MvM mode, forget spies as soon as they are fully disguised
 		{
 			CTFBot::SuspectedSpyInfo_t* pSuspectInfo = me->IsSuspectedSpy( player );
@@ -412,6 +430,7 @@ bool CTFBotVision::IsVisibleEntityNoticed( CBaseEntity *subject ) const
 				}
 			}
 		}
+#endif
 
 		if ( me->IsKnownSpy( player ) )
 		{
@@ -419,7 +438,9 @@ bool CTFBotVision::IsVisibleEntityNoticed( CBaseEntity *subject ) const
 			return true;
 		}
 
+#if defined( TF_MVM_MODE )
 		if ( !TFGameRules()->IsMannVsMachineMode() )	// ignore in MvM mode
+#endif
 		{
 			if ( player->IsPlacingSapper() )
 			{

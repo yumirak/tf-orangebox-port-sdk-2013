@@ -17,11 +17,13 @@ float CTFBotBody::GetHeadAimTrackingInterval( void ) const
 {
 	CTFBot *me = (CTFBot *)GetBot();
 
+#if defined( TF_MVM_MODE )
 	// don't let Spies in MvM mode aim too precisely
 	if ( TFGameRules()->IsMannVsMachineMode() && me->IsPlayerClass( TF_CLASS_SPY ) )
 	{
 		return 0.25f;
 	}
+#endif
 
 	switch( me->GetDifficulty() )
 	{
