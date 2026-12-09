@@ -159,7 +159,7 @@ void CTFRocketLauncher::CreateMuzzleFlashEffects( C_BaseEntity *pAttachEnt, int 
 
 	// Don't do backblast effects in first person
 	C_TFPlayer *pOwner = ToTFPlayer( GetOwnerEntity() );
-	if ( C_BasePlayer::IsLocalPlayer( pOwner ) )
+	if ( pOwner->IsLocalPlayer() )
 		return;
 
 	ParticleProp()->Create( "rocketbackblast", PATTACH_POINT_FOLLOW, "backblast" );

@@ -856,7 +856,7 @@ void CTFPlayerShared::ConditionThink( void )
 {
 	bool bIsLocalPlayer = false;
 #ifdef CLIENT_DLL
-	bIsLocalPlayer = m_pOuter->IsLocalPlayer( m_pOuter );
+	bIsLocalPlayer = m_pOuter->IsLocalPlayer();
 #else
 	bIsLocalPlayer = true;
 #endif
@@ -887,7 +887,7 @@ void CTFPlayerShared::ConditionThink( void )
 	if ( InCond(TF_COND_CRITBOOSTED) && m_pOuter->m_pCritBoostEffect )
 	{
 		CBaseEntity *pWeapon = NULL;
-		if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
+		if ( m_pOuter->IsLocalPlayer() )
 		{
 			pWeapon = m_pOuter->GetViewModel(0);
 		}
@@ -930,7 +930,7 @@ void CTFPlayerShared::OnAddDisguising( void )
 //		m_pOuter->ParticleProp()->StopEmission( m_pOuter->m_pDisguisingEffect );
 	}
 
-	if ( !C_BasePlayer::IsLocalPlayer( m_pOuter ) && ( !InCond( TF_COND_STEALTHED ) || !m_pOuter->IsEnemyPlayer() ) )
+	if ( !m_pOuter->IsLocalPlayer() && ( !InCond( TF_COND_STEALTHED ) || !m_pOuter->IsEnemyPlayer() ) )
 	{
 		const char *pEffectName = ( m_pOuter->GetTeamNumber() == TF_TEAM_RED ) ? "spy_start_disguise_red" : "spy_start_disguise_blue";
 		m_pOuter->m_pDisguisingEffect = m_pOuter->ParticleProp()->Create( pEffectName, PATTACH_ABSORIGIN_FOLLOW );
@@ -978,7 +978,7 @@ void CTFPlayerShared::OnAddInvulnerable( void )
 {
 #ifdef CLIENT_DLL
 
-	if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
+	if ( m_pOuter->IsLocalPlayer() )
 	{
 		char *pEffectName = NULL;
 
@@ -1013,7 +1013,7 @@ void CTFPlayerShared::OnAddInvulnerable( void )
 void CTFPlayerShared::OnRemoveInvulnerable( void )
 {
 #ifdef CLIENT_DLL
-	if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
+	if ( m_pOuter->IsLocalPlayer() )
 	{
 		// only remove the overlay if it is an invuln material 
 		IMaterial *pMaterial = view->GetScreenOverlayMaterial();
@@ -1121,7 +1121,7 @@ void CTFPlayerShared::OnRemoveBurning( void )
 		m_pOuter->m_pBurningEffect = NULL;
 	}
 
-	if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
+	if ( m_pOuter->IsLocalPlayer() )
 	{
 		// only remove the overlay if it is the burning 
 		IMaterial *pMaterial = view->GetScreenOverlayMaterial();
@@ -1294,7 +1294,7 @@ void CTFPlayerShared::OnAddBurning( void )
 		m_pOuter->m_flBurnEffectEndTime = gpGlobals->curtime + TF_BURNING_FLAME_LIFE;
 	}
 	// set the burning screen overlay
-	if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
+	if ( m_pOuter->IsLocalPlayer() )
 	{
 		IMaterial *pMaterial = materials->FindMaterial( TF_SCREEN_OVERLAY_MATERIAL_BURNING, TEXTURE_GROUP_CLIENT_EFFECTS, false );
 		if ( !IsErrorMaterial( pMaterial ) )
@@ -1316,7 +1316,7 @@ void CTFPlayerShared::OnAddCritBoost( void )
 #ifdef CLIENT_DLL
 	UpdateCritBoostEffect( true );
 
-	if ( m_pOuter->IsLocalPlayer( m_pOuter ) && m_pOuter->IsPlayerClass( TF_CLASS_HEAVYWEAPONS ) )
+	if ( m_pOuter->IsLocalPlayer() && m_pOuter->IsPlayerClass( TF_CLASS_HEAVYWEAPONS ) )
 	{
 		g_AchievementMgrTF.OnAchievementEvent( ACHIEVEMENT_TF_HEAVY_RECEIVE_UBER_GRIND );
 	}
@@ -1332,7 +1332,7 @@ void CTFPlayerShared::UpdateCritBoostEffect( bool bShouldExist )
 	if ( bShouldExist )
 	{
 		CBaseEntity *pWeapon = NULL;
-		if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
+		if ( m_pOuter->IsLocalPlayer() )
 		{
 			pWeapon = m_pOuter->GetViewModel(0);
 		}
@@ -1348,7 +1348,7 @@ void CTFPlayerShared::UpdateCritBoostEffect( bool bShouldExist )
 				const char *pEffectName = ( m_pOuter->GetTeamNumber() == TF_TEAM_RED ) ? "critgun_weaponmodel_red" : "critgun_weaponmodel_blu";
 				m_pOuter->m_pCritBoostEffect = pWeapon->ParticleProp()->Create( pEffectName, PATTACH_ABSORIGIN_FOLLOW );
 
-				if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
+				if ( m_pOuter->IsLocalPlayer() )
 				{
 					ClientLeafSystem()->SetRenderGroup( m_pOuter->m_pCritBoostEffect->RenderHandle(), RENDER_GROUP_VIEW_MODEL_TRANSLUCENT );
 				}
@@ -1437,9 +1437,9 @@ bool CTFPlayerShared::IsPlayerDominated( int iPlayerIndex )
 	if ( !pLocalPlayer )
 		return false;
 
-	Assert( C_BasePlayer::IsLocalPlayer( m_pOuter ) || pLocalPlayer->entindex() == iPlayerIndex );
+	Assert( m_pOuter->IsLocalPlayer() || pLocalPlayer->entindex() == iPlayerIndex );
 
-	if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
+	if ( m_pOuter->IsLocalPlayer() )
 		return m_bPlayerDominated.Get( iPlayerIndex );
 
 	return pLocalPlayer->m_Shared.IsPlayerDominatingMe( m_pOuter->entindex() );
@@ -2395,7 +2395,7 @@ void CTFPlayer::FireBullet( const FireBulletsInfo_t &info, bool bDoEffects, int 
 				bool bInToolRecordingMode = clienttools->IsInRecordingMode();
 
 				// try to align tracers to actual weapon barrel if possible
-				if ( IsLocalPlayer( this ) && !bInToolRecordingMode )
+				if ( IsLocalPlayer() && !bInToolRecordingMode )
 				{
 					C_BaseViewModel *pViewModel = GetViewModel(0);
 

@@ -787,15 +787,7 @@ void CTFFlameThrower::OnDataChanged(DataUpdateType_t updateType)
 {
 	BaseClass::OnDataChanged(updateType);
 
-	//
-	bool bLocalPlayerAmmo = true;
-
-	if ( C_BasePlayer::IsLocalPlayer( GetPlayerOwner() ) )
-	{
-		bLocalPlayerAmmo = GetPlayerOwner()->GetAmmoCount( m_iPrimaryAmmoType ) > 0;
-	}
-
-	if ( IsCarrierAlive() && ( WeaponState() == WEAPON_IS_ACTIVE ) && bLocalPlayerAmmo == true )
+	if ( IsCarrierAlive() && ( WeaponState() == WEAPON_IS_ACTIVE ) && ( GetPlayerOwner()->GetAmmoCount( m_iPrimaryAmmoType ) > 0 ) )
 	{
 		if ( m_iWeaponState > FT_STATE_IDLE )
 		{
@@ -988,12 +980,12 @@ void CTFFlameThrower::StopFlame( bool bAbrupt /* = false */ )
 	if ( m_bFlameEffects && m_pFlameEffect )
 	{
 		// Stop the effect on the viewmodel if our owner is the local player
-		C_BasePlayer *pOwner = ToBasePlayer( GetOwner() );
-		if ( C_BasePlayer::IsLocalPlayer( pOwner ) )
+		C_BasePlayer *pLocalPlayer = C_BasePlayer::GetLocalPlayer();
+		if ( pLocalPlayer && pLocalPlayer == GetOwner() )
 		{
-			if ( pOwner->GetViewModel() )
+			if ( pLocalPlayer->GetViewModel() )
 			{
-				pOwner->GetViewModel()->ParticleProp()->StopEmission();
+				pLocalPlayer->GetViewModel()->ParticleProp()->StopEmission();
 			}
 		}
 		else
@@ -1073,12 +1065,13 @@ void CTFFlameThrower::RestartParticleEffect( void )
 		}		
 	}
 
-	if ( C_BasePlayer::IsLocalPlayer( pOwner ) )
+	C_BasePlayer *pLocalPlayer = C_BasePlayer::GetLocalPlayer();
+	if ( pLocalPlayer && pLocalPlayer == GetOwner() )
 	{
-		if ( pOwner->GetViewModel() )
+		if ( pLocalPlayer->GetViewModel() )
 		{
-			pOwner->GetViewModel()->ParticleProp()->StopEmission();
-			pOwner->GetViewModel()->ParticleProp()->Create( pszParticleEffect, PATTACH_POINT_FOLLOW, "muzzle" );
+			pLocalPlayer->GetViewModel()->ParticleProp()->StopEmission();
+			pLocalPlayer->GetViewModel()->ParticleProp()->Create( pszParticleEffect, PATTACH_POINT_FOLLOW, "muzzle" );
 		}
 	}
 	else

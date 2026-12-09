@@ -179,7 +179,7 @@ void C_BaseObject::OnDataChanged( DataUpdateType_t updateType )
 		RemoveAllDecals();
 	}
 
-	if ( C_BasePlayer::IsLocalPlayer( GetOwner() ) )
+	if ( GetOwner() == C_TFPlayer::GetLocalTFPlayer() )
 	{
 		IGameEvent *event = gameeventmanager->CreateEvent( "building_info_changed" );
 		if ( event )

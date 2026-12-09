@@ -378,7 +378,7 @@ void C_TFRagdoll::CreateTFRagdoll()
 
 		// Copy all the interpolated vars from the player entity.
 		// The entity uses the interpolated history to get bone velocity.		
-		if ( !C_BasePlayer::IsLocalPlayer( pPlayer ) && pPlayer->IsInterpolationEnabled() )
+		if ( !pPlayer->IsLocalPlayer() && pPlayer->IsInterpolationEnabled() )
 		{
 			Interp_Copy( pPlayer );
 
@@ -1153,7 +1153,7 @@ void C_TFPlayer::UpdateClientSideAnimation()
 {
 	// Update the animation data. It does the local check here so this works when using
 	// a third-person camera (and we don't have valid player angles).
-	if ( C_BasePlayer::IsLocalPlayer( this ) )
+	if ( this == C_TFPlayer::GetLocalTFPlayer() )
 		m_PlayerAnimState->Update( EyeAngles()[YAW], m_angEyeAngles[PITCH] );
 	else
 		m_PlayerAnimState->Update( m_angEyeAngles[YAW], m_angEyeAngles[PITCH] );
@@ -1240,7 +1240,7 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 
 		InitInvulnerableMaterial();
 
-		if ( IsLocalPlayer( this ) )
+		if ( IsLocalPlayer() )
 		{
 			IGameEvent *event = gameeventmanager->CreateEvent( "controlpoint_initialized" );
 			if ( event )
@@ -1333,7 +1333,7 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 		}
 	}
 
-	if ( IsLocalPlayer( this ) )
+	if ( IsLocalPlayer() )
 	{
 		if ( updateType == DATA_UPDATE_CREATED )
 		{
@@ -1681,7 +1681,7 @@ CStudioHdr *C_TFPlayer::OnNewModel( void )
 //-----------------------------------------------------------------------------
 void C_TFPlayer::UpdatePartyHat( void )
 {
-	if ( TFGameRules() && TFGameRules()->IsBirthday() && !IsLocalPlayer( this ) && IsAlive() && 
+	if ( TFGameRules() && TFGameRules()->IsBirthday() && !IsLocalPlayer() && IsAlive() &&
 		GetTeamNumber() >= FIRST_GAME_TEAM && !IsPlayerClass(TF_CLASS_UNDEFINED) )
 	{
 		if ( m_hPartyHat )
@@ -1781,7 +1781,7 @@ static ConVar tf_tauntcam_dist( "tf_tauntcam_dist", "110", FCVAR_CHEAT | FCVAR_D
 //-----------------------------------------------------------------------------
 void C_TFPlayer::TurnOnTauntCam( void )
 {
-	if ( !IsLocalPlayer( this ) )
+	if ( !IsLocalPlayer() )
 		return;
 
 	// Save the old view angles.
@@ -1811,7 +1811,7 @@ void C_TFPlayer::TurnOnTauntCam( void )
 //-----------------------------------------------------------------------------
 void C_TFPlayer::TurnOffTauntCam( void )
 {
-	if ( !IsLocalPlayer( this ) )
+	if ( !IsLocalPlayer() )
 		return;	
 
 	Vector vecOffset;
@@ -2403,7 +2403,7 @@ bool C_TFPlayer::CreateMove( float flInputSampleTime, CUserCmd *pCmd )
 //-----------------------------------------------------------------------------
 void C_TFPlayer::DoAnimationEvent( PlayerAnimEvent_t event, int nData )
 {
-	if ( IsLocalPlayer( this ) )
+	if ( IsLocalPlayer() )
 	{
 		if ( !prediction->IsFirstTimePredicted() )
 			return;
@@ -2519,7 +2519,7 @@ int C_TFPlayer::DrawModel( int flags, const RenderableInstance_t &instance )
 			}
 		}
 
-	bDoEffect = ( flAmountToChop > 0.0 ) && ( ! IsLocalPlayer( this ) );
+	bDoEffect = ( flAmountToChop > 0.0 ) && ( ! IsLocalPlayer() );
 #if ( SHOW_DISGUISE_EFFECT == 0  )
 	bDoEffect = false;
 #endif
@@ -2587,7 +2587,7 @@ void C_TFPlayer::SetForcedIDTarget( int iTarget )
 //-----------------------------------------------------------------------------
 void C_TFPlayer::UpdateIDTarget()
 {
-	if ( !IsLocalPlayer( this ) )
+	if ( !IsLocalPlayer() )
 		return;
 
 	// don't show IDs if mp_fadetoblack is on
@@ -2735,7 +2735,7 @@ float C_TFPlayer::GetMinFOV() const
 //-----------------------------------------------------------------------------
 const QAngle& C_TFPlayer::EyeAngles()
 {
-	if ( IsLocalPlayer( this ) && g_nKillCamMode == OBS_MODE_NONE )
+	if ( IsLocalPlayer() && g_nKillCamMode == OBS_MODE_NONE )
 	{
 		return BaseClass::EyeAngles();
 	}
@@ -3061,7 +3061,7 @@ void C_TFPlayer::AddDecal( const Vector& rayStart, const Vector& rayEnd,
 //-----------------------------------------------------------------------------
 void C_TFPlayer::ClientPlayerRespawn( void )
 {
-	if ( IsLocalPlayer( this ) )
+	if ( IsLocalPlayer() )
 	{
 		// Dod called these, not sure why
 		//MoveToLastReceivedPosition( true );
@@ -3097,7 +3097,7 @@ void C_TFPlayer::ClientPlayerRespawn( void )
 void C_TFPlayer::CreateSaveMeEffect( void )
 {
 	// Don't create them for the local player
-	if ( IsLocalPlayer( this ) && !ShouldDrawLocalPlayer() )
+	if ( IsLocalPlayer() && !ShouldDrawLocalPlayer() )
 		return;
 
 	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
@@ -3412,7 +3412,7 @@ void C_TFPlayer::ValidateModelIndex( void )
 bool C_TFPlayer::Simulate( void )
 {
 	//Frame updates
-	if ( C_BasePlayer::IsLocalPlayer( this ) )
+	if ( this == C_TFPlayer::GetLocalTFPlayer() )
 	{
 		//Update the flashlight
 		Flashlight();
@@ -3480,7 +3480,7 @@ void C_TFPlayer::FireEvent( const Vector& origin, const QAngle& angles, int even
 		if ( pWpn )
 		{
 			C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
-			if ( pWpn->GetViewmodelAttachment() && ( (IsLocalPlayer( this ) && !ShouldDrawLocalPlayer()) || 
+			if ( pWpn->GetViewmodelAttachment() && ( (IsLocalPlayer() && !ShouldDrawLocalPlayer()) ||
 				 (pLocalPlayer && pLocalPlayer->GetObserverMode() == OBS_MODE_IN_EYE && pLocalPlayer->GetObserverTarget() == this ) ) )
 			{
 				// Translate it into a set bodygroup event on our attached weapon

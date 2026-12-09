@@ -145,7 +145,7 @@ void FX_FireBullets( int iPlayer, const Vector &vecOrigin, const QAngle &vecAngl
 	bDoEffects = true;
 
 	// The minigun has custom sound & animation code to deal with its windup/down.
-	if ( !C_BasePlayer::IsLocalPlayer( pPlayer ) 
+	if ( !pPlayer->IsLocalPlayer()
 		&& iWeapon != TF_WEAPON_MINIGUN )
 	{
 		// Fire the animation event.

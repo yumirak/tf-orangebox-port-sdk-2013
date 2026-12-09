@@ -1047,15 +1047,15 @@ void CWeaponMedigun::StopHealSound( bool bStopHealingSound, bool bStopNoTargetSo
 //-----------------------------------------------------------------------------
 void CWeaponMedigun::ManageChargeEffect( void )
 {
-	C_TFPlayer *pOwner = GetTFPlayerOwner();
+	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
 	C_BaseEntity *pEffectOwner = this;
 
-	if ( !C_BasePlayer::HasAnyLocalPlayer() )
+	if ( pLocalPlayer == NULL )
 		return;
 
-	if ( C_BasePlayer::IsLocalPlayer( pOwner ) )
+	if ( pLocalPlayer == GetTFPlayerOwner() )
 	{
-		pEffectOwner = pOwner->GetViewModel();
+		pEffectOwner = pLocalPlayer->GetViewModel();
 		if ( !pEffectOwner )
 			return;
 	}
@@ -1141,7 +1141,7 @@ void CWeaponMedigun::OnDataChanged( DataUpdateType_t updateType )
 		StopHealSound( true, false );
 
 		// Are they holding the attack button but not healing anyone? Give feedback.
-		if ( IsActiveByLocalPlayer() && GetOwner() && GetOwner()->IsAlive() && m_bAttacking && C_BasePlayer::IsLocalPlayer( GetOwner() ) && CanAttack() == true )
+		if ( IsActiveByLocalPlayer() && GetOwner() && GetOwner()->IsAlive() && m_bAttacking && GetOwner() == C_BasePlayer::GetLocalPlayer() && CanAttack() == true )
 		{
 			if ( gpGlobals->curtime >= m_flNextBuzzTime )
 			{
@@ -1212,10 +1212,11 @@ void CWeaponMedigun::UpdateEffects( void )
 	if ( !pFiringPlayer )
 		return;
 
+	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
 	C_BaseEntity *pEffectOwner = this;
-	if ( C_BasePlayer::IsLocalPlayer( pFiringPlayer ) )
+	if ( pLocalPlayer == pFiringPlayer )
 	{
-		pEffectOwner = pFiringPlayer->GetViewModel();
+		pEffectOwner = pLocalPlayer->GetViewModel();
 		if ( !pEffectOwner )
 			return;
 	}

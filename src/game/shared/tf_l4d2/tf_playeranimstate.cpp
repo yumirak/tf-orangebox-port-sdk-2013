@@ -166,8 +166,7 @@ void CTFPlayerAnimState::Update( float eyeYaw, float eyePitch )
 	}
 
 #ifdef CLIENT_DLL 
-	if ( C_BasePlayer::IsLocalPlayer( GetBasePlayer() ) &&
-		GetBasePlayer()->ShouldDrawLocalPlayer() )
+	if ( C_BasePlayer::ShouldDrawLocalPlayer() )
 	{
 		GetBasePlayer()->SetPlaybackRate( 1.0f );
 	}

@@ -1508,7 +1508,7 @@ void CTFWeaponBase::CreateMuzzleFlashEffects( C_BaseEntity *pAttachEnt, int nInd
 int	CTFWeaponBase::InternalDrawModel( int flags )
 {
 	C_TFPlayer *pOwner = ToTFPlayer( GetOwnerEntity() );
-	bool bNotViewModel = ( (pOwner && !C_BasePlayer::IsLocalPlayer( pOwner )) || ( pOwner && pOwner->ShouldDrawLocalPlayer() ) );
+	bool bNotViewModel = ( (pOwner && !pOwner->IsLocalPlayer()) || C_BasePlayer::ShouldDrawLocalPlayer() );
 	bool bUseInvulnMaterial = (bNotViewModel && pOwner && ( pOwner->m_Shared.InCond( TF_COND_INVULNERABLE ) ) );
 	if ( bUseInvulnMaterial )
 	{
@@ -1533,8 +1533,8 @@ void CTFWeaponBase::ProcessMuzzleFlashEvent( void )
 	if ( pOwner == NULL )
 		return;
 
-	bool bLocalPlayer = C_BasePlayer::IsLocalPlayer( pOwner );
-	bool bDrawMuzzleFlashOnViewModel = ( bLocalPlayer && !pOwner->ShouldDrawLocalPlayer() );
+	bool bDrawMuzzleFlashOnViewModel = ( pOwner->IsLocalPlayer() && !C_BasePlayer::ShouldDrawLocalPlayer() ) ||
+		( IsLocalPlayerSpectator() && GetSpectatorMode() == OBS_MODE_IN_EYE && GetSpectatorTarget() == pOwner->entindex() );
 	
 	if ( !bDrawMuzzleFlashOnViewModel )
 	{
@@ -1562,7 +1562,7 @@ void CTFWeaponBase::ProcessMuzzleFlashEvent( void )
 	int nModelIndex = GetModelIndex();
 	int nWorldModelIndex = GetWorldModelIndex();
 	bool bInToolRecordingMode = ToolsEnabled() && clienttools->IsInRecordingMode();
-	if ( bInToolRecordingMode && nModelIndex != nWorldModelIndex && bLocalPlayer )
+	if ( bInToolRecordingMode && nModelIndex != nWorldModelIndex && pOwner->IsLocalPlayer() )
 	{
 		CRecordEffectOwner recordOwner( pOwner, false );
 
@@ -1577,7 +1577,7 @@ void CTFWeaponBase::ProcessMuzzleFlashEvent( void )
 // ----------------------------------------------------------------------------
 bool CTFWeaponBase::ShouldPredict()
 {
-	if ( C_BasePlayer::IsLocalPlayer( GetOwner() ) )
+	if ( GetOwner() && GetOwner() == C_BasePlayer::GetLocalPlayer() )
 	{
 		return true;
 	}
@@ -2285,7 +2285,8 @@ CTFPlayer *CTFWeaponBase::GetTFPlayerOwner() const
 // -----------------------------------------------------------------------------
 C_BaseEntity *CTFWeaponBase::GetWeaponForEffect()
 {
-	if ( !C_BasePlayer::HasAnyLocalPlayer() )
+	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
+	if ( !pLocalPlayer )
 		return NULL;
 
 #if 0
@@ -2298,9 +2299,8 @@ C_BaseEntity *CTFWeaponBase::GetWeaponForEffect()
 	}
 #endif
 
-	C_TFPlayer *pOwner = GetTFPlayerOwner();
-	if ( pOwner && C_BasePlayer::IsLocalPlayer( pOwner ) )
-		return pOwner->GetViewModel();
+	if ( pLocalPlayer == GetTFPlayerOwner() )
+		return pLocalPlayer->GetViewModel();
 
 	return this;
 }

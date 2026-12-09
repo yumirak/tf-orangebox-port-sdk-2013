@@ -827,7 +827,7 @@ int CSniperDot::DrawModel( int flags, const RenderableInstance_t &instance )
 		float flDist = MAX_TRACE_LENGTH;
 
 		// Always draw the dot in front of our faces when in first-person.
-		if ( C_BasePlayer::IsLocalPlayer( pPlayer ) )
+		if ( pPlayer->IsLocalPlayer() )
 		{
 			// Take our view position and orientation
 			vecAttachment = CurrentViewOrigin();
@@ -933,7 +933,7 @@ void CSniperDot::GetToolRecordingState( KeyValues *msg )
 		C_TFPlayer *pPlayer = ToTFPlayer( GetOwnerEntity() );
 		effect.m_bVisible = !pPlayer->IsDormant();
 
-		effect.m_Scale = C_BasePlayer::IsLocalPlayer( pPlayer ) ? 2.0f : 6.0f;
+		effect.m_Scale = pPlayer->IsLocalPlayer() ? 2.0f : 6.0f;
 		if ( i == 1 )
 		{
 			float flLifeTime = gpGlobals->curtime - m_flChargeStartTime;

@@ -38,7 +38,7 @@ public:
 #if defined( CLIENT_DLL )
 	virtual bool ShouldPredict( void )
 	{
-		if ( C_BasePlayer::IsLocalPlayer( GetOwner() ) )
+		if ( GetOwner() && GetOwner() == C_BasePlayer::GetLocalPlayer() )
 			return true;
 
 		return BaseClass::ShouldPredict();

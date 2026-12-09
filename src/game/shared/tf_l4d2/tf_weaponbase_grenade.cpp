@@ -331,7 +331,7 @@ bool CTFWeaponBaseGrenade::ShouldDraw( void )
 			return false;
 
 		// Don't draw primed grenades for local player in first person players
-		if ( C_BasePlayer::IsLocalPlayer( GetOwner() ) && !ShouldDrawLocalPlayer( ToBasePlayer( GetOwner() ) ) )
+		if ( GetOwner() == C_BasePlayer::GetLocalPlayer() && !C_BasePlayer::ShouldDrawLocalPlayer() )
 			return false;
 	}
 
