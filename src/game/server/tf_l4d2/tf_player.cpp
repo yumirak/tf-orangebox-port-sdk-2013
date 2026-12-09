@@ -704,9 +704,9 @@ void CTFPlayer::Precache()
 	PrecacheParticleSystem( "critgun_weaponmodel_red" );
 	PrecacheParticleSystem( "critgun_weaponmodel_blu" );
 					 
-	PrecacheEffect( "ParticleEffect" );
-	PrecacheEffect( "tf_gunshotsplash" );
-	PrecacheEffect( "tf_gunshotsplash_minigun" );
+	// PrecacheEffect( "ParticleEffect" );
+	// PrecacheEffect( "tf_gunshotsplash" );
+	// PrecacheEffect( "tf_gunshotsplash_minigun" );
 
 	BaseClass::Precache();
 }

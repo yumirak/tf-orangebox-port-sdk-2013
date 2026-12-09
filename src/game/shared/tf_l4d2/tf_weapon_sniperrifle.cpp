@@ -705,7 +705,7 @@ void CProxySniperRifleCharge::OnBind( void *pC_BaseEntity )
 	}
 }
 
-EXPOSE_MATERIAL_PROXY( CProxySniperRifleCharge, SniperRifleCharge );
+EXPOSE_INTERFACE( CProxySniperRifleCharge, IMaterialProxy, "SniperRifleCharge" IMATERIAL_PROXY_INTERFACE_VERSION );
 #endif
 
 //=============================================================================

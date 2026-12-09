@@ -30,11 +30,11 @@
 
 DECLARE_HUDELEMENT_DEPTH( CTFWinPanel, 1 );
 
-PRECACHE_REGISTER_BEGIN( GLOBAL, TFWinPanel )
-PRECACHE( MATERIAL, "vgui/../hud/winpanel_blue_bg_main.vmt" )
-PRECACHE( MATERIAL, "vgui/../hud/winpanel_red_bg_main.vmt" )
-PRECACHE( MATERIAL, "vgui/../hud/winpanel_black_bg_main.vmt" )
-PRECACHE_REGISTER_END()
+CLIENTEFFECT_REGISTER_BEGIN( TFWinPanel )
+CLIENTEFFECT_MATERIAL( "vgui/../hud/winpanel_blue_bg_main.vmt" )
+CLIENTEFFECT_MATERIAL( "vgui/../hud/winpanel_red_bg_main.vmt" )
+CLIENTEFFECT_MATERIAL( "vgui/../hud/winpanel_black_bg_main.vmt" )
+CLIENTEFFECT_REGISTER_END()
 
 //-----------------------------------------------------------------------------
 // Purpose: Constructor

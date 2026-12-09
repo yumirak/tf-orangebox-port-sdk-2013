@@ -25,12 +25,12 @@
 #include "toolframework_client.h"
 
 // Precache our effects
-PRECACHE_REGISTER_BEGIN( GLOBAL, PrecacheEffect_TF_MuzzleFlash )
-	PRECACHE( MATERIAL, "effects/muzzleflash1" )
-	PRECACHE( MATERIAL, "effects/muzzleflash2" )
-	PRECACHE( MATERIAL, "effects/muzzleflash3" )
-	PRECACHE( MATERIAL, "effects/muzzleflash4" )
-PRECACHE_REGISTER_END()
+CLIENTEFFECT_REGISTER_BEGIN( PrecacheEffect_TF_MuzzleFlash )
+	CLIENTEFFECT_MATERIAL( "effects/muzzleflash1" )
+	CLIENTEFFECT_MATERIAL( "effects/muzzleflash2" )
+	CLIENTEFFECT_MATERIAL( "effects/muzzleflash3" )
+	CLIENTEFFECT_MATERIAL( "effects/muzzleflash4" )
+CLIENTEFFECT_REGISTER_END()
 
 ConVar cl_muzzleflash_dlight_1st( "cl_muzzleflash_dlight_1st", "1" );
 
@@ -186,12 +186,8 @@ void TF_3rdPersonMuzzleFlashCallback_SentryGun( const CEffectData &data )
 }
 
 //TODO: Come back and make this guy a nice particle.
-DECLARE_CLIENT_EFFECT( TF_3rdPersonMuzzleFlash, TF_3rdPersonMuzzleFlashCallback );
-
-DECLARE_CLIENT_EFFECT_BEGIN( TF_3rdPersonMuzzleFlash_SentryGun, TF_3rdPersonMuzzleFlashCallback_SentryGun )
-	PRECACHE( PARTICLE_SYSTEM, "muzzle_sentry" )
-	PRECACHE( PARTICLE_SYSTEM, "muzzle_sentry2" )
-DECLARE_CLIENT_EFFECT_END()
+DECLARE_CLIENT_EFFECT( "TF_3rdPersonMuzzleFlash", TF_3rdPersonMuzzleFlashCallback );
+DECLARE_CLIENT_EFFECT( "TF_3rdPersonMuzzleFlash_SentryGun", TF_3rdPersonMuzzleFlashCallback_SentryGun );
 
 
 //-----------------------------------------------------------------------------

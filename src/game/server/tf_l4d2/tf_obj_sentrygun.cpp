@@ -321,7 +321,7 @@ void CObjectSentrygun::Precache()
 	PrecacheParticleSystem( "sentrydamage_3" );
 	PrecacheParticleSystem( "sentrydamage_4" );
 
-	PrecacheEffect( "TF_3rdPersonMuzzleFlash_SentryGun" );
+	// PrecacheEffect( "TF_3rdPersonMuzzleFlash_SentryGun" );
 }
 
 

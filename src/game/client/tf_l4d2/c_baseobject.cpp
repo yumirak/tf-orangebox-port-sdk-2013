@@ -964,7 +964,7 @@ void CObjectPowerProxy::OnBind( void *pRenderable )
 	SetFloatResult(  m_Factor.GetFloat() );
 }
 
-EXPOSE_MATERIAL_PROXY( CObjectPowerProxy, ObjectPower );
+EXPOSE_INTERFACE( CObjectPowerProxy, IMaterialProxy, "ObjectPower" IMATERIAL_PROXY_INTERFACE_VERSION );
 
 //-----------------------------------------------------------------------------
 // Control screen 

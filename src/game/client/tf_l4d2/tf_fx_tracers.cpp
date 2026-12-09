@@ -17,9 +17,9 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-PRECACHE_REGISTER_BEGIN( GLOBAL, PrecacheTFTracers )
-	PRECACHE( MATERIAL, "effects/spark" )
-PRECACHE_REGISTER_END()
+CLIENTEFFECT_REGISTER_BEGIN( PrecacheTFTracers )
+	CLIENTEFFECT_MATERIAL( "effects/spark" )
+CLIENTEFFECT_REGISTER_END()
 
 #define LISTENER_HEIGHT 24
 
@@ -128,4 +128,4 @@ void BrightTracerCallback( const CEffectData &data )
 	FX_BrightTracer( (Vector&)data.m_vStart, (Vector&)data.m_vOrigin );
 }
 
-DECLARE_CLIENT_EFFECT( BrightTracer, BrightTracerCallback );
+DECLARE_CLIENT_EFFECT( "BrightTracer", BrightTracerCallback );

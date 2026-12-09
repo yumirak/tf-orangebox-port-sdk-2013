@@ -97,10 +97,10 @@ const char *pszHeadLabelNames[] =
 #define TF_PLAYER_HEAD_LABEL_RED 0
 #define TF_PLAYER_HEAD_LABEL_BLUE 1
 
-PRECACHE_REGISTER_BEGIN( GLOBAL, PrecacheInvuln )
-PRECACHE( MATERIAL, "models/effects/invulnfx_blue.vmt" )
-PRECACHE( MATERIAL, "models/effects/invulnfx_red.vmt" )
-PRECACHE_REGISTER_END()
+CLIENTEFFECT_REGISTER_BEGIN( PrecacheInvuln )
+CLIENTEFFECT_MATERIAL( "models/effects/invulnfx_blue.vmt" )
+CLIENTEFFECT_MATERIAL( "models/effects/invulnfx_red.vmt" )
+CLIENTEFFECT_REGISTER_END()
 
 // -------------------------------------------------------------------------------- //
 // Player animation event. Sent to the client when a player fires, jumps, reloads, etc..
@@ -766,7 +766,7 @@ IMaterial *CSpyInvisProxy::GetMaterial()
 	return m_pPercentInvisible->GetOwningMaterial();
 }
 
-EXPOSE_MATERIAL_PROXY( CSpyInvisProxy, spy_invis );
+EXPOSE_INTERFACE( CSpyInvisProxy, IMaterialProxy, "spy_invis" IMATERIAL_PROXY_INTERFACE_VERSION );
 
 //-----------------------------------------------------------------------------
 // Purpose: Used for invulnerability material
@@ -820,7 +820,7 @@ public:
 	}
 };
 
-EXPOSE_MATERIAL_PROXY( CProxyInvulnLevel, InvulnLevel );
+EXPOSE_INTERFACE( CProxyInvulnLevel, IMaterialProxy, "InvulnLevel" IMATERIAL_PROXY_INTERFACE_VERSION );
 
 //-----------------------------------------------------------------------------
 // Purpose: Used for burning material on player models
@@ -894,7 +894,7 @@ public:
 	}
 };
 
-EXPOSE_MATERIAL_PROXY( CProxyBurnLevel, BurnLevel );
+EXPOSE_INTERFACE( CProxyBurnLevel, IMaterialProxy, "BurnLevel" IMATERIAL_PROXY_INTERFACE_VERSION );
 
 //-----------------------------------------------------------------------------
 // Purpose: RecvProxy that converts the Player's object UtlVector to entindexes

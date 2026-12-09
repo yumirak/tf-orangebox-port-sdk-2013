@@ -73,6 +73,4 @@ void TF_ThrowCigaretteCallback( const CEffectData &data )
 	pTemp->SetCollisionGroup( COLLISION_GROUP_DEBRIS );
 }
 
-DECLARE_CLIENT_EFFECT_BEGIN( TF_ThrowCigarette, TF_ThrowCigaretteCallback )
-	PRECACHE( MODEL, s_pszCigaretteModel )
-DECLARE_CLIENT_EFFECT_END()
+DECLARE_CLIENT_EFFECT( "TF_ThrowCigarette", TF_ThrowCigaretteCallback );

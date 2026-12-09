@@ -27,10 +27,12 @@ LINK_ENTITY_TO_CLASS( tf_projectile_syringe, CTFProjectile_Syringe );
 PRECACHE_REGISTER( tf_projectile_syringe );
 
 int g_sModelIndexSyringe;
+void PrecacheSyringe(void *pUser)
+{
+	g_sModelIndexSyringe = modelinfo->GetModelIndex( SYRINGE_MODEL );
+}
 
-PRECACHE_REGISTER_BEGIN( GLOBAL, PrecacheSyringe )
-	PRECACHE_INDEX( MODEL, SYRINGE_MODEL, g_sModelIndexSyringe )
-PRECACHE_REGISTER_END()
+PRECACHE_REGISTER_FN(PrecacheSyringe);
 
 CTFProjectile_Syringe::CTFProjectile_Syringe()
 {
@@ -38,16 +40,6 @@ CTFProjectile_Syringe::CTFProjectile_Syringe()
 
 CTFProjectile_Syringe::~CTFProjectile_Syringe()
 {
-}
-
-
-//-----------------------------------------------------------------------------
-// Precache
-//-----------------------------------------------------------------------------
-void CTFProjectile_Syringe::Precache()
-{
-	BaseClass::Precache();
-	PrecacheEffect( SYRINGE_DISPATCH_EFFECT );
 }
 
 
@@ -114,6 +106,6 @@ void ClientsideProjectileSyringeCallback( const CEffectData &data )
 	}
 }
 
-DECLARE_CLIENT_EFFECT( ClientProjectile_Syringe, ClientsideProjectileSyringeCallback );
+DECLARE_CLIENT_EFFECT( SYRINGE_DISPATCH_EFFECT, ClientsideProjectileSyringeCallback );
 
 #endif

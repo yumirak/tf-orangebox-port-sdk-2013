@@ -361,7 +361,7 @@ IMaterial *CViewModelInvisProxy::GetMaterial()
 	return m_pPercentInvisible->GetOwningMaterial();
 }
 
-EXPOSE_MATERIAL_PROXY( CViewModelInvisProxy, vm_invis );
+EXPOSE_INTERFACE( CViewModelInvisProxy, IMaterialProxy, "vm_invis" IMATERIAL_PROXY_INTERFACE_VERSION );
 
 
 #endif // CLIENT_DLL

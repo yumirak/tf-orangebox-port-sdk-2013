@@ -60,9 +60,7 @@ void ImpactCallback( const CEffectData &data )
 	}
 }
 
-DECLARE_CLIENT_EFFECT_BEGIN( Impact, ImpactCallback )
-	PRECACHE( GAMESOUND, "Bounce.Shrapnel" )
-DECLARE_CLIENT_EFFECT_END()
+DECLARE_CLIENT_EFFECT( "Impact", ImpactCallback );
 
 
 //-----------------------------------------------------------------------------
@@ -87,15 +85,10 @@ void TFSplashCallback( const CEffectData &data )
 {
 	TFSplashCallbackHelper( data, "water_bulletsplash01" );
 }
-DECLARE_CLIENT_EFFECT_BEGIN( tf_gunshotsplash, TFSplashCallback )
-	PRECACHE( PARTICLE_SYSTEM, "water_bulletsplash01" )
-DECLARE_CLIENT_EFFECT_END()
+DECLARE_CLIENT_EFFECT( "tf_gunshotsplash", TFSplashCallback );
 
 void TFSplashCallbackMinigun( const CEffectData &data )
 {
 	TFSplashCallbackHelper( data, "water_bulletsplash01_minigun" );
 }
-
-DECLARE_CLIENT_EFFECT_BEGIN( tf_gunshotsplash_minigun, TFSplashCallbackMinigun )
-	PRECACHE( PARTICLE_SYSTEM, "water_bulletsplash01_minigun" )
-DECLARE_CLIENT_EFFECT_END()
+DECLARE_CLIENT_EFFECT( "tf_gunshotsplash_minigun", TFSplashCallbackMinigun );

@@ -120,12 +120,38 @@ const char *GetGameDescription()
 //-----------------------------------------------------------------------------
 // Purpose: Precache game-specific models & sounds
 //-----------------------------------------------------------------------------
-PRECACHE_REGISTER_BEGIN( GLOBAL, ClientGamePrecache )
-	PRECACHE( KV_DEP_FILE, "scripts/client_precache.txt" );
-PRECACHE_REGISTER_END()
-
 void ClientGamePrecache( void )
 {
+	const char *pFilename = "scripts/client_precache.txt";
+	KeyValues *pValues = new KeyValues( "ClientPrecache" );
+
+	if ( !pValues->LoadFromFile( filesystem, pFilename, "GAME" ) )
+	{
+		Error( "Can't open %s for client precache info.", pFilename );
+		pValues->deleteThis();
+		return;
+	}
+
+	for ( KeyValues *pData = pValues->GetFirstSubKey(); pData != NULL; pData = pData->GetNextKey() )
+	{
+		const char *pszType = pData->GetName();
+		const char *pszFile = pData->GetString();
+
+		if ( Q_strlen( pszType ) > 0 &&
+			 Q_strlen( pszFile ) > 0 )
+		{
+			if ( !Q_stricmp( pData->GetName(), "model" ) )
+			{
+				CBaseEntity::PrecacheModel( pszFile );
+			}
+			else if ( !Q_stricmp( pData->GetName(), "scriptsound" ) )
+			{
+				CBaseEntity::PrecacheScriptSound( pszFile );
+			}
+		}
+	}
+
+	pValues->deleteThis();
 }
 
 

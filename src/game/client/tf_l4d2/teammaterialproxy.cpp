@@ -85,4 +85,4 @@ IMaterial *CTeamMaterialProxy::GetMaterial()
 	return m_FrameVar->GetOwningMaterial();
 }
 
-EXPOSE_MATERIAL_PROXY( CTeamMaterialProxy, TeamTexture );
+EXPOSE_INTERFACE( CTeamMaterialProxy, IMaterialProxy, "TeamTexture" IMATERIAL_PROXY_INTERFACE_VERSION );

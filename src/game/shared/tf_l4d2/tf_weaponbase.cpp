@@ -338,16 +338,16 @@ void CTFWeaponBase::Precache()
 		PrecacheParticleSystem( pTracerEffectCrit );
 	}
 
-	PrecacheEffect( "TF_EjectBrass" );
+	// PrecacheEffect( "TF_EjectBrass" );
 	const char *pEffect = GetMuzzleFlashEffectName_1st();
 	if ( pEffect )
 	{
-		PrecacheEffect( pEffect );
+		// PrecacheEffect( pEffect );
 	}
 	pEffect = GetMuzzleFlashEffectName_3rd();
 	if ( pEffect )
 	{
-		PrecacheEffect( pEffect );
+		// PrecacheEffect( pEffect );
 	}
 }
 
@@ -2663,7 +2663,7 @@ IMaterial *CWeaponInvisProxy::GetMaterial()
 	return m_pPercentInvisible->GetOwningMaterial();
 }
 
-EXPOSE_MATERIAL_PROXY( CWeaponInvisProxy, weapon_invis );
+EXPOSE_INTERFACE( CWeaponInvisProxy, IMaterialProxy, "weapon_invis" IMATERIAL_PROXY_INTERFACE_VERSION );
 
 #endif // CLIENT_DLL
 
