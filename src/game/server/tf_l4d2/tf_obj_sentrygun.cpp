@@ -257,7 +257,7 @@ void CObjectSentrygun::OnGoActive( void )
 	EmitSound( "Building_Sentrygun.Built" );
 
 	// if our eye pos is underwater, we're waterlevel 3, else 0
-	bool bUnderwater = ( UTIL_PointContents( EyePosition(), MASK_WATER ) & MASK_WATER ) ? true : false;
+	bool bUnderwater = ( UTIL_PointContents( EyePosition() ) & MASK_WATER ) ? true : false;
 	SetWaterLevel( ( bUnderwater ) ? 3 : 0 );	
 
 	m_iAmmoShells = m_iMaxAmmoShells;

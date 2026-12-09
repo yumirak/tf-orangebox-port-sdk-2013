@@ -93,10 +93,10 @@ public:
 
 #ifdef CLIENT_DLL
 
-	virtual int		DrawModel( int flags, const RenderableInstance_t &instance );
+	virtual int		DrawModel( int flags );
 	void			DrawReturnProgressBar( void );
 
-	virtual RenderableTranslucencyType_t ComputeTranslucencyType( void );
+	virtual RenderGroup_t GetRenderGroup( void );
 	virtual bool	ShouldDraw( void ) { return true; }
 
 	virtual void GetRenderBounds( Vector& theMins, Vector& theMaxs );
@@ -180,7 +180,7 @@ public:
 	CUtlReference<CNewParticleEffect> m_pPaperTrailEffect;
 
 	void			ManageTrailEffects( void );
-	virtual bool	Simulate( void );
+	virtual void	Simulate( void );
 
 	float			GetMaxResetTime() { return m_flMaxResetTime; }
 	float			GetReturnProgress( void );

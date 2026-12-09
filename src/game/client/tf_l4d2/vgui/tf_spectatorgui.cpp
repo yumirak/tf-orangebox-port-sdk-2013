@@ -168,7 +168,7 @@ void CTFSpectatorGUI::UpdateKeyLabels( void )
 
 	// get the desired player class
 	int iClass = TF_CLASS_UNDEFINED;
-	bool bIsHLTV = g_bEngineIsHLTV;
+	bool bIsHLTV = engine->IsHLTV();
 
 	C_TFPlayer *pPlayer = C_TFPlayer::GetLocalTFPlayer();
 	if ( pPlayer )

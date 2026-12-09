@@ -5539,7 +5539,7 @@ void CTFPlayer::CreateRagdollEntity( bool bGib, bool bBurning )
 	// Add additional gib setup.
 	if ( bGib )
 	{
-		m_bIsClientsideRagdoll = true;
+		m_nRenderFX = kRenderFxRagdoll;
 	}
 
 	// Save ragdoll handle.

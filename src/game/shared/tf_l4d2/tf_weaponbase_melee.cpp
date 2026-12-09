@@ -292,7 +292,7 @@ void CTFWeaponBaseMelee::Smack( void )
 
 #if !defined (CLIENT_DLL)
 	// Move other players back to history positions based on local player's lag
-	lagcompensation->StartLagCompensation( pPlayer );
+	lagcompensation->StartLagCompensation( pPlayer, pPlayer->GetCurrentCommand() );
 
 	bool bHitEnemyPlayer = false;
 #endif

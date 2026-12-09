@@ -79,7 +79,7 @@ C_BaseCombatWeapon *CPDAPanel::GetOwningWeapon()
 	if (!pOwner)
 		return NULL;
 
-	C_BaseViewModel *pViewModel = ToBaseViewModel( pOwner );
+	C_BaseViewModel *pViewModel = dynamic_cast< C_BaseViewModel * >( pOwner );
 	if ( !pViewModel )
 		return NULL;
 

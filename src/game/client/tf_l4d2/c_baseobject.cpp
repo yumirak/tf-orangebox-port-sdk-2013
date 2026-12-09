@@ -303,7 +303,7 @@ void C_BaseObject::OnPlacementStateChanged( bool bValidPlacement )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-bool C_BaseObject::Simulate( void )
+void C_BaseObject::Simulate( void )
 {
 	if ( IsPlacing() && !MustBeBuiltOnAttachmentPoint() )
 	{
@@ -337,7 +337,7 @@ bool C_BaseObject::Simulate( void )
 	// valid data to decide whether it's visible.
 	if ( !ShouldDraw() )
 	{
-		return true;
+		return;
 	}
 
 	// Update the entity position
@@ -362,8 +362,6 @@ bool C_BaseObject::Simulate( void )
 			InvalidateBoneCache();
 		}
 	}
-
-	return true;
 }
 
 //-----------------------------------------------------------------------------
@@ -388,18 +386,18 @@ bool C_BaseObject::WasLastPlacementPosValid( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-int C_BaseObject::DrawModel( int flags, const RenderableInstance_t &instance )
+int C_BaseObject::DrawModel( int flags )
 {
 	int drawn;
 
 	// If we're a brush-built, map-defined object chain up to baseentity draw
 	if ( modelinfo->GetModelType( GetModel() ) == mod_brush )
 	{
-		drawn = CBaseEntity::DrawModel( flags, instance );
+		drawn = CBaseEntity::DrawModel( flags );
 	}
 	else
 	{
-		drawn = BaseClass::DrawModel( flags, instance );
+		drawn = BaseClass::DrawModel( flags );
 	}
 
 	HighlightBuildPoints( flags );

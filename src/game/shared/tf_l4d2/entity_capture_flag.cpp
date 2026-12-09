@@ -1107,12 +1107,11 @@ float CCaptureFlag::GetReturnProgress()
 }
 
 
-bool CCaptureFlag::Simulate( void )
+void CCaptureFlag::Simulate( void )
 {
 	BaseClass::Simulate();
 
 	ManageTrailEffects();
-	return true;
 }
 
 void CCaptureFlag::ManageTrailEffects( void )
@@ -1254,9 +1253,9 @@ progress_segment_t Segments[8] =
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-RenderableTranslucencyType_t CCaptureFlagReturnIcon::ComputeTranslucencyType( void )
+RenderGroup_t CCaptureFlagReturnIcon::GetRenderGroup( void )
 {	
-	return RENDERABLE_IS_TRANSLUCENT;	
+	return RENDER_GROUP_TRANSLUCENT_ENTITY;
 }
 
 void CCaptureFlagReturnIcon::GetRenderBounds( Vector& theMins, Vector& theMaxs )
@@ -1268,9 +1267,9 @@ void CCaptureFlagReturnIcon::GetRenderBounds( Vector& theMins, Vector& theMaxs )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-int CCaptureFlagReturnIcon::DrawModel( int flags, const RenderableInstance_t &instance )
+int CCaptureFlagReturnIcon::DrawModel( int flags )
 {
-	int nRetVal = BaseClass::DrawModel( flags, instance );
+	int nRetVal = BaseClass::DrawModel( flags );
 	
 	DrawReturnProgressBar();
 

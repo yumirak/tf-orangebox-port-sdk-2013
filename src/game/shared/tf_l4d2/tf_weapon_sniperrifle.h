@@ -47,8 +47,9 @@ public:
 #ifdef CLIENT_DLL
 
 	// Rendering.
-	virtual RenderableTranslucencyType_t ComputeTranslucencyType() { return RENDERABLE_IS_TRANSLUCENT; }
-	virtual int				DrawModel( int flags, const RenderableInstance_t &instance );
+	virtual bool			IsTransparent( void )		{ return true; }
+	virtual RenderGroup_t	GetRenderGroup( void )		{ return RENDER_GROUP_TRANSLUCENT_ENTITY; }
+	virtual int				DrawModel( int flags );
 	virtual bool			ShouldDraw( void );
 
 	//

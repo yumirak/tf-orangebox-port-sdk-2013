@@ -97,9 +97,9 @@ public:
 	bool IsOwnedByLocalPlayer() const;
 	C_TFPlayer *GetOwner();
 
-	virtual bool	Simulate();
+	virtual void	Simulate();
 
-	virtual int		DrawModel( int flags, const RenderableInstance_t &instance );
+	virtual int		DrawModel( int flags );
 
 	float			GetPercentageConstructed( void ) { return m_flPercentageConstructed; }
 

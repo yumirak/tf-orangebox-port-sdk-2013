@@ -551,7 +551,7 @@ void CTFClientScoreBoardDialog::UpdatePlayerDetails()
 	if ( !tf_PR->IsConnected( playerIndex ) ) 
 		return;
 
-	if ( g_bEngineIsHLTV
+	if ( engine->IsHLTV()
 #if defined( REPLAY_ENABLED )
 		|| engine->IsReplay()
 #endif
@@ -659,7 +659,7 @@ void CTFClientScoreBoardDialog::ClearPlayerDetails()
 	m_pClassImage->SetVisible( false );
 
 	// HLTV has no game stats
-	bool bVisible = !g_bEngineIsHLTV
+	bool bVisible = !engine->IsHLTV()
 #if defined( REPLAY_ENABLED )
 		&& !engine->IsReplay()
 #endif
@@ -986,7 +986,7 @@ int	CTFClientScoreBoardDialog::HudElementKeyInput( int down, ButtonCode_t keynum
 					DevMsg( 1, "XShowPlayerReviewUI for player '%s'\n", pInfo->GetString( "name" ) );
 
 					uint64 xuid = matchmaking->PlayerIdToXuid( pInfo->GetInt( "playerIndex" ) );
-					XShowPlayerReviewUI( XBX_GetActiveUserId(), xuid );
+					XShowPlayerReviewUI( XBX_GetPrimaryUserId(), xuid );
 				}
 			}
 		}

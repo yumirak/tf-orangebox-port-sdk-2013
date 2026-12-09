@@ -427,7 +427,7 @@ void C_TFRagdoll::CreateTFRagdoll()
 	if ( cl_ragdoll_physics_enable.GetBool() )
 	{
 		// Make us a ragdoll..
-		m_bIsClientsideRagdoll = true;
+		m_nRenderFX = kRenderFxRagdoll;
 
 		matrix3x4_t boneDelta0[MAXSTUDIOBONES];
 		matrix3x4_t boneDelta1[MAXSTUDIOBONES];
@@ -798,7 +798,7 @@ public:
 			}
 			else
 			{
-				C_BaseViewModel *pVM = ToBaseViewModel( pEntity );
+				C_BaseViewModel *pVM = dynamic_cast< C_BaseViewModel* >( pEntity );
 				if ( pVM )
 				{
 					pPlayer = (C_TFPlayer*)pVM->GetOwner();
@@ -2488,10 +2488,10 @@ float C_TFPlayer::GetEffectiveInvisibilityLevel( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-int C_TFPlayer::DrawModel( int flags, const RenderableInstance_t &instance )
+int C_TFPlayer::DrawModel( int flags )
 {
 	// If we're a dead player with a fresh ragdoll, don't draw
-	if ( m_bClientSideRagdoll )
+	if ( m_nRenderFX == kRenderFxRagdoll )
 		return 0;
 
 	// Don't draw the model at all if we're fully invisible
@@ -2533,7 +2533,7 @@ int C_TFPlayer::DrawModel( int flags, const RenderableInstance_t &instance )
 		pRenderContext->PushDeformation( &mybox );
 	}
 
-	int ret = BaseClass::DrawModel( flags, instance );
+	int ret = BaseClass::DrawModel( flags );
 
 	if ( bDoEffect )
 		pRenderContext->PopDeformation();
@@ -3409,7 +3409,7 @@ void C_TFPlayer::ValidateModelIndex( void )
 //-----------------------------------------------------------------------------
 // Purpose: Simulate the player for this frame
 //-----------------------------------------------------------------------------
-bool C_TFPlayer::Simulate( void )
+void C_TFPlayer::Simulate( void )
 {
 	//Frame updates
 	if ( this == C_TFPlayer::GetLocalTFPlayer() )
@@ -3421,7 +3421,6 @@ bool C_TFPlayer::Simulate( void )
 	// TF doesn't do step sounds based on velocity, instead using anim events
 	// So we deliberately skip over the base player simulate, which calls them.
 	BaseClass::BaseClass::Simulate();
-	return true;
 }
 
 //-----------------------------------------------------------------------------
@@ -3509,7 +3508,7 @@ ShadowType_t C_TFPlayer::ShadowCastType( void )
 		return SHADOWS_NONE;
 
 	// If in ragdoll mode.
-	if ( m_bClientSideRagdoll )
+	if ( m_nRenderFX == kRenderFxRagdoll )
 		return SHADOWS_NONE;
 
 	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();

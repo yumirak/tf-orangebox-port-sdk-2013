@@ -51,7 +51,7 @@ public:
 
 	virtual void OnDataChanged( DataUpdateType_t updateType );
 	virtual const char *GetTrailParticleName( void );
-	virtual int DrawModel( int flags, const RenderableInstance_t &instance );
+	virtual int DrawModel( int flags );
 	virtual void	Simulate( void );
 	void	CreateTrailParticles( void );
 

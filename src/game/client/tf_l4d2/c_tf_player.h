@@ -59,7 +59,7 @@ public:
 	virtual void ValidateModelIndex( void );
 
 	virtual Vector GetObserverCamOrigin( void );
-	virtual int DrawModel( int flags, const RenderableInstance_t &instance );
+	virtual int DrawModel( int flags );
 
 	virtual void ApplyBoneMatrixTransform( matrix3x4_t& transform );
 	virtual void BuildTransformations( CStudioHdr *hdr, Vector *pos, Quaternion q[], const matrix3x4_t& cameraTransform, int boneMask, CBoneBitList &boneComputed );
@@ -76,7 +76,7 @@ public:
 
 	CTFWeaponBase *GetActiveTFWeapon( void ) const;
 
-	virtual bool Simulate( void );
+	virtual void Simulate( void );
 	virtual void FireEvent( const Vector& origin, const QAngle& angles, int event, const char *options );
 
 	void FireBullet( const FireBulletsInfo_t &info, bool bDoEffects, int nDamageType, int nCustomDamageType = TF_DMG_CUSTOM_NONE );

@@ -281,7 +281,7 @@ void CTFGrenadePipebombProjectile::CreateTrailParticles( void )
 
 extern ConVar tf_grenadelauncher_livetime;
 
-bool CTFGrenadePipebombProjectile::Simulate( void )
+void CTFGrenadePipebombProjectile::Simulate( void )
 {
 	BaseClass::Simulate();
 
@@ -311,12 +311,12 @@ bool CTFGrenadePipebombProjectile::Simulate( void )
 // Purpose: Don't draw if we haven't yet gone past our original spawn point
 // Input  : flags - 
 //-----------------------------------------------------------------------------
-int CTFGrenadePipebombProjectile::DrawModel( int flags, const RenderableInstance_t &instance )
+int CTFGrenadePipebombProjectile::DrawModel( int flags )
 {
 	if ( gpGlobals->curtime < ( m_flCreationTime + 0.1 ) )
 		return 0;
 
-	return BaseClass::DrawModel( flags, instance );
+	return BaseClass::DrawModel( flags );
 }
 
 #else
