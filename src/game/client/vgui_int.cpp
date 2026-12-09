@@ -28,7 +28,7 @@
 #include "sixense/in_sixense.h"
 #endif
 
-#if defined( TF_CLIENT_DLL )
+#if defined( TF_CLIENT_DLL ) || defined( TF_L4D2_CLIENT_DLL )
 #include "tf_gamerules.h"
 #endif
 
@@ -265,7 +265,7 @@ void VGui_PreRender()
 	if ( IsPC() )
 	{
 		loadingdisc->SetLoadingVisible( engine->IsDrawingLoadingImage() && !engine->IsPlayingDemo() );
-#if !defined( TF_CLIENT_DLL )
+#if !defined( TF_CLIENT_DLL ) && !defined( TF_L4D2_CLIENT_DLL )
 		loadingdisc->SetPausedVisible( !enginevgui->IsGameUIVisible() && cl_showpausedimage.GetBool() && engine->IsPaused() && !engine->IsTakingScreenshot() && !engine->IsPlayingDemo() );
 #else
 		bool bShowPausedImage = cl_showpausedimage.GetBool() && ( TFGameRules() && !TFGameRules()->IsInTraining() );

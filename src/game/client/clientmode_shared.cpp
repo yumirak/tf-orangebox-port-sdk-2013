@@ -60,8 +60,11 @@ extern ConVar replay_rendersetting_renderglow;
 #include "econ_item_view.h"
 #endif
 
-#if defined( TF_CLIENT_DLL )
+#if defined( TF_CLIENT_DLL ) || defined( TF_L4D2_CLIENT_DLL )
 #include "c_tf_player.h"
+#endif
+
+#if defined( TF_CLIENT_DLL )
 #include "econ_item_description.h"
 #endif
 
@@ -487,7 +490,7 @@ bool ClientModeShared::ShouldDrawEntity(C_BaseEntity *pEnt)
 //-----------------------------------------------------------------------------
 bool ClientModeShared::ShouldDrawParticles( )
 {
-#ifdef TF_CLIENT_DLL
+#if defined( TF_CLIENT_DLL )
 	C_TFPlayer *pTFPlayer = C_TFPlayer::GetLocalTFPlayer();
 	if ( pTFPlayer && !pTFPlayer->ShouldPlayerDrawParticles() )
 		return false;

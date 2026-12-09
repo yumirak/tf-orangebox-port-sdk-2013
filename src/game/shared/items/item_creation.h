@@ -17,7 +17,7 @@
 	#include "cs_shareddefs.h"
 #elif defined( INFESTED_DLL )
 	#include "asw_shareddefs.h"
-#elif  TF_DLL || TF_CLIENT_DLL
+#elif ( defined(TF_DLL) || defined(TF_CLIENT_DLL) || defined( TF_L4D2_CLIENT_DLL ) || defined( TF_L4D2_DLL ) )
 	#include "tf_shareddefs.h"
 #endif
 

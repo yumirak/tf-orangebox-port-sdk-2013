@@ -18,7 +18,7 @@
 #if defined ( DOD_DLL )
 	#include "weapon_dodbase.h"
 	#define CWeaponModBaseClass CWeaponDODBase
-#elif defined ( TF_CLIENT_DLL )	|| defined ( TF_DLL )
+#elif defined ( TF_CLIENT_DLL )	|| defined ( TF_DLL ) || defined( TF_L4D2_CLIENT_DLL ) || defined( TF_L4D2_DLL )
 	#include "tf_weaponbase.h"
 	#define CWeaponModBaseClass CTFWeaponBase
 #endif

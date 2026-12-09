@@ -433,7 +433,7 @@ void CBaseAttributableItem::UpdateParticleSystems( void )
 	else if ( GetOwnerEntity() && !GetOwnerEntity()->IsDormant() && GetOwnerEntity()->IsPlayer() )
 	{
 // ITEMTODO: revist and add function in base player to handle this case
-#if ( defined(TF_DLL) || defined(TF_CLIENT_DLL) )
+#if ( defined(TF_DLL) || defined(TF_CLIENT_DLL) || defined( TF_L4D2_CLIENT_DLL ) || defined( TF_L4D2_DLL ) )
 		C_TFPlayer *pPlayer = ToTFPlayer( GetOwnerEntity() );
 		bool bStealthed = pPlayer->m_Shared.InCond( TF_COND_STEALTHED );
 		bool bDisguised = pPlayer->m_Shared.InCond( TF_COND_DISGUISED );

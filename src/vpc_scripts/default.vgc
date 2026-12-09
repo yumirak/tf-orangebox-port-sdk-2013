@@ -11,6 +11,7 @@
 $Games
 {
 	"HL2MP"
+	"TF_L4D2"
 }
 
 // Makes the VPC scripts work in the SDK's context

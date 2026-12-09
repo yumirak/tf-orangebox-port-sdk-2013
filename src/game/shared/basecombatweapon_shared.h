@@ -28,6 +28,11 @@
 #include "econ_entity.h"
 #endif // TF_CLIENT_DLL || TF_DLL
 
+// Hacky
+#if defined ( USES_PERSISTENT_ITEMS )
+#include "item_base.h"
+#endif // USES_PERSISTENT_ITEMS
+
 #if !defined( CLIENT_DLL )
 extern void OnBaseCombatWeaponCreated( CBaseCombatWeapon * );
 extern void OnBaseCombatWeaponDestroyed( CBaseCombatWeapon * );
@@ -142,6 +147,8 @@ namespace vgui2
 
 #if defined USES_ECON_ITEMS
 #define BASECOMBATWEAPON_DERIVED_FROM		CEconEntity
+#elif defined USES_PERSISTENT_ITEMS
+#define BASECOMBATWEAPON_DERIVED_FROM		CBaseAttributableItem
 #else 
 #define BASECOMBATWEAPON_DERIVED_FROM		CBaseAnimating
 #endif 
@@ -533,6 +540,9 @@ public:
 	virtual bool			ViewModel_IsUsingFBTexture( void ) { return UsesPowerOfTwoFrameBufferTexture(); }
 	virtual bool			IsOverridingViewmodel( void ) { return false; };
 	virtual int				DrawOverriddenViewmodel( C_BaseViewModel *pViewmodel, int flags ) { return 0; };
+#endif
+
+#if !defined( USES_ECON_ITEMS ) && !defined( USES_PERSISTENT_ITEMS )
 	bool					WantsToOverrideViewmodelAttachments( void ) { return false; }
 #endif
 

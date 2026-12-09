@@ -181,7 +181,7 @@ void CInventoryManager::UpdateLoadoutsFromSteam( bool bShowPickups )
 			}
 		}
 	}
-#if ( defined(TF_DLL) || defined(TF_CLIENT_DLL) )
+#if ( defined(TF_DLL) || defined(TF_CLIENT_DLL) || defined( TF_L4D2_CLIENT_DLL ) || defined( TF_L4D2_DLL ) )
 	// PREITEMHACK: Wield the right weapon
 	if ( bDirty )
 	{
@@ -369,7 +369,7 @@ void CInventoryManager::EquipItemInLoadout( int iClass, int iSlot, globalindex_t
 		// Base items have no global index
 		m_pLoadoutItems[iPlayer][iClass][iSlot] = NULL;
 	}
-#if ( defined(TF_DLL) || defined(TF_CLIENT_DLL) )
+#if ( defined(TF_DLL) || defined(TF_CLIENT_DLL) || defined( TF_L4D2_CLIENT_DLL ) || defined( TF_L4D2_DLL ) )
 #ifdef CLIENT_DLL
 	// PREITEMHACK: Until Steam has the loadout backend up, just tell the server what we're using
 	if ( iClass == TF_CLASS_MEDIC )
@@ -545,7 +545,7 @@ int	CInventoryManager::GetAllUsableItemsForSlot( int iClass, int iSlot, CUtlVect
 //-----------------------------------------------------------------------------
 void CInventoryManager::UpdateServerLoadout( void )
 {
-#if ( defined(TF_DLL) || defined(TF_CLIENT_DLL) )
+#if ( defined(TF_DLL) || defined(TF_CLIENT_DLL) || defined( TF_L4D2_CLIENT_DLL ) || defined( TF_L4D2_DLL ) )
 	for ( int i = LOADOUT_POSITION_PRIMARY; i <= LOADOUT_POSITION_MELEE; i++ )
 	{
 		CScriptCreatedItem *pItem = GetItemInLoadoutForClass(TF_CLASS_MEDIC,i);

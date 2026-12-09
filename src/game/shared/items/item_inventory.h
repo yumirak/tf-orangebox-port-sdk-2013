@@ -16,7 +16,7 @@
 	#include "cs_shareddefs.h"
 #elif defined( INFESTED_DLL )
 	#include "asw_shareddefs.h"
-#elif TF_DLL || TF_CLIENT_DLL
+#elif ( defined(TF_DLL) || defined(TF_CLIENT_DLL) || defined( TF_L4D2_CLIENT_DLL ) || defined( TF_L4D2_DLL ) )
 	#include "tf_shareddefs.h"
 #endif
 #include "gamestringpool.h"
@@ -28,7 +28,7 @@
 	#else
 	#include "cs_player.h"
 	#endif
-#elif ( defined(TF_DLL) || defined(TF_CLIENT_DLL) )
+#elif ( defined(TF_DLL) || defined(TF_CLIENT_DLL) || defined( TF_L4D2_CLIENT_DLL ) || defined( TF_L4D2_DLL ) )
 	#ifdef CLIENT_DLL
 	#include "c_tf_player.h"
 	#else
