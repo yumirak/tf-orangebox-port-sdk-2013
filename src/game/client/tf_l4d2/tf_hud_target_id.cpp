@@ -8,7 +8,7 @@
 #include "tf_hud_target_id.h"
 #include "c_tf_playerresource.h"
 #include "iclientmode.h"
-#include "vgui/ilocalize.h"
+#include "vgui/ILocalize.h"
 #include "c_baseobject.h"
 #include "c_team.h"
 #include "tf_gamerules.h"

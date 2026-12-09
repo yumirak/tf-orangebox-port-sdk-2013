@@ -11,9 +11,9 @@
 #pragma once
 #endif
 
-#include "vgui_controls/propertydialog.h"
+#include "vgui_controls/PropertyDialog.h"
 #include "tf_shareddefs.h"
-#include "gameeventlistener.h"
+#include "GameEventListener.h"
 
 class CCharInfoLoadoutSubPanel;
 

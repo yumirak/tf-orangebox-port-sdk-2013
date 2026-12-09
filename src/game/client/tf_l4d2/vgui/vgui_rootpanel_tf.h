@@ -11,8 +11,8 @@
 #endif
 
 
-#include <vgui_controls/panel.h>
-#include <vgui_controls/editablepanel.h>
+#include <vgui_controls/Panel.h>
+#include <vgui_controls/EditablePanel.h>
 #include "utlvector.h"
 
 

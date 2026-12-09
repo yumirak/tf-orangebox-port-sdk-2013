@@ -12,9 +12,9 @@
 #endif
 
 #include "tf_shareddefs.h"
-#include <vgui/ischeme.h>
-#include <vgui_controls/scalableimagepanel.h>
-#include "gameeventlistener.h"
+#include <vgui/IScheme.h>
+#include <vgui_controls/ScalableImagePanel.h>
+#include "GameEventListener.h"
 
 #define MAX_BG_LENGTH		128
 

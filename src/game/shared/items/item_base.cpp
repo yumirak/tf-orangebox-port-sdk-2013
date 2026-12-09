@@ -6,7 +6,7 @@
 
 #include "cbase.h"
 #include "item_creation.h"
-#include "vgui/ilocalize.h"
+#include "vgui/ILocalize.h"
 #include "tier3/tier3.h"
 
 #if defined( CLIENT_DLL )

@@ -17,7 +17,7 @@
 #include "tf_player.h"
 #include "func_break.h"
 #include "func_nogrenades.h"
-#include "sprite.h"
+#include "Sprite.h"
 #include "tf_fx.h"
 #endif
 

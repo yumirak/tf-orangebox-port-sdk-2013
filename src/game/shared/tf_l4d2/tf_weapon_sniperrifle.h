@@ -10,7 +10,7 @@
 #endif
 
 #include "tf_weaponbase_gun.h"
-#include "sprite.h"
+#include "Sprite.h"
 
 #if defined( CLIENT_DLL )
 #define CTFSniperRifle C_TFSniperRifle

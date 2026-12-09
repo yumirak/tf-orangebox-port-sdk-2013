@@ -11,17 +11,17 @@
 #pragma once
 #endif
 
-#include <vgui/ischeme.h>
-#include <vgui/keycode.h>
-#include <keyvalues.h>
-#include <vgui/ivgui.h>
-#include <vgui_controls/scrollbar.h>
-#include <vgui_controls/editablepanel.h>
-#include <vgui_controls/button.h>
-#include <vgui_controls/label.h>
-#include <vgui_controls/richtext.h>
+#include <vgui/IScheme.h>
+#include <vgui/KeyCode.h>
+#include <KeyValues.h>
+#include <vgui/IVGui.h>
+#include <vgui_controls/ScrollBar.h>
+#include <vgui_controls/EditablePanel.h>
+#include <vgui_controls/Button.h>
+#include <vgui_controls/Label.h>
+#include <vgui_controls/RichText.h>
 #include "tf_imagepanel.h"
-#include <vgui_controls/imagepanel.h>
+#include <vgui_controls/ImagePanel.h>
 
 
 //-----------------------------------------------------------------------------

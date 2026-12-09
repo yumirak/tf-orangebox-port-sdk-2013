@@ -6,7 +6,7 @@
 
 #include "cbase.h"
 #include "attribute_base.h"
-#include "vgui/ilocalize.h"
+#include "vgui/ILocalize.h"
 #include "tier3/tier3.h"
 
 // NOTE: This has to be the last file included!

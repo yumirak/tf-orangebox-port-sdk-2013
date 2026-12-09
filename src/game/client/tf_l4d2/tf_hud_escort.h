@@ -11,12 +11,12 @@
 #pragma once
 #endif
 
-#include <vgui_controls/editablepanel.h>
-#include <vgui_controls/imagepanel.h>
+#include <vgui_controls/EditablePanel.h>
+#include <vgui_controls/ImagePanel.h>
 #include "tf_controls.h"
-#include "gameeventlistener.h"
+#include "GameEventListener.h"
 #include "c_tf_objective_resource.h"
-#include "iconpanel.h"
+#include "IconPanel.h"
 #include "hud_controlpointicons.h"
 
 //-----------------------------------------------------------------------------

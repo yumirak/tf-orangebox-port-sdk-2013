@@ -7,11 +7,11 @@
 
 #include "cbase.h"
 
-#include <keyvalues.h>
-#include <vgui/ivgui.h>
-#include <vgui/isurface.h>
+#include <KeyValues.h>
+#include <vgui/IVGui.h>
+#include <vgui/ISurface.h>
 #include <filesystem.h>
-#include <vgui_controls/animationcontroller.h>
+#include <vgui_controls/AnimationController.h>
 #include "iclientmode.h"
 #include "clientmode_shared.h"
 #include "shareddefs.h"

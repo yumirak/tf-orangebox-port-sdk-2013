@@ -9,9 +9,9 @@
 #include "utldict.h"
 #include "filesystem.h"
 #include "gamestringpool.h"
-#include "tier1/keyvalues.h"
+#include "tier1/KeyValues.h"
 #include "attribute_manager.h"
-#include "vgui/ilocalize.h"
+#include "vgui/ILocalize.h"
 #include "tier3/tier3.h"
 #include "util_shared.h"
 

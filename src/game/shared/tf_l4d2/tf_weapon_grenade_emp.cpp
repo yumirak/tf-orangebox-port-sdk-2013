@@ -7,7 +7,7 @@
 #include "tf_weaponbase.h"
 #include "tf_gamerules.h"
 #include "npcevent.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "tf_weapon_grenade_emp.h"
 
 // Server specific.
@@ -16,7 +16,7 @@
 #include "items.h"
 #include "tf_weaponbase_grenadeproj.h"
 #include "soundent.h"
-#include "keyvalues.h"
+#include "KeyValues.h"
 #include "particle_parse.h"
 #include "beam_shared.h"
 #endif

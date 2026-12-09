@@ -8,7 +8,7 @@
 #include "tf_weaponbase_grenade.h"
 #include "tf_gamerules.h"
 #include "npcevent.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "in_buttons.h"	
 #include "tf_weaponbase_grenadeproj.h"
 #include "eventlist.h"

@@ -7,7 +7,7 @@
 #include "cbase.h"
 #include "item_inventory.h"
 #include "item_creation.h"
-#include "vgui/ilocalize.h"
+#include "vgui/ILocalize.h"
 #include "tier3/tier3.h"
 #include "iachievementmgr.h"
 #ifdef TF_CLIENT_DLL

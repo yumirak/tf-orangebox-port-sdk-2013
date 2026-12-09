@@ -5,9 +5,9 @@
 //=============================================================================//
 
 #include "cbase.h"
-#include "vgui/iinput.h"
-#include <vgui/ivgui.h>
-#include <vgui/ischeme.h>
+#include "vgui/IInput.h"
+#include <vgui/IVGui.h>
+#include <vgui/IScheme.h>
 #include "item_model_panel.h"
 #include "character_info_panel.h"
 #include "iclientmode.h"
@@ -15,12 +15,12 @@
 #include "item_base.h"
 #include "c_tf_player.h"
 #include "gamestringpool.h"
-#include "vgui_controls/textimage.h"
-#include "vgui_controls/label.h"
-#include "vgui_controls/button.h"
+#include "vgui_controls/TextImage.h"
+#include "vgui_controls/Label.h"
+#include "vgui_controls/Button.h"
 #include "persistent_item_system.h"
 #include "ienginevgui.h"
-#include "vguimatsurface/imatsystemsurface.h"
+#include "VGuiMatSurface/IMatSystemSurface.h"
 #include "renderparm.h"
 
 DECLARE_BUILD_FACTORY( CItemModelPanel );

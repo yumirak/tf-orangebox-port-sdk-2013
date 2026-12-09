@@ -19,8 +19,8 @@
 #include "tf_gamestats.h"
 // Client specific.
 #else
-#include "vgui/isurface.h"
-#include "vgui_controls/controls.h"
+#include "vgui/ISurface.h"
+#include "vgui_controls/Controls.h"
 #include "c_tf_player.h"
 #include "tf_viewmodel.h"
 #include "hud_crosshair.h"

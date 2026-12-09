@@ -7,13 +7,13 @@
 
 #include "cbase.h"
 
-#include <vgui_controls/imagepanel.h>
-#include <vgui_controls/richtext.h>
+#include <vgui_controls/ImagePanel.h>
+#include <vgui_controls/RichText.h>
 #include <game/client/iviewport.h>
-#include <vgui/ilocalize.h>
-#include <keyvalues.h>
+#include <vgui/ILocalize.h>
+#include <KeyValues.h>
 #include <filesystem.h>
-#include "igameuifuncs.h" // for key bindings
+#include "IGameUIFuncs.h" // for key bindings
 
 #include "ixboxsystem.h"
 #include "tf_gamerules.h"

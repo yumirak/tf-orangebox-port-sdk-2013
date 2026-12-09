@@ -8,7 +8,7 @@
 #include "tf_gamerules.h"
 #include "tf_classdata.h"
 #include "ammodef.h"
-#include "keyvalues.h"
+#include "KeyValues.h"
 #include "tf_weaponbase.h"
 #include "time.h"
 #ifdef CLIENT_DLL
@@ -41,11 +41,11 @@
 	#include "tf_obj_sentrygun.h"
 	#include "tier0/icommandline.h"
 	#include "activitylist.h"
-	#include "ai_responsesystem.h"
+	#include "AI_ResponseSystem.h"
 	#include "hl2orange.spa.h"
 	#include "hltvdirector.h"
 	#include "tf_weaponbase_grenadeproj.h"
-	#include "engine/ienginesound.h"
+	#include "engine/IEngineSound.h"
 	#include "soundenvelope.h"
 #endif
 

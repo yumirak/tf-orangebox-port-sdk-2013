@@ -9,12 +9,12 @@
 //=============================================================================//
 #include "cbase.h"
 #include "in_buttons.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "tf_gamerules.h"
 
 #if defined( CLIENT_DLL )
-#include <vgui_controls/panel.h>
-#include <vgui/isurface.h>
+#include <vgui_controls/Panel.h>
+#include <vgui/ISurface.h>
 #include "particles_simple.h"
 #include "c_tf_player.h"
 #include "soundenvelope.h"

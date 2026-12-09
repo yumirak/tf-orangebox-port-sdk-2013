@@ -7,7 +7,7 @@
 #include "tf_weaponbase.h"
 #include "tf_gamerules.h"
 #include "npcevent.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "tf_weapon_grenade_nail.h"
 
 // Server specific.
@@ -16,7 +16,7 @@
 #include "items.h"
 #include "tf_weaponbase_grenadeproj.h"
 #include "soundent.h"
-#include "keyvalues.h"
+#include "KeyValues.h"
 #include "tf_projectile_nail.h"
 #include "physics_saverestore.h"
 #include "phys_controller.h"

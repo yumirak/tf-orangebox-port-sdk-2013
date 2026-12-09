@@ -8,7 +8,7 @@
 #include "tempent.h"
 #include "c_te_legacytempents.h"
 #include "tf_shareddefs.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "tf_weapon_parse.h"
 #include "c_basetempentity.h"
 #include "tier0/vprof.h"

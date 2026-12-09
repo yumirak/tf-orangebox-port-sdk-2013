@@ -13,7 +13,7 @@
 #include "team_control_point_master.h"
 #include "team_control_point_round.h"
 #include "tf_team.h"
-#include "keyvalues.h"
+#include "KeyValues.h"
 
 extern ConVar tf_flag_caps_per_round;
 

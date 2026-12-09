@@ -11,8 +11,8 @@
 #pragma once
 #endif
 
-#include <vgui_controls/editablepanel.h>
-#include <vgui_controls/label.h>
+#include <vgui_controls/EditablePanel.h>
+#include <vgui_controls/Label.h>
 
 using namespace vgui;
 

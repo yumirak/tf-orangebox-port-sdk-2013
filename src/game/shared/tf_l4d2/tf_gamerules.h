@@ -23,7 +23,7 @@
 #include "teamplayroundbased_gamerules.h"
 #include "convar.h"
 #include "gamevars_shared.h"
-#include "gameeventlistener.h"
+#include "GameEventListener.h"
 #include "tf_gamestats_shared.h"
 
 #ifdef CLIENT_DLL

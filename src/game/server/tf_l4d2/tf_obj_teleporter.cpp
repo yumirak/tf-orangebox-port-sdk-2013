@@ -7,7 +7,7 @@
 #include "cbase.h"
 
 #include "tf_obj_teleporter.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "tf_player.h"
 #include "tf_team.h"
 #include "tf_gamerules.h"

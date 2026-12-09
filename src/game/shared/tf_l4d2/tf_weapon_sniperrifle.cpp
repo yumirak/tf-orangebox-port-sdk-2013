@@ -12,15 +12,15 @@
 #ifdef CLIENT_DLL
 #include "view.h"
 #include "beamdraw.h"
-#include "vgui/isurface.h"
-#include <vgui/ilocalize.h>
-#include "vgui_controls/controls.h"
+#include "vgui/ISurface.h"
+#include <vgui/ILocalize.h>
+#include "vgui_controls/Controls.h"
 #include "hud_crosshair.h"
 #include "functionproxy.h"
 #include "materialsystem/imaterialvar.h"
 #include "toolframework/itoolframework.h"
 #include "toolframework_client.h"
-#include "tier1/keyvalues.h"
+#include "tier1/KeyValues.h"
 #include "input.h"
 
 #endif

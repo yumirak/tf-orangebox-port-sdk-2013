@@ -10,7 +10,7 @@
 #pragma once
 #endif
 
-#include "keyvalues.h"
+#include "KeyValues.h"
 #include "attribute_creation.h"
 #include "ihasattributes.h"
 #include "networkvar.h"

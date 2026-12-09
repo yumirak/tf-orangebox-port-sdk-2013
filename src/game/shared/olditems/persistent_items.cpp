@@ -11,7 +11,7 @@
 
 // For localization
 #include "tier3/tier3.h"
-#include "vgui/ilocalize.h"
+#include "vgui/ILocalize.h"
 
 #if defined(CLIENT_DLL) || defined(GAME_DLL)
 #include "isaverestore.h"

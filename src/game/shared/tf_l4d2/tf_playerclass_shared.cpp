@@ -3,7 +3,7 @@
 //=============================================================================
 
 #include "cbase.h"
-#include "keyvalues.h"
+#include "KeyValues.h"
 #include "tf_playerclass_shared.h"
 #include "materialsystem/imaterialsystemhardwareconfig.h"
 #include "tier2/tier2.h"

@@ -8,7 +8,7 @@
 #include "cbase.h"
 #include "character_info_panel.h"
 #include "tf_statsummary.h"
-#include "vgui_controls/propertysheet.h"
+#include "vgui_controls/PropertySheet.h"
 #include "baseviewport.h"
 #include "iclientmode.h"
 #include "charinfo_loadout_subpanel.h"

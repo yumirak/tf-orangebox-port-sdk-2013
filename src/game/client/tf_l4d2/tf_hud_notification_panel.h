@@ -11,8 +11,8 @@
 #endif
 
 #include "hudelement.h"
-#include "iconpanel.h"
-#include <vgui_controls/imagepanel.h>
+#include "IconPanel.h"
+#include <vgui_controls/ImagePanel.h>
 
 using namespace vgui;
 

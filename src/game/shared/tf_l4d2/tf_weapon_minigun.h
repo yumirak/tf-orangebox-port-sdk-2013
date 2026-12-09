@@ -8,7 +8,7 @@
 #pragma once
 #endif
 
-#include "gameeventlistener.h"
+#include "GameEventListener.h"
 #include "tf_weaponbase_gun.h"
 
 #ifdef CLIENT_DLL

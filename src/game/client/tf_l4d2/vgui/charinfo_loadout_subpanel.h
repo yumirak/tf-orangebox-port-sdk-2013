@@ -12,8 +12,8 @@
 #endif
 
 #include <game/client/iviewport.h>
-#include "vgui_controls/propertypage.h"
-#include <vgui_controls/button.h>
+#include "vgui_controls/PropertyPage.h"
+#include <vgui_controls/Button.h>
 #include "tf_controls.h"
 #include "tf_shareddefs.h"
 #include "item_pickup_panel.h"

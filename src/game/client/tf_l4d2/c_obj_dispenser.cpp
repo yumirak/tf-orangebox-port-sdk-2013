@@ -7,7 +7,7 @@
 #include "cbase.h"
 #include "c_baseobject.h"
 #include "c_tf_player.h"
-#include "vgui/ilocalize.h"
+#include "vgui/ILocalize.h"
 #include "c_obj_dispenser.h"
 
 // memdbgon must be the last include file in a .cpp file!!!

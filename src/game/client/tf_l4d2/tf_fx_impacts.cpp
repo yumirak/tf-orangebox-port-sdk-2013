@@ -6,7 +6,7 @@
 
 #include "cbase.h"
 #include "fx_impact.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "c_tf_player.h"
 
 //-----------------------------------------------------------------------------

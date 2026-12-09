@@ -11,15 +11,15 @@
 #include "hud_numericdisplay.h"
 #include "iclientmode.h"
 #include "c_tf_player.h"
-#include "vguimatsurface/imatsystemsurface.h"
+#include "VGuiMatSurface/IMatSystemSurface.h"
 #include "materialsystem/imaterial.h"
 #include "materialsystem/imesh.h"
 #include "materialsystem/imaterialvar.h"
 
-#include <vgui/ischeme.h>
-#include <vgui/isurface.h>
-#include <keyvalues.h>
-#include <vgui_controls/animationcontroller.h>
+#include <vgui/IScheme.h>
+#include <vgui/ISurface.h>
+#include <KeyValues.h>
+#include <vgui_controls/AnimationController.h>
 
 //for screenfade
 #include "ivieweffects.h"

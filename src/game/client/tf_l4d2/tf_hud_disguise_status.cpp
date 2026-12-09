@@ -10,9 +10,9 @@
 #include "c_tf_player.h"
 #include "c_playerresource.h"
 #include "iclientmode.h"
-#include "vgui/ilocalize.h"
-#include "vgui/isurface.h"
-#include <vgui_controls/panel.h>
+#include "vgui/ILocalize.h"
+#include "vgui/ISurface.h"
+#include <vgui_controls/Panel.h>
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"

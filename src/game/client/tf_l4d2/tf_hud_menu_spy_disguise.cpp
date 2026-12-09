@@ -11,9 +11,9 @@
 #include "c_tf_player.h"
 #include "iclientmode.h"
 #include "ienginevgui.h"
-#include <vgui/ilocalize.h>
-#include <vgui/isurface.h>
-#include <vgui/ivgui.h>
+#include <vgui/ILocalize.h>
+#include <vgui/ISurface.h>
+#include <vgui/IVGui.h>
 #include "c_baseobject.h"
 
 #include "tf_hud_menu_spy_disguise.h"

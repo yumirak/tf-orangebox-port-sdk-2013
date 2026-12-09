@@ -11,11 +11,11 @@
 #pragma once
 #endif
 
-#include "vgui_controls/editablepanel.h"
+#include "vgui_controls/EditablePanel.h"
 #include "tf_controls.h"
 #include "tf_shareddefs.h"
 #include "item_pickup_panel.h"
-#include "vgui_controls/scrollableeditablepanel.h"
+#include "vgui_controls/ScrollableEditablePanel.h"
 
 #define NUM_ITEM_PANELS_IN_LOADOUT		3
 

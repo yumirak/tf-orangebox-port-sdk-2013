@@ -8,21 +8,21 @@
 #include "cbase.h"
 
 #include <tier1/fmtstr.h>
-#include <vgui_controls/label.h>
-#include <vgui_controls/button.h>
-#include <vgui_controls/imagepanel.h>
-#include <vgui_controls/richtext.h>
-#include <vgui_controls/frame.h>
-#include <vgui/ischeme.h>
-#include <vgui/ilocalize.h>
-#include <vgui/isurface.h>
-#include <vgui/ivgui.h>
-#include <vgui_controls/sectionedlistpanel.h>
-#include <vgui_controls/imagelist.h>
+#include <vgui_controls/Label.h>
+#include <vgui_controls/Button.h>
+#include <vgui_controls/ImagePanel.h>
+#include <vgui_controls/RichText.h>
+#include <vgui_controls/Frame.h>
+#include <vgui/IScheme.h>
+#include <vgui/ILocalize.h>
+#include <vgui/ISurface.h>
+#include <vgui/IVGui.h>
+#include <vgui_controls/SectionedListPanel.h>
+#include <vgui_controls/ImageList.h>
 #include <game/client/iviewport.h>
-#include <keyvalues.h>
+#include <KeyValues.h>
 #include <filesystem.h>
-#include "igameuifuncs.h" // for key bindings
+#include "IGameUIFuncs.h" // for key bindings
 
 #include "tf_controls.h"
 #include "tf_shareddefs.h"

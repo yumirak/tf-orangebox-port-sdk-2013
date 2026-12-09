@@ -31,7 +31,7 @@
 #include "ai_hull.h"
 #include "shake.h"
 #include "player_resource.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "tf_player.h"
 #include "tf_gamerules.h"
 #include "tier0/vprof.h"

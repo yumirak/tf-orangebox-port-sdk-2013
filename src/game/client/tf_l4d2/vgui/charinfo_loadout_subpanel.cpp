@@ -7,9 +7,9 @@
 
 #include "cbase.h"
 #include "charinfo_loadout_subpanel.h"
-#include "vgui/isurface.h"
-#include "vgui/iinput.h"
-#include "vgui/ilocalize.h"
+#include "vgui/ISurface.h"
+#include "vgui/IInput.h"
+#include "vgui/ILocalize.h"
 #include "c_tf_player.h"
 #include "gamestringpool.h"
 #include "item_inventory.h"

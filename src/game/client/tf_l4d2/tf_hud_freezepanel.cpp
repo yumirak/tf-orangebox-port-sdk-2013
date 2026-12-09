@@ -7,13 +7,13 @@
 
 #include "cbase.h"
 #include "tf_hud_freezepanel.h"
-#include "vgui_controls/animationcontroller.h"
+#include "vgui_controls/AnimationController.h"
 #include "iclientmode.h"
 #include "c_tf_player.h"
 #include "c_tf_playerresource.h"
-#include <vgui_controls/label.h>
-#include <vgui/ilocalize.h>
-#include <vgui/isurface.h>
+#include <vgui_controls/Label.h>
+#include <vgui/ILocalize.h>
+#include <vgui/ISurface.h>
 #include "c_baseobject.h"
 #include "fmtstr.h"
 #include "tf_gamerules.h"

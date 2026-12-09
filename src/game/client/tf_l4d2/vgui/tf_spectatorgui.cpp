@@ -20,8 +20,8 @@
 #include "tf_tips.h"
 #include "tf_mapinfomenu.h"
 
-#include <vgui/ilocalize.h>
-#include <vgui/isurface.h>
+#include <vgui/ILocalize.h>
+#include <vgui/ISurface.h>
 
 using namespace vgui;
 

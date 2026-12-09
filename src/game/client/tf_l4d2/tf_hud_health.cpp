@@ -10,11 +10,11 @@
 
 #include "iclientmode.h"
 
-#include <keyvalues.h>
-#include <vgui/isurface.h>
-#include <vgui/isystem.h>
-#include <vgui_controls/animationcontroller.h>
-#include <vgui_controls/panel.h>
+#include <KeyValues.h>
+#include <vgui/ISurface.h>
+#include <vgui/ISystem.h>
+#include <vgui_controls/AnimationController.h>
+#include <vgui_controls/Panel.h>
 
 using namespace vgui;
 

@@ -7,9 +7,9 @@
 
 #include "cbase.h"
 
-#include <vgui_controls/scrollbarslider.h>
-#include "vgui/ilocalize.h"
-#include "vgui/isurface.h"
+#include <vgui_controls/ScrollBarSlider.h>
+#include "vgui/ILocalize.h"
+#include "vgui/ISurface.h"
 #include "tf_controls.h"
 
 

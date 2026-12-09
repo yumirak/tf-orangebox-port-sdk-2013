@@ -6,8 +6,8 @@
 //=============================================================================//
 
 #include "cbase.h"
-#include <vgui/isurface.h>
-#include <vgui/ilocalize.h>
+#include <vgui/ISurface.h>
+#include <vgui/ILocalize.h>
 #include "tf_shareddefs.h"
 #include "tf_overview.h"
 #include "c_playerresource.h"	
@@ -15,7 +15,7 @@
 #include "usermessages.h"
 #include "coordsize.h"
 #include "clientmode.h"
-#include <vgui_controls/animationcontroller.h>
+#include <vgui_controls/AnimationController.h>
 #include "voice_status.h"
 #include "spectatorgui.h"
 #include "c_team_objectiveresource.h"

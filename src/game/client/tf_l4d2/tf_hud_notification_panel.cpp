@@ -11,11 +11,11 @@
 #include "c_tf_player.h"
 #include "iclientmode.h"
 #include "ienginevgui.h"
-#include <vgui/ilocalize.h>
-#include <vgui/isurface.h>
-#include <vgui/ivgui.h>
-#include <vgui_controls/editablepanel.h>
-#include <vgui_controls/label.h>
+#include <vgui/ILocalize.h>
+#include <vgui/ISurface.h>
+#include <vgui/IVGui.h>
+#include <vgui_controls/EditablePanel.h>
+#include <vgui_controls/Label.h>
 #include "tf_shareddefs.h"
 #include "tf_hud_notification_panel.h"
 #include "tf_hud_freezepanel.h"

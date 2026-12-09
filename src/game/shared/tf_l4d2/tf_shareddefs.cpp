@@ -6,7 +6,7 @@
 
 #include "cbase.h"
 #include "tf_shareddefs.h"
-#include "keyvalues.h"
+#include "KeyValues.h"
 #include "takedamageinfo.h"
 #include "tf_gamerules.h"
 

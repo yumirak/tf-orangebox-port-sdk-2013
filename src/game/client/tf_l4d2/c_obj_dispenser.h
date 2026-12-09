@@ -13,7 +13,7 @@
 
 #include "c_baseobject.h"
 #include "objectcontrolpanel.h"
-#include "vgui_controls/rotatingprogressbar.h"
+#include "vgui_controls/RotatingProgressBar.h"
 
 class C_ObjectDispenser : public C_BaseObject
 {
@@ -49,7 +49,7 @@ private:
 		C_BaseEntity		*pTarget;
 		CUtlReference<CNewParticleEffect> pEffect;
 	};
-	CUtlVector<healingtargeteffects_t> m_hHealingTargetEffects;
+	Cutlvector.healingtargeteffects_t> m_hHealingTargetEffects;
 
 	CUtlReference<CNewParticleEffect> m_pDamageEffects;
 

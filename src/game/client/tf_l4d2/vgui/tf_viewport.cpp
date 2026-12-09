@@ -16,14 +16,14 @@
 #pragma warning( disable : 4800  )  // disable forcing int to bool performance warning
 
 // VGUI panel includes
-#include <vgui_controls/panel.h>
-#include <vgui/isurface.h>
-#include <keyvalues.h>
-#include <vgui/cursor.h>
-#include <vgui/ischeme.h>
-#include <vgui/ivgui.h>
-#include <vgui/ilocalize.h>
-#include <vgui/vgui.h>
+#include <vgui_controls/Panel.h>
+#include <vgui/ISurface.h>
+#include <KeyValues.h>
+#include <vgui/Cursor.h>
+#include <vgui/IScheme.h>
+#include <vgui/IVGui.h>
+#include <vgui/ILocalize.h>
+#include <vgui/VGUI.h>
 #include "tier0/icommandline.h"
 
 // client dll/engine defines

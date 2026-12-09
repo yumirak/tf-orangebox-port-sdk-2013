@@ -7,16 +7,16 @@
 
 #include "cbase.h"
 
-#include <vgui_controls/label.h>
-#include <vgui_controls/button.h>
-#include <vgui_controls/imagepanel.h>
-#include <vgui_controls/richtext.h>
-#include <vgui_controls/frame.h>
+#include <vgui_controls/Label.h>
+#include <vgui_controls/Button.h>
+#include <vgui_controls/ImagePanel.h>
+#include <vgui_controls/RichText.h>
+#include <vgui_controls/Frame.h>
 #include <game/client/iviewport.h>
-#include <keyvalues.h>
+#include <KeyValues.h>
 #include <filesystem.h>
 #include "materialsystem/imaterialvar.h"
-#include "igameuifuncs.h" // for key bindings
+#include "IGameUIFuncs.h" // for key bindings
 
 #include "tf_controls.h"
 #include "tf_imagepanel.h"
@@ -28,10 +28,10 @@
 #include "tf_roundinfo.h"
 
 
-#include "vgui/isurface.h"
-#include <vgui/ilocalize.h>
-#include <vgui/ivgui.h>
-#include "engine/ienginesound.h"
+#include "vgui/ISurface.h"
+#include <vgui/ILocalize.h>
+#include <vgui/IVGui.h>
+#include "engine/IEngineSound.h"
 
 using namespace vgui;
 

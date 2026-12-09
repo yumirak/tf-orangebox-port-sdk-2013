@@ -7,15 +7,15 @@
 
 #include "cbase.h"
 
-#include <vgui_controls/label.h>
-#include <vgui_controls/button.h>
-#include <vgui_controls/imagepanel.h>
-#include <vgui_controls/richtext.h>
-#include <vgui_controls/frame.h>
-#include <vgui/ischeme.h>
+#include <vgui_controls/Label.h>
+#include <vgui_controls/Button.h>
+#include <vgui_controls/ImagePanel.h>
+#include <vgui_controls/RichText.h>
+#include <vgui_controls/Frame.h>
+#include <vgui/IScheme.h>
 #include <game/client/iviewport.h>
-#include <vgui/ivgui.h>
-#include <keyvalues.h>
+#include <vgui/IVGui.h>
+#include <KeyValues.h>
 #include <filesystem.h>
 
 #include "vguicenterprint.h"
@@ -23,7 +23,7 @@
 #include "basemodelpanel.h"
 #include "tf_arenateammenu.h"
 #include <convar.h>
-#include "igameuifuncs.h" // for key bindings
+#include "IGameUIFuncs.h" // for key bindings
 #include "hud.h" // for gengfuncs
 #include "c_tf_player.h"
 #include "tf_gamerules.h"

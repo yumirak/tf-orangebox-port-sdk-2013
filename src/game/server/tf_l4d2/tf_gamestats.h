@@ -11,7 +11,7 @@
 
 #include "gamestats.h"
 #include "tf_gamestats_shared.h"
-#include "gameeventlistener.h"
+#include "GameEventListener.h"
 
 class CTFPlayer;
 

@@ -12,7 +12,7 @@
 #endif
 
 #include "steam/steam_api.h"
-#include "gameeventlistener.h"
+#include "GameEventListener.h"
 
 class CTFSteamStats : public CAutoGameSystem, public CGameEventListener
 {

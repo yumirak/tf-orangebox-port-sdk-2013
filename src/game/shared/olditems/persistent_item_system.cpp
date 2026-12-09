@@ -5,7 +5,7 @@
 //=============================================================================
 
 #include "cbase.h"
-#include "keyvalues.h"
+#include "KeyValues.h"
 #include "persistent_item_system.h"
 
 #include "utldict.h"

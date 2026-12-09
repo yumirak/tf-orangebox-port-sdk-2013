@@ -11,9 +11,9 @@
 #pragma once
 #endif
 
-#include <vgui_controls/editablepanel.h>
+#include <vgui_controls/EditablePanel.h>
 #include <game/client/iviewport.h>
-#include <vgui/ischeme.h>
+#include <vgui/IScheme.h>
 #include "hud.h"
 #include "hudelement.h"
 #include "../game/shared/tf/tf_shareddefs.h"

@@ -7,11 +7,11 @@
 #include "cbase.h"
 #include "c_tf_player.h"
 #include "vgui_bitmapbutton.h"
-#include "vgui/ilocalize.h"
+#include "vgui/ILocalize.h"
 #include "tf_fx_muzzleflash.h"
 #include "eventlist.h"
 #include "hintsystem.h"
-#include <vgui_controls/progressbar.h>
+#include <vgui_controls/ProgressBar.h>
 #include "igameevents.h"
 
 #include "c_obj_sentrygun.h"

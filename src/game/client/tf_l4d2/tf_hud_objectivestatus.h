@@ -16,7 +16,7 @@
 #include "tf_hud_flagstatus.h"
 #include "tf_hud_escort.h"
 #include "hud_controlpointicons.h"
-#include "gameeventlistener.h"
+#include "GameEventListener.h"
 
 //-----------------------------------------------------------------------------
 // Purpose: 

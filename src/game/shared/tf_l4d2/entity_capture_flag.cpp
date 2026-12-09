@@ -9,10 +9,10 @@
 #include "tf_shareddefs.h"
 
 #ifdef CLIENT_DLL
-#include <vgui_controls/panel.h>
-#include <vgui_controls/imagepanel.h>
-#include <vgui_controls/editablepanel.h>
-#include <vgui/ischeme.h>
+#include <vgui_controls/Panel.h>
+#include <vgui_controls/ImagePanel.h>
+#include <vgui_controls/EditablePanel.h>
+#include <vgui/IScheme.h>
 #include "hudelement.h"
 #include "iclientmode.h"
 #include "hud_numericdisplay.h"

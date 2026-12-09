@@ -11,8 +11,8 @@
 #pragma once
 #endif
 
-#include <vgui_controls/frame.h>
-#include "vgui_controls/keyrepeat.h"
+#include <vgui_controls/Frame.h>
+#include "vgui_controls/KeyRepeat.h"
 
 //-----------------------------------------------------------------------------
 // Purpose: displays the MapInfo menu

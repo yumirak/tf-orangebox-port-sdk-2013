@@ -5,12 +5,12 @@
 //=============================================================================
 
 #include "cbase.h"
-#include <vgui/ivgui.h>
-#include <vgui/isurface.h>
-#include <keyvalues.h>
+#include <vgui/IVGui.h>
+#include <vgui/ISurface.h>
+#include <KeyValues.h>
 #include "vgui_video.h"
 #include "tf_vgui_video.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 
 
 // memdbgon must be the last include file in a .cpp file!!!

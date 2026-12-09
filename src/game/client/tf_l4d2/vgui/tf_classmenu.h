@@ -12,8 +12,8 @@
 #endif
 
 #include <classmenu.h>
-#include <vgui_controls/editablepanel.h>
-#include "vgui_controls/keyrepeat.h"
+#include <vgui_controls/EditablePanel.h>
+#include "vgui_controls/KeyRepeat.h"
 #include <filesystem.h>
 #include <tf_shareddefs.h>
 #include "cbase.h"
@@ -21,9 +21,9 @@
 #include "tf_gamerules.h"
 #include "basemodelpanel.h"
 #include "imagemouseoverbutton.h"
-#include "iconpanel.h"
-#include <vgui_controls/checkbutton.h>
-#include "gameeventlistener.h"
+#include "IconPanel.h"
+#include <vgui_controls/CheckButton.h>
+#include "GameEventListener.h"
 #include "c_tf_playerresource.h"
 
 using namespace vgui;

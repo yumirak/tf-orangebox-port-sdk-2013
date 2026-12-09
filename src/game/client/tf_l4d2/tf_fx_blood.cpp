@@ -10,7 +10,7 @@
 #include "c_te_effect_dispatch.h"
 #include "particles_ez.h"
 #include "decals.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "fx_quad.h"
 #include "engine/ivdebugoverlay.h"
 #include "shareddefs.h"

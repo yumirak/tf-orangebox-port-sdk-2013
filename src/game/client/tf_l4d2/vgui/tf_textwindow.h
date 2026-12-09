@@ -11,10 +11,10 @@
 #pragma once
 #endif
 
-#include <vgui_controls/panel.h>
+#include <vgui_controls/Panel.h>
 #include "vguitextwindow.h"
 #include "tf_controls.h"
-#include "iconpanel.h"
+#include "IconPanel.h"
 
 using namespace vgui;
 

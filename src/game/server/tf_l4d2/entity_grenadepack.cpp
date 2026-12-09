@@ -9,7 +9,7 @@
 #include "tf_shareddefs.h"
 #include "tf_player.h"
 #include "tf_team.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "entity_grenadepack.h"
 
 //=============================================================================

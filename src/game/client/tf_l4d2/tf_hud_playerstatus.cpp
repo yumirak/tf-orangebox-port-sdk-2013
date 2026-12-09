@@ -7,15 +7,15 @@
 #include "cbase.h"
 #include "hudelement.h"
 #include "iclientmode.h"
-#include <keyvalues.h>
-#include <vgui/ischeme.h>
-#include <vgui/isurface.h>
-#include <vgui/isystem.h>
-#include <vgui_controls/animationcontroller.h>
-#include <vgui_controls/editablepanel.h>
-#include <vgui/isurface.h>
-#include <vgui/iimage.h>
-#include <vgui_controls/label.h>
+#include <KeyValues.h>
+#include <vgui/IScheme.h>
+#include <vgui/ISurface.h>
+#include <vgui/ISystem.h>
+#include <vgui_controls/AnimationController.h>
+#include <vgui_controls/EditablePanel.h>
+#include <vgui/ISurface.h>
+#include <vgui/IImage.h>
+#include <vgui_controls/Label.h>
 #include "fmtstr.h"
 
 #include "hud_numericdisplay.h"

@@ -5,7 +5,7 @@
 // $NoKeywords: $
 //=============================================================================
 #include "cbase.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "hud.h"
 #include "recvproxy.h"
 #include "c_tf_team.h"

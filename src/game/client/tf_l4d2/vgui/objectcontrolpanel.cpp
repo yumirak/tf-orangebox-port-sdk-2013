@@ -6,15 +6,15 @@
 //=============================================================================//
 #include "cbase.h"
 #include "objectcontrolpanel.h"
-#include <vgui_controls/controls.h>
-#include <vgui_controls/label.h>
+#include <vgui_controls/Controls.h>
+#include <vgui_controls/Label.h>
 #include "vgui_bitmapbutton.h"
-#include <vgui/isurface.h>
-#include <vgui/ivgui.h>
+#include <vgui/ISurface.h>
+#include <vgui/IVGui.h>
 #include "c_tf_player.h"
 #include "clientmode_tf.h"
-#include <vgui/ischeme.h>
-#include <vgui_controls/slider.h>
+#include <vgui/IScheme.h>
+#include <vgui_controls/Slider.h>
 #include "vgui_rotation_slider.h"
 
 // memdbgon must be the last include file in a .cpp file!!!

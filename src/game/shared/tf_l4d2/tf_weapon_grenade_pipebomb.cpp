@@ -7,22 +7,22 @@
 #include "tf_weaponbase.h"
 #include "tf_gamerules.h"
 #include "npcevent.h"
-#include "engine/ienginesound.h"
+#include "engine/IEngineSound.h"
 #include "tf_weapon_grenade_pipebomb.h"
 #include "tf_weapon_pipebomblauncher.h"
 
 // Client specific.
 #ifdef CLIENT_DLL
 #include "c_tf_player.h"
-#include "ieffects.h"
+#include "IEffects.h"
 // Server specific.
 #else
 #include "tf_player.h"
 #include "items.h"
 #include "tf_weaponbase_grenadeproj.h"
 #include "soundent.h"
-#include "keyvalues.h"
-#include "ieffects.h"
+#include "KeyValues.h"
+#include "IEffects.h"
 #include "props.h"
 #include "func_respawnroom.h"
 #endif

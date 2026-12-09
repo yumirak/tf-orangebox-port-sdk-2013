@@ -8,10 +8,10 @@
 #include "cbase.h"
 #include "tf_classmenu.h"
 
-#include <keyvalues.h>
+#include <KeyValues.h>
 #include <filesystem.h>
-#include <vgui_controls/button.h>
-#include <vgui/ivgui.h>
+#include <vgui_controls/Button.h>
+#include <vgui/IVGui.h>
 
 #include "hud.h" // for gengfuncs
 #include "c_tf_player.h"
@@ -21,9 +21,9 @@
 #include "tf_controls.h"
 #include "vguicenterprint.h"
 #include "imagemouseoverbutton.h"
-#include "iconpanel.h"
+#include "IconPanel.h"
 
-#include "igameuifuncs.h" // for key bindings
+#include "IGameUIFuncs.h" // for key bindings
 
 #include "tf_hud_notification_panel.h"
 
