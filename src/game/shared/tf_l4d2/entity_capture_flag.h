@@ -176,8 +176,8 @@ public:
 	virtual void	OnPreDataChanged( DataUpdateType_t updateType );
 	virtual void	OnDataChanged( DataUpdateType_t updateType );
 
-	CUtlReference<CNewParticleEffect> m_pGlowTrailEffect;
-	CUtlReference<CNewParticleEffect> m_pPaperTrailEffect;
+	CNewParticleEffect	*m_pGlowTrailEffect;
+	CNewParticleEffect	*m_pPaperTrailEffect;
 
 	void			ManageTrailEffects( void );
 	virtual void	Simulate( void );

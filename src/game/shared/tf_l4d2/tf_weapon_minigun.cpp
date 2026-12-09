@@ -799,7 +799,7 @@ void CTFMinigun::StartBrassEffect()
 	}
 
 	// Start the brass ejection, if a system hasn't already been started.
-	if ( m_iEjectBrassAttachment != -1 && m_pEjectBrassEffect.GetObject() == NULL )
+	if ( m_iEjectBrassAttachment != -1 && m_pEjectBrassEffect == NULL )
 	{
 		m_pEjectBrassEffect = pEffectOwner->ParticleProp()->Create( "eject_minigunbrass", PATTACH_POINT_FOLLOW, m_iEjectBrassAttachment );
 	}
@@ -823,7 +823,7 @@ void CTFMinigun::StartMuzzleEffect()
 	}
 
 	// Start the muzzle flash, if a system hasn't already been started.
-	if ( m_iMuzzleAttachment != -1 && m_pMuzzleEffect.GetObject() == NULL )
+	if ( m_iMuzzleAttachment != -1 && m_pMuzzleEffect == NULL )
 	{
 		m_pMuzzleEffect = pEffectOwner->ParticleProp()->Create( "muzzle_minigun_constant", PATTACH_POINT_FOLLOW, m_iMuzzleAttachment );
 	}
@@ -868,7 +868,7 @@ void CTFMinigun::StopMuzzleEffect()
 //-----------------------------------------------------------------------------
 void CTFMinigun::HandleBrassEffect()
 {
-	if ( m_iWeaponState == AC_STATE_FIRING && m_pEjectBrassEffect.GetObject() == NULL )
+	if ( m_iWeaponState == AC_STATE_FIRING && m_pEjectBrassEffect == NULL )
 	{
 		StartBrassEffect();
 	}
@@ -883,7 +883,7 @@ void CTFMinigun::HandleBrassEffect()
 //-----------------------------------------------------------------------------
 void CTFMinigun::HandleMuzzleEffect()
 {
-	if ( m_iWeaponState == AC_STATE_FIRING && m_pMuzzleEffect.GetObject() == NULL )
+	if ( m_iWeaponState == AC_STATE_FIRING && m_pMuzzleEffect == NULL )
 	{
 		StartMuzzleEffect();
 	}

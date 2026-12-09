@@ -139,15 +139,15 @@ protected:
 	struct healingtargeteffects_t
 	{
 		C_BaseEntity		*pTarget;
-		CUtlReference<CNewParticleEffect> pEffect;
-		CUtlReference<CNewParticleEffect> pCustomEffect;
+		CNewParticleEffect	*pEffect;
+		CNewParticleEffect	*pCustomEffect;
 	};
 	healingtargeteffects_t m_hHealingTargetEffect;
 
 	float					m_flFlashCharge;
 	bool					m_bOldChargeRelease;
 
-	CUtlReference<CNewParticleEffect> m_pChargeEffect;
+	CNewParticleEffect	*m_pChargeEffect;
 	CSoundPatch			*m_pChargedSound;
 #endif
 

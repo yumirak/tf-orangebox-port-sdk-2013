@@ -1069,7 +1069,7 @@ void CWeaponMedigun::ManageChargeEffect( void )
 
 	if ( GetTFPlayerOwner() && bOwnerTaunting == false && m_bHolstered == false && ( m_flChargeLevel >= 1.0f || m_bChargeRelease == true ) )
 	{
-		if ( m_pChargeEffect.GetObject() == NULL )
+		if ( m_pChargeEffect == NULL )
 		{
 			char *pszEffectName = NULL;
 

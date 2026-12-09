@@ -1118,7 +1118,7 @@ void CCaptureFlag::ManageTrailEffects( void )
 {
 	if ( m_nFlagStatus == TF_FLAGINFO_STOLEN )
 	{
-		if ( m_pGlowTrailEffect.GetObject() == NULL )
+		if ( m_pGlowTrailEffect == NULL )
 		{
 			char *pEffectName = NULL;
 
@@ -1151,7 +1151,7 @@ void CCaptureFlag::ManageTrailEffects( void )
 			{
 				if ( pPlayer->GetAbsVelocity().Length() >= pPlayer->MaxSpeed() * 0.5f )
 				{
-					if ( m_pPaperTrailEffect.GetObject() == NULL )
+					if ( m_pPaperTrailEffect == NULL )
 					{
 						m_pPaperTrailEffect = ParticleProp()->Create( "player_intel_papertrail", PATTACH_ABSORIGIN_FOLLOW );
 					}

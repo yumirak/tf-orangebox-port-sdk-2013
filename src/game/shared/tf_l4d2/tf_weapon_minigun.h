@@ -144,14 +144,14 @@ private:
 	void StopBrassEffect();
 	void HandleBrassEffect();
 
-	CUtlReference<CNewParticleEffect> m_pEjectBrassEffect;
+	CNewParticleEffect *m_pEjectBrassEffect;
 	int					m_iEjectBrassAttachment;
 
 	void StartMuzzleEffect();
 	void StopMuzzleEffect();
 	void HandleMuzzleEffect();
 
-	CUtlReference<CNewParticleEffect> m_pMuzzleEffect;
+	CNewParticleEffect *m_pMuzzleEffect;
 	int					m_iMuzzleAttachment;
 
 	int					m_nShotsFired;
