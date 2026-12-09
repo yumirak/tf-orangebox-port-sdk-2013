@@ -1354,9 +1354,7 @@ void CWeaponMedigun::CheckAchievementsOnHealTarget( void )
 #else
 
 	// check for ACHIEVEMENT_TF_MEDIC_HEAL_CALLERS
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( pTFPlayer );
-
-	if ( pTFPlayer->m_flSaveMeExpireTime[ GET_ACTIVE_SPLITSCREEN_SLOT() ] > gpGlobals->curtime )
+	if ( pTFPlayer->m_flSaveMeExpireTime > gpGlobals->curtime )
 	{
 		IGameEvent *event = gameeventmanager->CreateEvent( "player_healedmediccall" );
 		if ( event )

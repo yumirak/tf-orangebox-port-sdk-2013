@@ -223,7 +223,6 @@ void CTFViewModel::StandardBlendingRules( CStudioHdr *hdr, Vector pos[], Quatern
 void CTFViewModel::ProcessMuzzleFlashEvent()
 {
 	C_BasePlayer *pPlayer = ToBasePlayer( GetOwner() );
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( pPlayer );
 	CTFWeaponBase *pWeapon = ( CTFWeaponBase * )GetOwningWeapon();
 
 	if ( !pWeapon || ( pPlayer && pPlayer->ShouldDrawLocalPlayer() ) ) 

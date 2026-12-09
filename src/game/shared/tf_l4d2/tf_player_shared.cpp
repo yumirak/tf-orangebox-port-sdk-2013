@@ -925,24 +925,19 @@ void CTFPlayerShared::OnRemoveZoomed( void )
 void CTFPlayerShared::OnAddDisguising( void )
 {
 #ifdef CLIENT_DLL
-	FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
+	if ( m_pOuter->m_pDisguisingEffect )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-		if ( m_pOuter->m_pDisguisingEffect[ hh ] )
-		{
-	//		m_pOuter->ParticleProp()->StopEmission( m_pOuter->m_pDisguisingEffect );
-		}
-
-		if ( !C_BasePlayer::IsLocalPlayer( m_pOuter ) && ( !InCond( TF_COND_STEALTHED ) || !m_pOuter->IsEnemyPlayer() ) )
-		{
-			const char *pEffectName = ( m_pOuter->GetTeamNumber() == TF_TEAM_RED ) ? "spy_start_disguise_red" : "spy_start_disguise_blue";
-			m_pOuter->m_pDisguisingEffect[ hh ] = m_pOuter->ParticleProp()->Create( pEffectName, PATTACH_ABSORIGIN_FOLLOW );
-			m_pOuter->m_pDisguisingEffect[ hh ]->SetDrawOnlyForSplitScreenUser( hh );
-			m_pOuter->m_flDisguiseEffectStartTime[ hh ] = gpGlobals->curtime;
-		}
-
-		m_pOuter->EmitSound( "Player.Spy_Disguise" );
+//		m_pOuter->ParticleProp()->StopEmission( m_pOuter->m_pDisguisingEffect );
 	}
+
+	if ( !C_BasePlayer::IsLocalPlayer( m_pOuter ) && ( !InCond( TF_COND_STEALTHED ) || !m_pOuter->IsEnemyPlayer() ) )
+	{
+		const char *pEffectName = ( m_pOuter->GetTeamNumber() == TF_TEAM_RED ) ? "spy_start_disguise_red" : "spy_start_disguise_blue";
+		m_pOuter->m_pDisguisingEffect = m_pOuter->ParticleProp()->Create( pEffectName, PATTACH_ABSORIGIN_FOLLOW );
+		m_pOuter->m_flDisguiseEffectStartTime = gpGlobals->curtime;
+	}
+
+	m_pOuter->EmitSound( "Player.Spy_Disguise" );
 
 #endif
 }
@@ -953,17 +948,13 @@ void CTFPlayerShared::OnAddDisguising( void )
 void CTFPlayerShared::OnAddDisguised( void )
 {
 #ifdef CLIENT_DLL
-	FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
+	if ( m_pOuter->m_pDisguisingEffect )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-		if ( m_pOuter->m_pDisguisingEffect[ hh ] )
-		{
-			// turn off disguising particles
-	//		m_pOuter->ParticleProp()->StopEmission( m_pOuter->m_pDisguisingEffect );
-			m_pOuter->m_pDisguisingEffect[ hh ] = NULL;
-		}
-		m_pOuter->m_flDisguiseEndEffectStartTime[ hh ] = gpGlobals->curtime;
+		// turn off disguising particles
+//		m_pOuter->ParticleProp()->StopEmission( m_pOuter->m_pDisguisingEffect );
+		m_pOuter->m_pDisguisingEffect = NULL;
 	}
+	m_pOuter->m_flDisguiseEndEffectStartTime = gpGlobals->curtime;
 
 	m_pOuter->UpdateRecentlyTeleportedEffect();
 #endif
@@ -989,8 +980,6 @@ void CTFPlayerShared::OnAddInvulnerable( void )
 
 	if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( m_pOuter );
-
 		char *pEffectName = NULL;
 
 		switch( m_pOuter->GetTeamNumber() )
@@ -1026,8 +1015,6 @@ void CTFPlayerShared::OnRemoveInvulnerable( void )
 #ifdef CLIENT_DLL
 	if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( m_pOuter );
-
 		// only remove the overlay if it is an invuln material 
 		IMaterial *pMaterial = view->GetScreenOverlayMaterial();
 
@@ -1136,8 +1123,6 @@ void CTFPlayerShared::OnRemoveBurning( void )
 
 	if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( m_pOuter );
-
 		// only remove the overlay if it is the burning 
 		IMaterial *pMaterial = view->GetScreenOverlayMaterial();
 
@@ -1236,14 +1221,10 @@ void CTFPlayerShared::OnRemoveStealthed( void )
 void CTFPlayerShared::OnRemoveDisguising( void )
 {
 #ifdef CLIENT_DLL
-	FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
+	if ( m_pOuter->m_pDisguisingEffect )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-		if ( m_pOuter->m_pDisguisingEffect[ hh ] )
-		{
-	//		m_pOuter->ParticleProp()->StopEmission( m_pOuter->m_pDisguisingEffect );
-			m_pOuter->m_pDisguisingEffect[ hh ] = NULL;
-		}
+//		m_pOuter->ParticleProp()->StopEmission( m_pOuter->m_pDisguisingEffect );
+		m_pOuter->m_pDisguisingEffect = NULL;
 	}
 #else
 	m_nDesiredDisguiseTeam = TF_SPY_UNDEFINED;
@@ -1315,8 +1296,6 @@ void CTFPlayerShared::OnAddBurning( void )
 	// set the burning screen overlay
 	if ( C_BasePlayer::IsLocalPlayer( m_pOuter ) )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( m_pOuter );
-
 		IMaterial *pMaterial = materials->FindMaterial( TF_SCREEN_OVERLAY_MATERIAL_BURNING, TEXTURE_GROUP_CLIENT_EFFECTS, false );
 		if ( !IsErrorMaterial( pMaterial ) )
 		{
@@ -2411,23 +2390,7 @@ void CTFPlayer::FireBullet( const FireBulletsInfo_t &info, bool bDoEffects, int 
 					iAttachment = pWeapon->LookupAttachment( "muzzle" );
 				}
 
-				C_TFPlayer *pLocalPlayer = NULL;
-				bool bUseObserverTarget = false;
-
-				FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
-				{
-					ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-					pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
-					if ( !pLocalPlayer )
-						continue;
-
-					if ( pLocalPlayer->GetObserverTarget() == this &&
-						 pLocalPlayer->GetObserverMode() == OBS_MODE_IN_EYE )
-					{
-						bUseObserverTarget = true;
-						break;
-					}
-				}
+				C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
 
 				bool bInToolRecordingMode = clienttools->IsInRecordingMode();
 
@@ -2442,7 +2405,9 @@ void CTFPlayer::FireBullet( const FireBulletsInfo_t &info, bool bDoEffects, int 
 						pViewModel->GetAttachment( iAttachment, vecStart );
 					}
 				}
-				else if ( bUseObserverTarget )
+				else if ( pLocalPlayer &&
+					pLocalPlayer->GetObserverTarget() == this &&
+					pLocalPlayer->GetObserverMode() == OBS_MODE_IN_EYE )
 				{	
 					// get our observer target's view model
 					Assert( pLocalPlayer );

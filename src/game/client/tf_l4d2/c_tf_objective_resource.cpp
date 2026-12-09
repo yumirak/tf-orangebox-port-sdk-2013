@@ -89,18 +89,15 @@ void C_TFObjectiveResource::SetCappingTeam( int index, int team )
 		 team != TEAM_UNASSIGNED && 
 		 GetOwningTeam( index ) != TEAM_UNASSIGNED )
 	{
-		FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
+		C_BasePlayer *pLocalPlayer = C_BasePlayer::GetLocalPlayer();
+		if ( pLocalPlayer )
 		{
-			C_BasePlayer *pLocalPlayer = C_BasePlayer::GetLocalPlayer(hh);
-			if ( pLocalPlayer )
-			{
-				int iLocalTeam = pLocalPlayer->GetTeamNumber();
+			int iLocalTeam = pLocalPlayer->GetTeamNumber();
 
-				if ( iLocalTeam != team )
-				{
-					CLocalPlayerFilter filter;
-					C_BaseEntity::EmitSound( filter, -1, "Announcer.ControlPointContested" );
-				}
+			if ( iLocalTeam != team )
+			{
+				CLocalPlayerFilter filter;
+				C_BaseEntity::EmitSound( filter, -1, "Announcer.ControlPointContested" );
 			}
 		}
 	}

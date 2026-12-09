@@ -185,8 +185,6 @@ Color CHudChat::GetClientColor( int clientIndex )
 //-----------------------------------------------------------------------------
 bool CHudChat::IsVisible( void )
 {
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD( GetSplitScreenPlayerSlot() );
-
 	if ( IsTakingAFreezecamScreenshot() )
 		return false;
 

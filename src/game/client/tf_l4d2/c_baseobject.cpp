@@ -181,8 +181,6 @@ void C_BaseObject::OnDataChanged( DataUpdateType_t updateType )
 
 	if ( C_BasePlayer::IsLocalPlayer( GetOwner() ) )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( GetOwner() );
-
 		IGameEvent *event = gameeventmanager->CreateEvent( "building_info_changed" );
 		if ( event )
 		{

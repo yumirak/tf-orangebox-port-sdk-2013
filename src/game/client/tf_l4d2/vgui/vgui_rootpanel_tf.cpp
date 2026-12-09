@@ -14,50 +14,34 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-using namespace vgui;
+C_TFRootPanel *g_pRootPanel = NULL;
 
-static C_TFRootPanel *g_pRootPanel[ MAX_SPLITSCREEN_PLAYERS ];
-
-void VGui_GetPanelList( CUtlVector< Panel * > &list )
-{
-	for ( int i = 0 ; i < MAX_SPLITSCREEN_PLAYERS; ++i )
-	{
-		list.AddToTail( g_pRootPanel[ i ] );
-	}
-}
 
 //-----------------------------------------------------------------------------
 // Global functions.
 //-----------------------------------------------------------------------------
 void VGUI_CreateClientDLLRootPanel( void )
 {
-	for ( int i = 0 ; i < MAX_SPLITSCREEN_PLAYERS; ++i )
-	{
-		g_pRootPanel[ i ] = new C_TFRootPanel( enginevgui->GetPanel( PANEL_CLIENTDLL ), i );
-	}
+	g_pRootPanel = new C_TFRootPanel( enginevgui->GetPanel( PANEL_CLIENTDLL ) );
 }
 
 void VGUI_DestroyClientDLLRootPanel( void )
 {
-	for ( int i = 0 ; i < MAX_SPLITSCREEN_PLAYERS; ++i )
-	{
-		delete g_pRootPanel[ i ];
-		g_pRootPanel[ i ] = NULL;
-	}
+	delete g_pRootPanel;
+	g_pRootPanel = NULL;
 }
 
 vgui::VPANEL VGui_GetClientDLLRootPanel( void )
 {
-	ASSERT_LOCAL_PLAYER_RESOLVABLE();
-	return g_pRootPanel[ GET_ACTIVE_SPLITSCREEN_SLOT() ]->GetVPanel();
+	return g_pRootPanel->GetVPanel();
 }
 
 
 //-----------------------------------------------------------------------------
 // C_TFRootPanel implementation.
 //-----------------------------------------------------------------------------
-C_TFRootPanel::C_TFRootPanel( vgui::VPANEL parent, int slot )
-	: BaseClass( NULL, "TF Root Panel" ), m_nSplitSlot( slot )
+C_TFRootPanel::C_TFRootPanel( vgui::VPANEL parent )
+	: BaseClass( NULL, "TF Root Panel" )
 {
 	SetParent( parent );
 	SetPaintEnabled( false );
@@ -119,17 +103,5 @@ void C_TFRootPanel::LevelInit( void )
 //-----------------------------------------------------------------------------
 void C_TFRootPanel::LevelShutdown( void )
 {
-}
-
-void C_TFRootPanel::PaintTraverse( bool Repaint, bool allowForce /*= true*/ )
-{
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD_VGUI( m_nSplitSlot);
-	BaseClass::PaintTraverse( Repaint, allowForce );
-}
-
-void C_TFRootPanel::OnThink()
-{
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD_VGUI( m_nSplitSlot );
-	BaseClass::OnThink();
 }
 

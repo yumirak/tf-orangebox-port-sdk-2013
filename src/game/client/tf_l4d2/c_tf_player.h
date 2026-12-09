@@ -168,7 +168,7 @@ public:
 	void			UpdateLookAt( void );
 
 	bool			IsEnemyPlayer( void );
-	void			ShowNemesisIcon( int nSlot, bool bShow );
+	void			ShowNemesisIcon( bool bShow );
 
 	CUtlVector<EHANDLE>		*GetSpawnedGibs( void ) { return &m_hSpawnedGibs; }
 
@@ -246,13 +246,11 @@ public:
 	virtual void GetRenderBounds( Vector& theMins, Vector& theMaxs );
 	virtual bool GetShadowCastDirection( Vector *pDirection, ShadowType_t shadowType ) const;
 
-	CMaterialReference *GetInvulnMaterialRef( void ) { return &m_InvulnerableMaterial[ GET_ACTIVE_SPLITSCREEN_SLOT() ]; }
+	CMaterialReference *GetInvulnMaterialRef( void ) { return &m_InvulnerableMaterial; }
 	bool IsNemesisOfLocalPlayer();
 	bool ShouldShowNemesisIcon();
 
 	virtual	IMaterial *GetHeadLabelMaterial( void );
-
-	virtual bool				PreRender( int nSplitScreenPlayerSlot );
 
 protected:
 
@@ -313,10 +311,10 @@ private:
 	*/
 
 	// Spy cigarette smoke
-	bool m_bCigaretteSmokeActive[ MAX_SPLITSCREEN_PLAYERS ];
+	bool m_bCigaretteSmokeActive;
 
 	// Medic callout particle effect
-	CUtlReference<CNewParticleEffect> m_pSaveMeEffect[ MAX_SPLITSCREEN_PLAYERS ];
+	CUtlReference<CNewParticleEffect> m_pSaveMeEffect;
 
 	bool m_bUpdateObjectHudState;
 
@@ -339,7 +337,7 @@ public:
 	CNetworkHandle( C_TFWeaponBase, m_hOffHandWeapon );
 
 	int				m_iOldPlayerClass;	// Used to detect player class changes
-	bool			m_bIsDisplayingNemesisIcon[ MAX_SPLITSCREEN_PLAYERS ];
+	bool			m_bIsDisplayingNemesisIcon;
 
 	int				m_iSpawnCounter;
 	bool			m_bArenaSpectator;
@@ -351,7 +349,7 @@ public:
 	float			m_flWaterEntryTime;
 	bool			m_bWaterExitEffectActive;
 
-	CMaterialReference	m_InvulnerableMaterial[ MAX_SPLITSCREEN_PLAYERS ];
+	CMaterialReference	m_InvulnerableMaterial;
 
 
 	// Burning
@@ -363,9 +361,9 @@ public:
 	// Temp HACK for crit boost
 	HPARTICLEFFECT m_pCritBoostEffect;
 
-	CUtlReference<CNewParticleEffect> m_pDisguisingEffect[ MAX_SPLITSCREEN_PLAYERS ];
-	float m_flDisguiseEffectStartTime[ MAX_SPLITSCREEN_PLAYERS ];
-	float m_flDisguiseEndEffectStartTime[ MAX_SPLITSCREEN_PLAYERS ];
+	CUtlReference<CNewParticleEffect> m_pDisguisingEffect;
+	float m_flDisguiseEffectStartTime;
+	float m_flDisguiseEndEffectStartTime;
 
 
 	EHANDLE					m_hFirstGib;
@@ -385,11 +383,11 @@ public:
 
 	int				m_iSpyMaskBodygroup;
 
-	bool			m_bUpdatePartyHat[ MAX_SPLITSCREEN_PLAYERS ];
-	CHandle<C_PlayerAttachedModel>	m_hPartyHat[ MAX_SPLITSCREEN_PLAYERS ];
+	bool			m_bUpdatePartyHat;
+	CHandle<C_PlayerAttachedModel>	m_hPartyHat;
 
 	// Achievements
-	float m_flSaveMeExpireTime[ MAX_SPLITSCREEN_PLAYERS ];
+	float m_flSaveMeExpireTime;
 
 	//CountdownTimer m_LeaveServerTimer;
 

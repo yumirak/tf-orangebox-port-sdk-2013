@@ -1002,14 +1002,11 @@ C_TFPlayer::C_TFPlayer() :
 	
 	m_aGibs.Purge();
 
-	for ( int hh = 0; hh < MAX_SPLITSCREEN_PLAYERS; ++hh )
-	{
-		m_bCigaretteSmokeActive[ hh ] = false;
-		m_pSaveMeEffect[ hh ] = NULL;
-		m_flSaveMeExpireTime[ hh ] = 0;
-		m_bIsDisplayingNemesisIcon[ hh ] = false;
-		m_pDisguisingEffect[ hh ] = NULL;
-	}
+	m_bCigaretteSmokeActive = false;
+	m_pSaveMeEffect = NULL;
+	m_flSaveMeExpireTime = 0;
+	m_bIsDisplayingNemesisIcon = false;
+	m_pDisguisingEffect = NULL;
 
 	m_hRagdoll.Set( NULL );
 
@@ -1034,10 +1031,7 @@ C_TFPlayer::C_TFPlayer() :
 
 C_TFPlayer::~C_TFPlayer()
 {
-	for ( int hh = 0; hh < MAX_SPLITSCREEN_PLAYERS; ++hh )
-	{
-		ShowNemesisIcon( hh, false );
-	}
+	ShowNemesisIcon( false );
 	m_PlayerAnimState->Release();
 }
 
@@ -1179,21 +1173,15 @@ void C_TFPlayer::SetDormant( bool bDormant )
 		{
 			StopBurningSound();
 		}
-		for ( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
+		if ( m_bIsDisplayingNemesisIcon )
 		{
-			if ( m_bIsDisplayingNemesisIcon[ i ] )
-			{
-				ShowNemesisIcon( i, false );
-			}
+			ShowNemesisIcon( false );
 		}
 	}
 
 	if ( IsDormant() && !bDormant )
 	{
-		for ( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
-		{
-			m_bUpdatePartyHat[ i ] = true;
-		}
+		m_bUpdatePartyHat = true;
 	}
 
 	// Deliberately skip base combat weapon
@@ -1254,7 +1242,6 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 
 		if ( IsLocalPlayer( this ) )
 		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( this );
 			IGameEvent *event = gameeventmanager->CreateEvent( "controlpoint_initialized" );
 			if ( event )
 			{
@@ -1267,10 +1254,7 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 		if ( m_iOldTeam != GetTeamNumber() || m_iOldDisguiseTeam != m_Shared.GetDisguiseTeam() )
 		{
 			InitInvulnerableMaterial();
-			for ( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
-			{
-				m_bUpdatePartyHat[ i ] = true;
-			}
+			m_bUpdatePartyHat = true;
 		}
 	}
 
@@ -1294,20 +1278,13 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 		ClientPlayerRespawn();
 
 		bJustSpawned = true;
-		for ( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
-		{
-			m_bUpdatePartyHat[ i ] = true;
-		}
+		m_bUpdatePartyHat = true;
 	}
 
 	if ( m_bSaveMeParity != m_bOldSaveMeParity )
 	{
 		// Player has triggered a save me command
-		FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
-		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-			CreateSaveMeEffect();
-		}
+		CreateSaveMeEffect();
 	}
 
 	if ( m_Shared.InCond( TF_COND_BURNING ) && !m_pBurningSound )
@@ -1316,26 +1293,19 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 	}
 
 	// See if we should show or hide nemesis icon for this player
-	FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
+	bool bShouldDisplayNemesisIcon = ShouldShowNemesisIcon();
+	if ( bShouldDisplayNemesisIcon != m_bIsDisplayingNemesisIcon )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-		bool bShouldDisplayNemesisIcon = ShouldShowNemesisIcon();
-		if ( bShouldDisplayNemesisIcon != m_bIsDisplayingNemesisIcon[ hh ] )
-		{
-			ShowNemesisIcon( hh, bShouldDisplayNemesisIcon );
-		}
+		ShowNemesisIcon( bShouldDisplayNemesisIcon );
 	}
+
 
 	m_Shared.OnDataChanged();
 
 	
 	if ( m_bDisguised != m_Shared.InCond( TF_COND_DISGUISED ) )
 	{
-		FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
-		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-			m_flDisguiseEndEffectStartTime[ hh ] = max( m_flDisguiseEndEffectStartTime[ hh ], gpGlobals->curtime );
-		}
+		m_flDisguiseEndEffectStartTime = max( m_flDisguiseEndEffectStartTime, gpGlobals->curtime );
 	}
 
 	int nNewWaterLevel = GetWaterLevel();
@@ -1365,8 +1335,6 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 
 	if ( IsLocalPlayer( this ) )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( this );
-
 		if ( updateType == DATA_UPDATE_CREATED )
 		{
 			SetupHeadLabelMaterials();
@@ -1508,43 +1476,38 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 //-----------------------------------------------------------------------------
 void C_TFPlayer::InitInvulnerableMaterial( void )
 {
-	// This needs to be updated per-viewport, not once for rendering
-	for ( int hh = 0; hh < MAX_SPLITSCREEN_PLAYERS; ++hh )
+	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
+	if ( !pLocalPlayer )
+		return;
+
+	const char *pszMaterial = NULL;
+
+	int iVisibleTeam = GetTeamNumber();
+	// if this player is disguised and on the other team, use disguise team
+	if ( m_Shared.InCond( TF_COND_DISGUISED ) && !InSameTeam( pLocalPlayer ) )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-		C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
-		if ( !pLocalPlayer )
-			continue;
+		iVisibleTeam = m_Shared.GetDisguiseTeam();
+	}
 
-		const char *pszMaterial = NULL;
+	switch ( iVisibleTeam )
+	{
+	case TF_TEAM_BLUE:
+		pszMaterial = "models/effects/invulnfx_blue.vmt";
+		break;
+	case TF_TEAM_RED:
+		pszMaterial = "models/effects/invulnfx_red.vmt";
+		break;
+	default:
+		break;
+	}
 
-		int iVisibleTeam = GetTeamNumber();
-		// if this player is disguised and on the other team, use disguise team
-		if ( m_Shared.InCond( TF_COND_DISGUISED ) && !InSameTeam( pLocalPlayer ) )
-		{
-			iVisibleTeam = m_Shared.GetDisguiseTeam();
-		}
-
-		switch ( iVisibleTeam )
-		{
-		case TF_TEAM_BLUE:	
-			pszMaterial = "models/effects/invulnfx_blue.vmt";
-			break;
-		case TF_TEAM_RED:	
-			pszMaterial = "models/effects/invulnfx_red.vmt";
-			break;
-		default:
-			break;
-		}
-
-		if ( pszMaterial )
-		{
-			m_InvulnerableMaterial[ GET_ACTIVE_SPLITSCREEN_SLOT() ].Init( pszMaterial, TEXTURE_GROUP_CLIENT_EFFECTS );
-		}
-		else
-		{
-			m_InvulnerableMaterial[ GET_ACTIVE_SPLITSCREEN_SLOT() ].Shutdown();
-		}
+	if ( pszMaterial )
+	{
+		m_InvulnerableMaterial.Init( pszMaterial, TEXTURE_GROUP_CLIENT_EFFECTS );
+	}
+	else
+	{
+		m_InvulnerableMaterial.Shutdown();
 	}
 }
 
@@ -1708,10 +1671,7 @@ CStudioHdr *C_TFPlayer::OnNewModel( void )
 		m_iSpyMaskBodygroup = -1;
 	}
 
-	for ( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
-	{
-		m_bUpdatePartyHat[ i ] = true;
-	}
+	m_bUpdatePartyHat = true;
 
 	return hdr;
 }
@@ -1721,28 +1681,25 @@ CStudioHdr *C_TFPlayer::OnNewModel( void )
 //-----------------------------------------------------------------------------
 void C_TFPlayer::UpdatePartyHat( void )
 {
-	ASSERT_LOCAL_PLAYER_RESOLVABLE();
-	int slot = GET_ACTIVE_SPLITSCREEN_SLOT();
-
 	if ( TFGameRules() && TFGameRules()->IsBirthday() && !IsLocalPlayer( this ) && IsAlive() && 
 		GetTeamNumber() >= FIRST_GAME_TEAM && !IsPlayerClass(TF_CLASS_UNDEFINED) )
 	{
-		if ( m_hPartyHat[ slot ] )
+		if ( m_hPartyHat )
 		{
-			UTIL_Remove( m_hPartyHat[ slot ] );
+			UTIL_Remove( m_hPartyHat );
 		}
 
-		m_hPartyHat[ slot ] = C_PlayerAttachedModel::Create( BDAY_HAT_MODEL, this, LookupAttachment("partyhat"), vec3_origin, PAM_PERMANENT, 0 );
+		m_hPartyHat = C_PlayerAttachedModel::Create( BDAY_HAT_MODEL, this, LookupAttachment("partyhat"), vec3_origin, PAM_PERMANENT, 0 );
 
 		// C_PlayerAttachedModel::Create can return NULL!
-		if ( m_hPartyHat[ slot ] )
+		if ( m_hPartyHat )
 		{
 			int iVisibleTeam = GetTeamNumber();
 			if ( m_Shared.InCond( TF_COND_DISGUISED ) && IsEnemyPlayer() )
 			{
 				iVisibleTeam = m_Shared.GetDisguiseTeam();
 			}
-			m_hPartyHat[ slot ]->m_nSkin = iVisibleTeam - 2;
+			m_hPartyHat->m_nSkin = iVisibleTeam - 2;
 		}
 	}
 }
@@ -1775,7 +1732,7 @@ bool C_TFPlayer::IsEnemyPlayer( void )
 //-----------------------------------------------------------------------------
 // Purpose: Displays a nemesis icon on this player to the local player
 //-----------------------------------------------------------------------------
-void C_TFPlayer::ShowNemesisIcon( int nSlot, bool bShow )
+void C_TFPlayer::ShowNemesisIcon( bool bShow )
 {
 	if ( bShow )
 	{
@@ -1792,15 +1749,14 @@ void C_TFPlayer::ShowNemesisIcon( int nSlot, bool bShow )
 			return;	// shouldn't get called if we're not on a team; bail out if it does
 		}
 		CNewParticleEffect *pEffect = ParticleProp()->Create( pszEffect, PATTACH_POINT_FOLLOW, "head" );
-		pEffect->SetDrawOnlyForSplitScreenUser( nSlot );
 	}
 	else
 	{
 		// stop effects for both team colors (to make sure we remove effects in event of team change)
-		ParticleProp()->StopParticlesNamed( "particle_nemesis_red", true, nSlot );
-		ParticleProp()->StopParticlesNamed( "particle_nemesis_blue", true, nSlot );
+		ParticleProp()->StopParticlesNamed( "particle_nemesis_red", true );
+		ParticleProp()->StopParticlesNamed( "particle_nemesis_blue", true );
 	}
-	m_bIsDisplayingNemesisIcon[ nSlot ] = bShow;
+	m_bIsDisplayingNemesisIcon = bShow;
 }
 
 #define	TF_TAUNT_PITCH	0
@@ -1827,8 +1783,6 @@ void C_TFPlayer::TurnOnTauntCam( void )
 {
 	if ( !IsLocalPlayer( this ) )
 		return;
-
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( this );
 
 	// Save the old view angles.
 	engine->GetViewAngles( m_angTauntEngViewAngles );
@@ -1859,8 +1813,6 @@ void C_TFPlayer::TurnOffTauntCam( void )
 {
 	if ( !IsLocalPlayer( this ) )
 		return;	
-
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( this );
 
 	Vector vecOffset;
 	input->CAM_GetCameraOffset( vecOffset );
@@ -1949,35 +1901,28 @@ void C_TFPlayer::ClientThink()
 	// Clear our healer, it'll be reset by the medigun client think if we're being healed
 	m_hHealer = NULL;
 
-	FOR_EACH_VALID_SPLITSCREEN_PLAYER( slot )
+	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
+
+	// Start smoke if we're not invisible or disguised
+	if ( IsPlayerClass( TF_CLASS_SPY ) && IsAlive() &&									// only on spy model
+		( !m_Shared.InCond( TF_COND_DISGUISED ) || !IsEnemyPlayer() ) &&	// disguise doesn't show for teammates
+		GetPercentInvisible() <= 0 &&										// don't start if invis
+		( pLocalPlayer != this ) && 										// don't show to local player
+		!( pLocalPlayer->GetObserverMode() == OBS_MODE_IN_EYE && pLocalPlayer->GetObserverTarget() == this ) )	// not if we're spectating this player first person
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( slot );
-
-		C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
-		// Ugh, this check is getting ugly
-
-		// Start smoke if we're not invisible or disguised
-		if ( IsPlayerClass( TF_CLASS_SPY ) && IsAlive() &&									// only on spy model
-			( !m_Shared.InCond( TF_COND_DISGUISED ) || !IsEnemyPlayer() ) &&	// disguise doesn't show for teammates
-			GetPercentInvisible() <= 0 &&										// don't start if invis
-			( pLocalPlayer != this ) && 										// don't show to local player
-			!( pLocalPlayer->GetObserverMode() == OBS_MODE_IN_EYE && pLocalPlayer->GetObserverTarget() == this ) )	// not if we're spectating this player first person
+		if ( !m_bCigaretteSmokeActive )
 		{
-			if ( !m_bCigaretteSmokeActive[ slot ] )
-			{
-				int iSmokeAttachment = LookupAttachment( "cig_smoke" );
-				CNewParticleEffect *pEffect = ParticleProp()->Create( "cig_smoke", PATTACH_POINT_FOLLOW, iSmokeAttachment );
-				pEffect->SetDrawOnlyForSplitScreenUser( slot );
-				m_bCigaretteSmokeActive[ slot ] = true;
-			}
+			int iSmokeAttachment = LookupAttachment( "cig_smoke" );
+			CNewParticleEffect *pEffect = ParticleProp()->Create( "cig_smoke", PATTACH_POINT_FOLLOW, iSmokeAttachment );
+			m_bCigaretteSmokeActive = true;
 		}
-		else	// stop the smoke otherwise if its active
+	}
+	else	// stop the smoke otherwise if its active
+	{
+		if ( m_bCigaretteSmokeActive )
 		{
-			if ( m_bCigaretteSmokeActive[ slot ] )
-			{
-				ParticleProp()->StopParticlesNamed( "cig_smoke", false, slot );
-				m_bCigaretteSmokeActive[ slot ] = false;
-			}
+			ParticleProp()->StopParticlesNamed( "cig_smoke", false );
+			m_bCigaretteSmokeActive = false;
 		}
 	}
 
@@ -1987,28 +1932,25 @@ void C_TFPlayer::ClientThink()
 		m_bWaterExitEffectActive = false;
 	}
 
-	FOR_EACH_VALID_SPLITSCREEN_PLAYER( slot )
+	if ( m_bUpdatePartyHat )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( slot );
-		if ( m_bUpdatePartyHat[ slot ] )
-		{
-			UpdatePartyHat();
-			m_bUpdatePartyHat[ slot ] = false;
-		}
+		UpdatePartyHat();
+		m_bUpdatePartyHat = false;
+	}
 
-		if ( m_pSaveMeEffect[ slot ] )
-		{
-			// Kill the effect if either
-			// a) the player is dead
-			// b) the enemy disguised spy is now invisible
+	if ( m_pSaveMeEffect )
+	{
+		// Kill the effect if either
+		// a) the player is dead
+		// b) the enemy disguised spy is now invisible
 
-			if ( !IsAlive() ||
-				( m_Shared.InCond( TF_COND_DISGUISED ) && IsEnemyPlayer() && ( GetPercentInvisible() > 0 ) ) )
-			{
-				ParticleProp()->StopEmissionAndDestroyImmediately( m_pSaveMeEffect[ slot ] );
-				m_pSaveMeEffect[ slot ] = NULL;
-			}
+		if ( !IsAlive() ||
+			( m_Shared.InCond( TF_COND_DISGUISED ) && IsEnemyPlayer() && ( GetPercentInvisible() > 0 ) ) )
+		{
+			ParticleProp()->StopEmissionAndDestroyImmediately( m_pSaveMeEffect );
+			m_pSaveMeEffect = NULL;
 		}
+	}
 
 /*
 	if ( m_LeaveServerTimer.HasStarted() && m_LeaveServerTimer.IsElapsed() )
@@ -2552,9 +2494,6 @@ int C_TFPlayer::DrawModel( int flags, const RenderableInstance_t &instance )
 	if ( m_bClientSideRagdoll )
 		return 0;
 
-	ASSERT_LOCAL_PLAYER_RESOLVABLE();
-	int slot = GET_ACTIVE_SPLITSCREEN_SLOT();
-
 	// Don't draw the model at all if we're fully invisible
 	if ( GetEffectiveInvisibilityLevel() >= 1.0f )
 	{
@@ -2567,13 +2506,13 @@ int C_TFPlayer::DrawModel( int flags, const RenderableInstance_t &instance )
 	float flAmountToChop = 0.0;
 	if ( m_Shared.InCond( TF_COND_DISGUISING ) )
 	{
-		flAmountToChop = ( gpGlobals->curtime - m_flDisguiseEffectStartTime[ slot ] ) *
+		flAmountToChop = ( gpGlobals->curtime - m_flDisguiseEffectStartTime ) *
 			( 1.0 / TF_TIME_TO_DISGUISE );
 	}
 	else
 		if ( m_Shared.InCond( TF_COND_DISGUISED ) )
 		{
-			float flETime = gpGlobals->curtime - m_flDisguiseEffectStartTime[ slot ];
+			float flETime = gpGlobals->curtime - m_flDisguiseEffectStartTime;
 			if ( ( flETime > 0.0 ) && ( flETime < TF_TIME_TO_SHOW_DISGUISED_FINISHED_EFFECT ) )
 			{
 				flAmountToChop = 1.0 - ( flETime * ( 1.0/TF_TIME_TO_SHOW_DISGUISED_FINISHED_EFFECT ) );
@@ -2657,8 +2596,6 @@ void C_TFPlayer::UpdateIDTarget()
 		m_iIDEntIndex = 0;
 		return;
 	}
-
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( this );
 
 	if ( m_iForcedIDTarget )
 	{
@@ -2930,28 +2867,24 @@ void C_TFPlayer::CreatePlayerGibs( const Vector &vecOrigin, const Vector &vecVel
 //-----------------------------------------------------------------------------
 void C_TFPlayer::DropPartyHat( breakablepropparams_t &breakParams, Vector &vecBreakVelocity )
 {
-	for ( int hh = 0; hh < MAX_SPLITSCREEN_PLAYERS; ++hh )
+	if ( m_hPartyHat )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-		if ( m_hPartyHat[ hh ] )
-		{
-			breakmodel_t breakModel;
-			Q_strncpy( breakModel.modelName, BDAY_HAT_MODEL, sizeof(breakModel.modelName) );
-			breakModel.health = 1;
-			breakModel.fadeTime = RandomFloat(5,10);
-			breakModel.fadeMinDist = 0.0f;
-			breakModel.fadeMaxDist = 0.0f;
-			breakModel.burstScale = breakParams.defBurstScale;
-			breakModel.collisionGroup = COLLISION_GROUP_DEBRIS;
-			breakModel.isRagdoll = false;
-			breakModel.isMotionDisabled = false;
-			breakModel.placementName[0] = 0;
-			breakModel.placementIsBone = false;
-			breakModel.offset = GetAbsOrigin() - m_hPartyHat[ hh ]->GetAbsOrigin();
-			BreakModelCreateSingle( this, &breakModel, m_hPartyHat[ hh ]->GetAbsOrigin(), m_hPartyHat[ hh ]->GetAbsAngles(), vecBreakVelocity, breakParams.angularVelocity, m_hPartyHat[ hh ]->m_nSkin, breakParams );
+		breakmodel_t breakModel;
+		Q_strncpy( breakModel.modelName, BDAY_HAT_MODEL, sizeof(breakModel.modelName) );
+		breakModel.health = 1;
+		breakModel.fadeTime = RandomFloat(5,10);
+		breakModel.fadeMinDist = 0.0f;
+		breakModel.fadeMaxDist = 0.0f;
+		breakModel.burstScale = breakParams.defBurstScale;
+		breakModel.collisionGroup = COLLISION_GROUP_DEBRIS;
+		breakModel.isRagdoll = false;
+		breakModel.isMotionDisabled = false;
+		breakModel.placementName[0] = 0;
+		breakModel.placementIsBone = false;
+		breakModel.offset = GetAbsOrigin() - m_hPartyHat->GetAbsOrigin();
+		BreakModelCreateSingle( this, &breakModel, m_hPartyHat->GetAbsOrigin(), m_hPartyHat->GetAbsAngles(), vecBreakVelocity, breakParams.angularVelocity, m_hPartyHat->m_nSkin, breakParams );
 
-			UTIL_Remove( m_hPartyHat[ hh ] );
-		}
+		UTIL_Remove( m_hPartyHat );
 	}
 }
 
@@ -3130,8 +3063,6 @@ void C_TFPlayer::ClientPlayerRespawn( void )
 {
 	if ( IsLocalPlayer( this ) )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( this );
-
 		// Dod called these, not sure why
 		//MoveToLastReceivedPosition( true );
 		//ResetLatched();
@@ -3145,10 +3076,7 @@ void C_TFPlayer::ClientPlayerRespawn( void )
 		ResetToneMapping(1.0);
 
 		// Release the duck toggle key (
-		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( this );
-			KeyUp( &in_ducktoggle, NULL ); 
-		}
+		KeyUp( &in_ducktoggle, NULL );
 
 		IGameEvent *event = gameeventmanager->CreateEvent( "localplayer_respawn" );
 		if ( event )
@@ -3168,9 +3096,6 @@ void C_TFPlayer::ClientPlayerRespawn( void )
 //-----------------------------------------------------------------------------
 void C_TFPlayer::CreateSaveMeEffect( void )
 {
-	ASSERT_LOCAL_PLAYER_RESOLVABLE();
-	int slot = GET_ACTIVE_SPLITSCREEN_SLOT();
-
 	// Don't create them for the local player
 	if ( IsLocalPlayer( this ) && !ShouldDrawLocalPlayer() )
 		return;
@@ -3189,14 +3114,13 @@ void C_TFPlayer::CreateSaveMeEffect( void )
 			return;
 	}
 
-	if ( m_pSaveMeEffect[ slot ] )
+	if ( m_pSaveMeEffect )
 	{
-		ParticleProp()->StopEmission( m_pSaveMeEffect[ slot ] );
-		m_pSaveMeEffect[ slot ] = NULL;
+		ParticleProp()->StopEmission( m_pSaveMeEffect );
+		m_pSaveMeEffect = NULL;
 	}
 
-	m_pSaveMeEffect[ slot ] = ParticleProp()->Create( "speech_mediccall", PATTACH_POINT_FOLLOW, "head" );
-	m_pSaveMeEffect[ slot ]->SetDrawOnlyForSplitScreenUser( slot );
+	m_pSaveMeEffect = ParticleProp()->Create( "speech_mediccall", PATTACH_POINT_FOLLOW, "head" );
 
 	// If the local player is a medic, add this player to our list of medic callers
 	if ( pLocalPlayer && pLocalPlayer->IsPlayerClass( TF_CLASS_MEDIC ) && pLocalPlayer->IsAlive() == true )
@@ -3216,7 +3140,7 @@ void C_TFPlayer::CreateSaveMeEffect( void )
 		gameeventmanager->FireEventClientSide( event );
 	}
 
-	m_flSaveMeExpireTime[ slot ] = gpGlobals->curtime + 5.0f;
+	m_flSaveMeExpireTime = gpGlobals->curtime + 5.0f;
 }
 
 //-----------------------------------------------------------------------------
@@ -3460,8 +3384,6 @@ Vector C_TFPlayer::GetChaseCamViewOffset( CBaseEntity *target )
 //-----------------------------------------------------------------------------
 void C_TFPlayer::ValidateModelIndex( void )
 {
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD( 0 );
-
 	if ( m_Shared.InCond( TF_COND_DISGUISED ) && IsEnemyPlayer() )
 	{
 		TFPlayerClassData_t *pData = GetPlayerClassData( m_Shared.GetDisguiseClass() );
@@ -3589,8 +3511,6 @@ ShadowType_t C_TFPlayer::ShadowCastType( void )
 	// If in ragdoll mode.
 	if ( m_bClientSideRagdoll )
 		return SHADOWS_NONE;
-
-	HACK_GETLOCALPLAYER_GUARD( "C_TFPlayer::ShadowCastType" );
 
 	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
 
@@ -3897,16 +3817,6 @@ static ConCommand disguise( "disguise", cc_tf_player_disguise, "Disguises the sp
 void C_TFPlayer::ForceUpdateObjectHudState( void )
 {
 	m_bUpdateObjectHudState = true;
-}
-
-bool C_TFPlayer::PreRender( int nSplitScreenPlayerSlot )
-{
-	int nSequence = GetSequence();
-	ValidateModelIndex();
-	SetSequence( nSequence );
-
-	BaseClass::PreRender( nSplitScreenPlayerSlot );
-	return true;
 }
 
 #include "c_obj_sentrygun.h"

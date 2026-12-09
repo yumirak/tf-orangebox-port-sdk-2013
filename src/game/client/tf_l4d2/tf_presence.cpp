@@ -317,130 +317,108 @@ void CTF_Presence::FireGameEvent( IGameEvent *event )
 	if ( !Q_stricmp( "teamplay_round_start", eventname ) )
 	{
 #if defined( _X360 )
-		for ( int hh = 0; hh < MAX_SPLITSCREEN_PLAYERS; ++hh )
-		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-	
-			// Set presence for this map
-			// TODO: Set appropriate presence mode based on game type
+		// Set presence for this map
+		// TODO: Set appropriate presence mode based on game type
 
-			if ( TFGameRules() && !m_bIsInCommentary )
+		if ( TFGameRules() && !m_bIsInCommentary )
+		{
+			if ( TFGameRules()->GetGameType() == TF_GAMETYPE_CP )
 			{
-				if ( TFGameRules()->GetGameType() == TF_GAMETYPE_CP )
-				{
-					UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_TF_CP, true );
-				}
-				else if ( TFGameRules()->GetGameType() == TF_GAMETYPE_CTF )
-				{
-					// ctf games start tied
-					int zeroscore = 0;
-					UserSetProperty( XBX_GetActiveUserId(), PROPERTY_PLAYER_TEAM_SCORE, sizeof(int), &zeroscore, true );
-					UserSetProperty( XBX_GetActiveUserId(), PROPERTY_OPPONENT_TEAM_SCORE, sizeof(int), &zeroscore, true );
-					UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_TF_CTF_TIED, true );
-				}
+				UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_TF_CP, true );
+			}
+			else if ( TFGameRules()->GetGameType() == TF_GAMETYPE_CTF )
+			{
+				// ctf games start tied
+				int zeroscore = 0;
+				UserSetProperty( XBX_GetActiveUserId(), PROPERTY_PLAYER_TEAM_SCORE, sizeof(int), &zeroscore, true );
+				UserSetProperty( XBX_GetActiveUserId(), PROPERTY_OPPONENT_TEAM_SCORE, sizeof(int), &zeroscore, true );
+				UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_TF_CTF_TIED, true );
 			}
 		}
 #endif
 	}
 	else if ( !Q_stricmp( "controlpoint_initialized", eventname ) )
 	{
-		for ( int hh = 0; hh < MAX_SPLITSCREEN_PLAYERS; ++hh )
-		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
+		int nPoints = ObjectiveResource()->GetNumControlPoints();
+		int nOwned = ObjectiveResource()->GetNumControlPointsOwned();
 
-			int nPoints = ObjectiveResource()->GetNumControlPoints();
-			int nOwned = ObjectiveResource()->GetNumControlPointsOwned();
-
-			UserSetProperty( XBX_GetActiveUserId(), PROPERTY_CAPS_TOTAL, sizeof(int), &nPoints, true );
-			UserSetProperty( XBX_GetActiveUserId(), PROPERTY_CAPS_OWNED, sizeof(int), &nOwned, true );
-		}
+		UserSetProperty( XBX_GetActiveUserId(), PROPERTY_CAPS_TOTAL, sizeof(int), &nPoints, true );
+		UserSetProperty( XBX_GetActiveUserId(), PROPERTY_CAPS_OWNED, sizeof(int), &nOwned, true );
 	}
 	else if ( !Q_stricmp( "controlpoint_updateowner", eventname ) )
 	{
-		for ( int hh = 0; hh < MAX_SPLITSCREEN_PLAYERS; ++hh )
-		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-			int nOwned = ObjectiveResource()->GetNumControlPointsOwned();
-			UserSetProperty( XBX_GetActiveUserId(), PROPERTY_CAPS_OWNED, sizeof(int), &nOwned, true );
-		}
+		int nOwned = ObjectiveResource()->GetNumControlPointsOwned();
+		UserSetProperty( XBX_GetActiveUserId(), PROPERTY_CAPS_OWNED, sizeof(int), &nOwned, true );
 	}
 	else if ( !Q_stricmp( "ctf_flag_captured", eventname ) )
 	{
-		for ( int hh = 0; hh < MAX_SPLITSCREEN_PLAYERS; ++hh )
+		C_TFTeam *pLocalTeam = GetGlobalTFTeam( GetLocalPlayerTeam() );
+		if ( pLocalTeam )
 		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-			C_TFTeam *pLocalTeam = GetGlobalTFTeam( GetLocalPlayerTeam() );
-			if ( pLocalTeam )
+			int iOtherScore = 0;
+			int iTeamScore = 0;
+			int iCappingTeam = event->GetInt( "capping_team" );
+			int iCappingTeamScore = event->GetInt( "capping_team_score" );
+
+			// If the local player is on the team that just captured
+			if ( iCappingTeam == pLocalTeam->GetTeamNumber() )
 			{
-				int iOtherScore = 0;
-				int iTeamScore = 0;
-				int iCappingTeam = event->GetInt( "capping_team" );
-				int iCappingTeamScore = event->GetInt( "capping_team_score" );
+				// the newly capped score is our current score
+				iTeamScore = iCappingTeamScore;
+			}
+			else	// Other team capped
+			{
+				// Start other team score at the newly capped score set by the game event.
+				// It can be higher than any we have locally recorded because of networking lag.
+				iOtherScore = iCappingTeamScore;
+				iTeamScore = pLocalTeam->GetFlagCaptures();
+			}
 
-				// If the local player is on the team that just captured
-				if ( iCappingTeam == pLocalTeam->GetTeamNumber() )
+			// highest score of any other team is the opposing score
+			for ( int i = 0; i < g_Teams.Count(); i++ )
+			{
+				C_TFTeam* pCurTeam = ( dynamic_cast< C_TFTeam* >( g_Teams[i] ) );
+				if ( pCurTeam )
 				{
-					// the newly capped score is our current score
-					iTeamScore = iCappingTeamScore;
-				}
-				else	// Other team capped
-				{
-					// Start other team score at the newly capped score set by the game event.
-					// It can be higher than any we have locally recorded because of networking lag.
-					iOtherScore = iCappingTeamScore;
-					iTeamScore = pLocalTeam->GetFlagCaptures();
-				}
+					if ( GetLocalPlayerTeam() == pCurTeam->GetTeamNumber() )
+						continue;
 
-				// highest score of any other team is the opposing score
-				for ( int i = 0; i < g_Teams.Count(); i++ )
-				{
-					C_TFTeam* pCurTeam = ( dynamic_cast< C_TFTeam* >( g_Teams[i] ) );
-					if ( pCurTeam )
+					int iCurScore = pCurTeam->GetFlagCaptures();
+
+					if ( iCurScore > iOtherScore )
 					{
-						if ( GetLocalPlayerTeam() == pCurTeam->GetTeamNumber() )
-							continue;
-
-						int iCurScore = pCurTeam->GetFlagCaptures();
-
-						if ( iCurScore > iOtherScore )
-						{
-							iOtherScore = iCurScore;
-						}
+						iOtherScore = iCurScore;
 					}
 				}
+			}
 
-				UserSetProperty( XBX_GetActiveUserId(), PROPERTY_PLAYER_TEAM_SCORE, sizeof(int), &iTeamScore, true );
-				UserSetProperty( XBX_GetActiveUserId(), PROPERTY_OPPONENT_TEAM_SCORE, sizeof(int), &iOtherScore, true );
+			UserSetProperty( XBX_GetActiveUserId(), PROPERTY_PLAYER_TEAM_SCORE, sizeof(int), &iTeamScore, true );
+			UserSetProperty( XBX_GetActiveUserId(), PROPERTY_OPPONENT_TEAM_SCORE, sizeof(int), &iOtherScore, true );
 #if defined ( _X360 )
-				if ( !m_bIsInCommentary )
+			if ( !m_bIsInCommentary )
+			{
+				if ( iTeamScore > iOtherScore )
 				{
-					if ( iTeamScore > iOtherScore )
-					{
-						UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_TF_CTF_WINNING, true );
-					}
-					else if ( iOtherScore > iTeamScore )
-					{
-						UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_TF_CTF_LOSING, true );
-					}
-					else
-					{
-						UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_TF_CTF_TIED, true );
-					}
+					UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_TF_CTF_WINNING, true );
 				}
+				else if ( iOtherScore > iTeamScore )
+				{
+					UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_TF_CTF_LOSING, true );
+				}
+				else
+				{
+					UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_TF_CTF_TIED, true );
+				}
+			}
 #endif 
-			}	
 		}
 	}
 	else if ( !Q_stricmp( "playing_commentary", eventname ) )
 	{
 		m_bIsInCommentary = true;
 #if defined ( _X360 )
-		for ( int hh = 0; hh < MAX_SPLITSCREEN_PLAYERS; ++hh )
-		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-			UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_COMMENTARY, true );
-			UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_GAME_MODE, CONTEXT_GAME_MODE_SINGLEPLAYER, true );
-		}
+		UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_PRESENCE, CONTEXT_PRESENCE_COMMENTARY, true );
+		UserSetContext( XBX_GetActiveUserId(), X_CONTEXT_GAME_MODE, CONTEXT_GAME_MODE_SINGLEPLAYER, true );
 #endif 
 	}
 }

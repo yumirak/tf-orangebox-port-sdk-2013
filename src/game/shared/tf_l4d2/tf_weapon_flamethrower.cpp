@@ -991,8 +991,6 @@ void CTFFlameThrower::StopFlame( bool bAbrupt /* = false */ )
 		C_BasePlayer *pOwner = ToBasePlayer( GetOwner() );
 		if ( C_BasePlayer::IsLocalPlayer( pOwner ) )
 		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( pOwner );
-
 			if ( pOwner->GetViewModel() )
 			{
 				pOwner->GetViewModel()->ParticleProp()->StopEmission();
@@ -1077,8 +1075,6 @@ void CTFFlameThrower::RestartParticleEffect( void )
 
 	if ( C_BasePlayer::IsLocalPlayer( pOwner ) )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( pOwner );
-
 		if ( pOwner->GetViewModel() )
 		{
 			pOwner->GetViewModel()->ParticleProp()->StopEmission();

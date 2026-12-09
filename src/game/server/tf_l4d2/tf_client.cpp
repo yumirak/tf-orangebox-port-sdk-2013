@@ -70,7 +70,7 @@ void FinishClientPutInServer( CTFPlayer *pPlayer )
 	}
 
 	// notify other clients of player joining the game
-	if ( !pPlayer->IsFakeClient() || pPlayer->IsSplitScreenPlayer() )
+	if ( !pPlayer->IsFakeClient() )
 	{
 		UTIL_ClientPrintAll( HUD_PRINTNOTIFY, "#Game_connected", sName[0] != 0 ? sName : "<unconnected>" );
 	}

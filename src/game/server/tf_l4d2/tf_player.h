@@ -218,7 +218,6 @@ public:
 	virtual void		ForceChangeTeam( int iTeamNum );
 	virtual void		ChangeTeam( int iTeamNum, bool bAutoTeam, bool bSilent = false );
 	virtual void		ChangeTeam( int iTeamNum ) { BaseClass::ChangeTeam(iTeamNum); }
-	virtual bool		EnsureSplitScreenTeam();
 
 	// mp_fadetoblack
 	void				HandleFadeToBlack( void );

@@ -30,10 +30,8 @@ class C_TFRootPanel : public vgui::Panel
 {
 	typedef vgui::Panel BaseClass;
 public:
-						C_TFRootPanel( vgui::VPANEL parent, int slot );
+						C_TFRootPanel( vgui::VPANEL parent );
 	virtual				~C_TFRootPanel( void );
-
-	virtual void		PaintTraverse( bool Repaint, bool allowForce = true );
 
 	// Draw Panel effects here
 	virtual void		PostChildPaint();
@@ -45,8 +43,6 @@ public:
 	// Run effects and let them decide whether to remove themselves
 	void				OnTick( void );
 
-	virtual void		OnThink();
-
 private:
 
 	// Render all panel effects
@@ -54,7 +50,6 @@ private:
 
 	// List of current panel effects
 	CUtlVector< CPanelEffect *> m_Effects;
-	int			m_nSplitSlot;
 };
 
 

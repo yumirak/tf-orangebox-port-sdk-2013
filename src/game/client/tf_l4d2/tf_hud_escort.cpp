@@ -356,12 +356,6 @@ void CTFHudEscort::OnTick()
 //-----------------------------------------------------------------------------
 void CTFHudEscort::FireGameEvent( IGameEvent *event )
 {	
-	int nSlot = vgui::ipanel()->GetMessageContextId( GetVPanel() );
-	if ( nSlot != event->GetInt( "splitscreenplayer" ) )
-		return;
-
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD( nSlot );
-
 	const char *eventName = event->GetName();
 	C_BasePlayer *pPlayer = C_BasePlayer::GetLocalPlayer();
 

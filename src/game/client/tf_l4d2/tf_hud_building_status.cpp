@@ -290,9 +290,6 @@ const char *CBuildingStatusItem::GetInactiveBackgroundImage( void )
 //-----------------------------------------------------------------------------
 void CBuildingStatusItem::OnTick()
 {
-	int nSlot = vgui::ipanel()->GetMessageContextId( GetVPanel() );
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( nSlot );
-
 	// We only tick while active and with a valid built object
 	C_BaseObject *pObj = GetRepresentativeObject();
 
@@ -459,13 +456,7 @@ void CBuildingStatusAlertTray::Paint( void )
 
 	int x = 0;
 	int y = 0;
-	{
-		// We have to do this if we ever render using a meshbuilder, since we're rendering this view into a viewport which is 
-		//  not full screen in height for splitscreen players
-		int nSlot = vgui::ipanel()->GetMessageContextId( GetVPanel() );
-		VGUI_ABSPOS_SPLITSCREEN_GUARD_INVERT( nSlot );
-		LocalToScreen( x, y );
-	}
+	ipanel()->GetAbsPos(GetVPanel(), x,y );
 	int iWidth = GetWide();
 	int iHeight = GetTall();
 
@@ -1124,8 +1115,6 @@ void CHudBuildingStatusContainer::OnBuildingChanged( int iBuildingType, bool bBu
 
 		if ( pItem && pItem->GetRepresentativeObjectType() == iBuildingType )
 		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD( GetSplitScreenPlayerSlot() );
-
 			// find the item that represents this building type
 			C_BaseObject *pObj = NULL;
 
@@ -1184,10 +1173,6 @@ void CHudBuildingStatusContainer::RepositionObjectPanels( void )
 //-----------------------------------------------------------------------------
 void CHudBuildingStatusContainer::FireGameEvent( IGameEvent *event )
 {
-	if ( GetSplitScreenPlayerSlot() != event->GetInt( "splitscreenplayer" ) )
-		return;
-
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD( GetSplitScreenPlayerSlot() );
 	const char * type = event->GetName();
 
 	if ( Q_strcmp(type, "building_info_changed" ) == 0 )

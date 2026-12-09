@@ -4151,28 +4151,14 @@ void CTFGameRules::HandleScrambleTeams( void )
 		}
 	}
 
-	bool bForceSplitScreenPlayersOntoSameTeam = TFGameRules()->ForceSplitScreenPlayersOnToSameTeam();
-
 	// loop through and auto team everyone
 	for ( i = 0 ; i < pListPlayers.Count() ; i++ )
 	{
 		pTFPlayer = pListPlayers[i];
-		if ( !pTFPlayer )
-			continue;
 
-		// We deal with this when we get to the host player
-		if ( bForceSplitScreenPlayersOntoSameTeam && pTFPlayer->IsSplitScreenPlayer() )
-			continue;
-
-		pTFPlayer->ForceChangeTeam( TF_TEAM_AUTOASSIGN );
-		CUtlVector< CHandle< CBasePlayer > > &list = pTFPlayer->GetSplitScreenPlayers();
-		for ( int i = 0; i < list.Count(); ++i )
+		if ( pTFPlayer )
 		{
-			CBasePlayer *pl = list[ i ];
-			if ( pl )
-			{
-				pl->EnsureSplitScreenTeam();
-			}
+			pTFPlayer->ForceChangeTeam( TF_TEAM_AUTOASSIGN );
 		}
 	}
 }

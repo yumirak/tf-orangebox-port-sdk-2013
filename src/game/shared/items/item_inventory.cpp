@@ -545,8 +545,6 @@ int	CInventoryManager::GetAllUsableItemsForSlot( int iClass, int iSlot, CUtlVect
 //-----------------------------------------------------------------------------
 void CInventoryManager::UpdateServerLoadout( void )
 {
-	HACK_GETLOCALPLAYER_GUARD( "CInventoryManager::UpdateServerLoadout" );
-
 #if ( defined(TF_DLL) || defined(TF_CLIENT_DLL) )
 	for ( int i = LOADOUT_POSITION_PRIMARY; i <= LOADOUT_POSITION_MELEE; i++ )
 	{

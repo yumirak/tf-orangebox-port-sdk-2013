@@ -34,7 +34,6 @@ public:
 
 	virtual void FireGameEvent_Internal( IGameEvent *event )
 	{
-		HACK_GETLOCALPLAYER_GUARD( "CAchievementTFPyro_BaseBurn::FireGameEvent_Internal" );
 		CHECK_FOR_PYRO();
 
 		C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();

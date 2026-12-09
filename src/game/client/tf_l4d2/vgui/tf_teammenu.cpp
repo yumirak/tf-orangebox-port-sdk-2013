@@ -621,14 +621,12 @@ void CTFTeamMenu::OnTick()
 	
 	int iCurrentTeam = pLocalPlayer->GetTeamNumber();
 
-	CUtlVector< CHandle< CBasePlayer > > &list = pLocalPlayer->GetSplitScreenPlayers();
-
-	if ( ( bUnbalanced && iHeavyTeam == TF_TEAM_RED ) || ( pRules->WouldChangeUnbalanceTeams( 1 + list.Count(), TF_TEAM_RED, iCurrentTeam ) ) )
+	if ( ( bUnbalanced && iHeavyTeam == TF_TEAM_RED ) || ( pRules->WouldChangeUnbalanceTeams( TF_TEAM_RED, iCurrentTeam ) ) )
 	{
 		m_bRedDisabled = true;
 	}
 
-	if ( ( bUnbalanced && iHeavyTeam == TF_TEAM_BLUE ) || ( pRules->WouldChangeUnbalanceTeams( 1 + list.Count(), TF_TEAM_BLUE, iCurrentTeam ) ) )
+	if ( ( bUnbalanced && iHeavyTeam == TF_TEAM_BLUE ) || ( pRules->WouldChangeUnbalanceTeams( TF_TEAM_BLUE, iCurrentTeam ) ) )
 	{
 		m_bBlueDisabled = true;
 	}

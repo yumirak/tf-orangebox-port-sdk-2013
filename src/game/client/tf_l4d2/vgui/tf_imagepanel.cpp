@@ -79,9 +79,6 @@ void CTFImagePanel::UpdateBGImage( void )
 //-----------------------------------------------------------------------------
 void CTFImagePanel::FireGameEvent( IGameEvent * event )
 {
-	if ( vgui::ipanel()->GetMessageContextId( GetVPanel() ) != event->GetInt( "splitscreenplayer" ) )
-		return;
-
 	if ( FStrEq( "localplayer_changeteam", event->GetName() ) )
 	{
 		C_TFPlayer *pPlayer = ToTFPlayer( C_BasePlayer::GetLocalPlayer() );

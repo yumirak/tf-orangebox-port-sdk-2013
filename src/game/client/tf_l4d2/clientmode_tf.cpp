@@ -71,11 +71,10 @@ void HUDMinModeChangedCallBack( IConVar *var, const char *pOldString, float flOl
 }
 ConVar cl_hud_minmode( "cl_hud_minmode", "0", FCVAR_ARCHIVE, "Set to 1 to turn on the advanced minimalist HUD mode.", HUDMinModeChangedCallBack );
 
-static IClientMode *g_pClientMode[ MAX_SPLITSCREEN_PLAYERS ];
+static IClientMode *g_pClientMode;
 IClientMode *GetClientMode()
 {
-	ASSERT_LOCAL_PLAYER_RESOLVABLE();
-	return g_pClientMode[ GET_ACTIVE_SPLITSCREEN_SLOT() ];
+	return g_pClientMode;
 }
 // --------------------------------------------------------------------------------- //
 // CTFModeManager.
@@ -103,11 +102,7 @@ IVModeManager *modemanager = ( IVModeManager * )&g_ModeManager;
 
 void CTFModeManager::Init()
 {
-	for( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
-	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( i );
-		g_pClientMode[ i ] = GetClientModeNormal();
-	}
+	g_pClientMode = GetClientModeNormal();
 	
 	PanelMetaClassMgr()->LoadMetaClassDefinitionFile( SCREEN_FILE );
 
@@ -119,11 +114,7 @@ void CTFModeManager::Init()
 
 void CTFModeManager::LevelInit( const char *newmap )
 {
-	for( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
-	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( i );
-		GetClientMode()->LevelInit( newmap );
-	}
+	GetClientMode()->LevelInit( newmap );
 
 	ConVarRef voice_steal( "voice_steal" );
 
@@ -135,11 +126,7 @@ void CTFModeManager::LevelInit( const char *newmap )
 
 void CTFModeManager::LevelShutdown( void )
 {
-	for( int i = 0; i < MAX_SPLITSCREEN_PLAYERS; ++i )
-	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( i );
-		GetClientMode()->LevelShutdown();
-	}
+	GetClientMode()->LevelShutdown();
 }
 
 //-----------------------------------------------------------------------------
@@ -232,12 +219,11 @@ void ClientModeTFNormal::InitViewport()
 	m_pViewport->Start( gameuifuncs, gameeventmanager );
 }
 
-ClientModeTFNormal g_ClientModeNormal[ MAX_SPLITSCREEN_PLAYERS ];
+ClientModeTFNormal g_ClientModeNormal;
 
 IClientMode *GetClientModeNormal()
 {
-	ASSERT_LOCAL_PLAYER_RESOLVABLE();
-	return &g_ClientModeNormal[ GET_ACTIVE_SPLITSCREEN_SLOT() ];
+	return &g_ClientModeNormal;
 }
 
 

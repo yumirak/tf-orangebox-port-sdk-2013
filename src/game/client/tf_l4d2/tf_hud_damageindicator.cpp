@@ -156,10 +156,9 @@ bool CHudDamageIndicator::ShouldDraw( void )
 //-----------------------------------------------------------------------------
 void CHudDamageIndicator::GetDamagePosition( const Vector &vecDelta, float flRadius, float *xpos, float *ypos, float *flRotation )
 {
-	int nSlot = m_nSplitScreenPlayerSlot;
 	// Player Data
-	Vector playerPosition = MainViewOrigin(nSlot);
-	QAngle playerAngles = MainViewAngles(nSlot);
+	Vector playerPosition = MainViewOrigin();
+	QAngle playerAngles = MainViewAngles();
 
 	Vector forward, right, up(0,0,1);
 	AngleVectors (playerAngles, &forward, NULL, NULL );
@@ -288,7 +287,6 @@ void CHudDamageIndicator::DrawDamageIndicator(int x0, int y0, int x1, int y1, fl
 //-----------------------------------------------------------------------------
 void CHudDamageIndicator::Paint()
 {
-	int nSlot = m_nSplitScreenPlayerSlot;
 	// Iterate backwards, because we might remove them as we go
 	int iSize = m_vecDamages.Count();
 	for (int i = iSize-1; i >= 0; i--)
@@ -307,7 +305,7 @@ void CHudDamageIndicator::Paint()
 			Vector eyePos;
 			inflictor->EyePositionZOnly( &eyePos );
 			eyePos.z += 20.0f;
-			m_vecDamages[i].vecDelta = (eyePos - MainViewOrigin(nSlot));
+			m_vecDamages[i].vecDelta = (eyePos - MainViewOrigin());
 			VectorNormalize( m_vecDamages[i].vecDelta );
 
 			// Add some noise
@@ -351,7 +349,6 @@ void CHudDamageIndicator::Paint()
 //-----------------------------------------------------------------------------
 void CHudDamageIndicator::MsgFunc_Damage( bf_read &msg )
 {
-	int nSlot = m_nSplitScreenPlayerSlot;
 	damage_t damage;
 	damage.iScale = msg.ReadShort();
 	msg.ReadLong();	// Read & ignored
@@ -377,7 +374,7 @@ void CHudDamageIndicator::MsgFunc_Damage( bf_read &msg )
 	}
 	else
 	{
-		vecOrigin = MainViewOrigin(nSlot) + Vector( 0, 0, 20.0f );
+		vecOrigin = MainViewOrigin() + Vector( 0, 0, 20.0f );
 	}
 
 #else
@@ -389,10 +386,10 @@ void CHudDamageIndicator::MsgFunc_Damage( bf_read &msg )
 
 	if ( vecOrigin == vec3_origin )
 	{
-		vecOrigin = MainViewOrigin(nSlot);
+		vecOrigin = MainViewOrigin();
 	}
 
-	damage.vecDelta = (vecOrigin - MainViewOrigin(nSlot));
+	damage.vecDelta = (vecOrigin - MainViewOrigin());
 	VectorNormalize( damage.vecDelta );
 
 	// Add some noise

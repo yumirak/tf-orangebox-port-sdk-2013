@@ -1614,12 +1614,6 @@ void CTFPlayer::HandleCommand_JoinTeam( const char *pTeamName )
 	bool bAutoTeamed = false;
 	bool bArenaSpectator = false;
 
-	// If either the host or a split user changes team, everyone changes team!
-	if ( IsSplitScreenPlayer() && GetSplitScreenPlayerOwner() && TFGameRules()->ForceSplitScreenPlayersOnToSameTeam() )
-	{
-		ToTFPlayer( GetSplitScreenPlayerOwner() )->HandleCommand_JoinTeam( pTeamName );
-		return;
-	}
 	int iTeam = TF_TEAM_RED;
 	if ( stricmp( pTeamName, "auto" ) == 0 )
 	{
@@ -1693,11 +1687,9 @@ void CTFPlayer::HandleCommand_JoinTeam( const char *pTeamName )
 			return;	// we wouldn't change the team
 		}
 
-		CUtlVector< CHandle< CBasePlayer > > &list = GetSplitScreenPlayers();
-
 		// if this join would unbalance the teams, refuse
 		// come up with a better way to tell the player they tried to join a full team!
-		if ( TFGameRules()->WouldChangeUnbalanceTeams( 1 + list.Count(), iTeam, GetTeamNumber() ) )
+		if ( TFGameRules()->WouldChangeUnbalanceTeams( iTeam, GetTeamNumber() ) )
 		{
 			ShowViewPortPanel( PANEL_TEAM );
 			return;
@@ -1712,22 +1704,6 @@ void CTFPlayer::HandleCommand_JoinTeam( const char *pTeamName )
 		if ( tf_arena_force_class.GetBool() == false )
 		{
 			ShowViewPortPanel( ( iTeam == TF_TEAM_RED ) ? PANEL_CLASS_RED : PANEL_CLASS_BLUE );
-		}
-
-		if ( TFGameRules()->ForceSplitScreenPlayersOnToSameTeam() )
-		{
-			for ( int i = 0; i < list.Count(); ++i )
-			{
-				CTFPlayer *pPlayer = ToTFPlayer( list[ i ] );
-				if ( pPlayer )
-				{
-					pPlayer->ChangeTeam( iTeam );
-					if ( tf_arena_force_class.GetBool() == false )
-					{
-						pPlayer->ShowViewPortPanel( ( iTeam == TF_TEAM_RED ) ? PANEL_CLASS_RED : PANEL_CLASS_BLUE );
-					}
-				}
-			}
 		}
 	}
 }
@@ -1762,36 +1738,6 @@ void CTFPlayer::HandleCommand_JoinTeam_NoMenus( const char *pTeamName )
 	}
 
 	ForceChangeTeam( iTeam );
-
-	CUtlVector< CHandle< CBasePlayer > > &list = GetSplitScreenPlayers();
-	if ( TFGameRules()->ForceSplitScreenPlayersOnToSameTeam() )
-	{
-		for ( int i = 0; i < list.Count(); ++i )
-		{
-			CTFPlayer *pPlayer = ToTFPlayer( list[ i ] );
-			if ( pPlayer )
-			{
-				if ( pPlayer->GetTeamNumber() != iTeam )
-				{
-					pPlayer->ForceChangeTeam( iTeam );
-					pPlayer->ShowViewPortPanel( ( iTeam == TF_TEAM_RED ) ? PANEL_CLASS_RED : PANEL_CLASS_BLUE );
-				}
-			}
-		}
-	}
-}
-
-bool CTFPlayer::EnsureSplitScreenTeam()
-{
-	bool bChanged = BaseClass::EnsureSplitScreenTeam();
-	if ( bChanged )
-	{
-		if ( GetTeamNumber() >= FIRST_GAME_TEAM )
-		{
-			ShowViewPortPanel( ( GetTeamNumber() == TF_TEAM_RED ) ? PANEL_CLASS_RED : PANEL_CLASS_BLUE );
-		}
-	}
-	return bChanged;
 }
 
 //-----------------------------------------------------------------------------

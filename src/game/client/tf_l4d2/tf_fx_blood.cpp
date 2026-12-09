@@ -51,60 +51,55 @@ void TFBloodSprayCallback( Vector vecOrigin, Vector vecNormal, ClientEntityHandl
 	if ( bUnderwater )
 		return;
 
-	FOR_EACH_VALID_SPLITSCREEN_PLAYER( i )
+	// Now throw out a spray away from the view
+	// Get the distance to the view
+	float flDistance = (vecOrigin - MainViewOrigin()).Length();
+	float flLODDistance = 0.25 * (flDistance / 512);
+
+	Vector right, up;
+	if (vecNormal != Vector(0, 0, 1) )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( i );
+		right = vecNormal.Cross( Vector(0, 0, 1) );
+		up = right.Cross( vecNormal );
+	}
+	else
+	{
+		right = Vector(0, 0, 1);
+		up = right.Cross( vecNormal );
+	}
 
-		// Now throw out a spray away from the view
-		// Get the distance to the view
-		float flDistance = (vecOrigin - MainViewOrigin()).Length();
-		float flLODDistance = 0.25 * (flDistance / 512);
+	// If the normal's too close to being along the view, push it out
+	Vector vecForward, vecRight;
+	AngleVectors( MainViewAngles(), &vecForward, &vecRight, NULL );
+	float flDot = DotProduct( vecNormal, vecForward );
+	if ( fabs(flDot) > 0.5 )
+	{
+		float flPush = random->RandomFloat(0.5, 1.5) + flLODDistance;
+		float flRightDot = DotProduct( vecNormal, vecRight );
 
-		Vector right, up;
-		if (vecNormal != Vector(0, 0, 1) )
+		// If we're up close, randomly move it around. If we're at a distance, always push it to the side
+		// Up close, this can move it back towards the view, but the random chance still looks better
+		if ( ( flDistance >= 512 && flRightDot > 0 ) || ( flDistance < 512 && RandomFloat(0,1) > 0.5 ) )
 		{
-			right = vecNormal.Cross( Vector(0, 0, 1) );
-			up = right.Cross( vecNormal );
+			// Turn it to the right
+			vecNormal += (vecRight * flPush);
 		}
 		else
 		{
-			right = Vector(0, 0, 1);
-			up = right.Cross( vecNormal );
+			// Turn it to the left
+			vecNormal -= (vecRight * flPush);
 		}
+	}
 
-		// If the normal's too close to being along the view, push it out
-		Vector vecForward, vecRight;
-		AngleVectors( MainViewAngles(), &vecForward, &vecRight, NULL );
-		float flDot = DotProduct( vecNormal, vecForward );
-		if ( fabs(flDot) > 0.5 )
-		{
-			float flPush = random->RandomFloat(0.5, 1.5) + flLODDistance;
-			float flRightDot = DotProduct( vecNormal, vecRight );
+	VectorAngles( vecNormal, vecAngles );
 
-			// If we're up close, randomly move it around. If we're at a distance, always push it to the side
-			// Up close, this can move it back towards the view, but the random chance still looks better
-			if ( ( flDistance >= 512 && flRightDot > 0 ) || ( flDistance < 512 && RandomFloat(0,1) > 0.5 ) )
-			{
-				// Turn it to the right
-				vecNormal += (vecRight * flPush);
-			}
-			else
-			{
-				// Turn it to the left
-				vecNormal -= (vecRight * flPush);
-			}
-		}
-
-		VectorAngles( vecNormal, vecAngles );
-
-		if ( flDistance < 400 )
-		{
-			DispatchParticleEffect( "blood_spray_red_01", vecOrigin, vecAngles, pPlayer, i );
-		}
-		else
-		{
-			DispatchParticleEffect( "blood_spray_red_01_far", vecOrigin, vecAngles, pPlayer, i );
-		}
+	if ( flDistance < 400 )
+	{
+		DispatchParticleEffect( "blood_spray_red_01", vecOrigin, vecAngles, pPlayer );
+	}
+	else
+	{
+		DispatchParticleEffect( "blood_spray_red_01_far", vecOrigin, vecAngles, pPlayer );
 	}
 }
 

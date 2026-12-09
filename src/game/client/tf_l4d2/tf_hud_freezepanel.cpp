@@ -30,7 +30,7 @@ DECLARE_HUDELEMENT_DEPTH( CTFFreezePanel, 1 );
 #define CALLOUT_WIDE		(XRES(100))
 #define CALLOUT_TALL		(XRES(50))
 
-extern float g_flFreezeFlash[ MAX_SPLITSCREEN_PLAYERS ];
+extern float g_flFreezeFlash;
 
 #define FREEZECAM_SCREENSHOT_STRING "is looking good!"
 
@@ -80,7 +80,7 @@ CTFFreezePanel::CTFFreezePanel( const char *pElementName )
 	m_iItemPanelOriginalX = -1;
 	m_iItemPanelOriginalY = -1;
 
-	g_flFreezeFlash[ GetSplitScreenPlayerSlot() ] = 0.0f;
+	g_flFreezeFlash = 0.0f;
 }
 
 //-----------------------------------------------------------------------------
@@ -179,11 +179,6 @@ void CTFFreezePanel::ApplySchemeSettings( vgui::IScheme *pScheme )
 //-----------------------------------------------------------------------------
 void CTFFreezePanel::FireGameEvent( IGameEvent * event )
 {
-	if ( GetSplitScreenPlayerSlot() != event->GetInt( "splitscreenplayer" ) )
-		return;
-
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD( GetSplitScreenPlayerSlot() );
-
 	const char *pEventName = event->GetName();
 
 	if ( Q_strcmp( "player_death", pEventName ) == 0 )
@@ -755,8 +750,6 @@ void CTFFreezePanel::ShowSnapshotPanel( bool bShow )
 	m_pScreenshotPanel->SetVisible( bShow );
 }
 
-extern ConVar in_forceuser;
-
 int	CTFFreezePanel::HudElementKeyInput( int down, ButtonCode_t keynum, const char *pszCurrentBinding )
 {
 	if ( ShouldDraw() && pszCurrentBinding )
@@ -782,14 +775,12 @@ int	CTFFreezePanel::HudElementKeyInput( int down, ButtonCode_t keynum, const cha
 				}
 			}
 
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD( in_forceuser.GetInt() );
-
 			// Get the local player.
 			C_BasePlayer *pPlayer = C_BasePlayer::GetLocalPlayer();
 			if ( pPlayer )
 			{
 				//Do effects
-				g_flFreezeFlash[ GetSplitScreenPlayerSlot() ] = gpGlobals->curtime + 0.75f;
+				g_flFreezeFlash = gpGlobals->curtime + 0.75f;
 				pPlayer->EmitSound( "Camera.SnapShot" );
 
 				//Extend Freezecam by a couple more seconds.

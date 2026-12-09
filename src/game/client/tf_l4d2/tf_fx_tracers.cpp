@@ -44,48 +44,40 @@ void FX_TFTracerSound( const Vector &start, const Vector &end, int iTracerType )
 
 	const char *pszSoundName = "Bullets.DefaultNearmiss";
 	float flWhizDist = 64;
-	bool bCloseEnough = false;
 
-	FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
+	switch( iTracerType )
 	{
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-		Vector vecListenOrigin = MainViewOrigin();
-
-		switch( iTracerType )
-		{
 		case TRACER_TYPE_DEFAULT:
 			flWhizDist = 96;
 			// fall through !
 
 		default:
-			{
-				Ray_t bullet, listener;
-				bullet.Init( start, end );
+		{
+			Ray_t bullet, listener;
+			bullet.Init( start, end );
 
-				Vector vecLower = vecListenOrigin;
-				vecLower.z -= LISTENER_HEIGHT;
-				listener.Init( vecListenOrigin,	vecLower );
+			Vector vecLower = vecListenOrigin;
+			vecLower.z -= LISTENER_HEIGHT;
+			listener.Init( vecListenOrigin,	vecLower );
 
-				float s, t;
-				IntersectRayWithRay( bullet, listener, s, t );
-				t = clamp( t, 0, 1 );
-				vecListenOrigin.z -= t * LISTENER_HEIGHT;
-			}
-			break;
+			float s, t;
+			IntersectRayWithRay( bullet, listener, s, t );
+			t = clamp( t, 0, 1 );
+			vecListenOrigin.z -= t * LISTENER_HEIGHT;
 		}
-
-
-
-		// Did the thing pass close enough to our head?
-		float vDist = CalcDistanceSqrToLineSegment( vecListenOrigin, start, end );
-		if ( vDist >= (flWhizDist * flWhizDist) )
-			continue;
-
-		bCloseEnough = true;
 		break;
 	}
 
-	if ( !bCloseEnough )
+	static float flNextWhizTime = 0;
+
+	// Is it time yet?
+	float dt = flNextWhizTime - gpGlobals->curtime;
+	if ( dt > 0 )
+		return;
+
+	// Did the thing pass close enough to our head?
+	float vDist = CalcDistanceSqrToLineSegment( vecListenOrigin, start, end );
+	if ( vDist >= (flWhizDist * flWhizDist) )
 		return;
 
 	CSoundParameters params;

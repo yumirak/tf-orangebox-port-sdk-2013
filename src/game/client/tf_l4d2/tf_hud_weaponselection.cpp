@@ -1237,9 +1237,6 @@ C_BaseCombatWeapon *CHudWeaponSelection::GetSelectedWeapon( void )
 
 void CHudWeaponSelection::FireGameEvent( IGameEvent *event )
 {
-	if ( GetSplitScreenPlayerSlot() != event->GetInt( "splitscreenplayer" ) )
-		return;
-
 	const char * type = event->GetName();
 
 	if ( Q_strcmp(type, "localplayer_changeclass") == 0 )

@@ -1616,9 +1616,7 @@ class CAchievementTFMedic_BonesawSpyCallers : public CBaseAchievement
 
 		if ( pTFVictim && pTFVictim->IsPlayerClass( TF_CLASS_SPY ) )
 		{
-			Assert( engine->IsLocalPlayerResolvable() );
-			int slot = engine->GetActiveSplitScreenPlayerSlot();
-			if ( pTFVictim->m_flSaveMeExpireTime[slot] > gpGlobals->curtime )
+			if ( pTFVictim->m_flSaveMeExpireTime > gpGlobals->curtime )
 			{
 				IncrementCount();
 			}

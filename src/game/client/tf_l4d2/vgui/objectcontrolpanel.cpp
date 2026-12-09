@@ -100,7 +100,6 @@ void CObjectControlPanel::OnTickActive( C_BaseObject *pObj, C_TFPlayer *pLocalPl
 
 vgui::Panel* CObjectControlPanel::TickCurrentPanel()
 {
-	HACK_GETLOCALPLAYER_GUARD( "CObjectControlPanel::TickCurrentPanel" );
 	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
 	C_BaseObject *pObj = GetOwningObject();
 

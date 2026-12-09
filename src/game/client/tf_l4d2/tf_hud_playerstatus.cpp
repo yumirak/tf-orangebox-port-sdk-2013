@@ -224,9 +224,6 @@ void CTFHudPlayerClass::OnThink()
 //-----------------------------------------------------------------------------
 void CTFHudPlayerClass::FireGameEvent( IGameEvent * event )
 {
-	if ( vgui::ipanel()->GetMessageContextId( GetVPanel() ) != event->GetInt( "splitscreenplayer" ) )
-		return;
-
 	if ( FStrEq( "localplayer_changedisguise", event->GetName() ) )
 	{
 		if ( m_pSpyImage && m_pSpyOutlineImage )

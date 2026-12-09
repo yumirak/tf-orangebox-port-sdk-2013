@@ -1432,8 +1432,6 @@ void TE_DynamicLight( IRecipientFilter& filter, float delay,
 //
 void CTFWeaponBase::CreateMuzzleFlashEffects( C_BaseEntity *pAttachEnt, int nIndex )
 {
-	HACK_GETLOCALPLAYER_GUARD( "CTFWeaponBase::CreateMuzzleFlashEffects" );
-
 	Vector vecOrigin;
 	QAngle angAngles;
 
@@ -1540,13 +1538,9 @@ void CTFWeaponBase::ProcessMuzzleFlashEvent( void )
 	
 	if ( !bDrawMuzzleFlashOnViewModel )
 	{
-		FOR_EACH_VALID_SPLITSCREEN_PLAYER( hh )
+		if ( IsLocalPlayerSpectator() && GetSpectatorMode() == OBS_MODE_IN_EYE && GetSpectatorTarget() == pOwner->entindex() )
 		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD( hh );
-			if ( IsLocalPlayerSpectator() && GetSpectatorMode() == OBS_MODE_IN_EYE && GetSpectatorTarget() == pOwner->entindex() )
-			{
-				bDrawMuzzleFlashOnViewModel = true;
-			}
+			bDrawMuzzleFlashOnViewModel = true;
 		}
 	}
 
@@ -1608,7 +1602,6 @@ void CTFWeaponBase::PostDataUpdate( DataUpdateType_t updateType )
 	// We need to do this before the C_BaseAnimating code starts to drive
 	// clientside animation sequences on this model, which will be using bad sequences for the world model.
 	int iDesiredModelIndex = 0;
-	HACK_GETLOCALPLAYER_GUARD( "CTFWeaponBase::PostDataUpdate" );
 	C_BasePlayer *localplayer = C_BasePlayer::GetLocalPlayer();
 	if ( localplayer && localplayer == GetOwner() && !localplayer->ShouldDrawLocalPlayer() )
 	{
@@ -1701,8 +1694,6 @@ int CTFWeaponBase::GetWorldModelIndex( void )
 
 	if ( pPlayer )
 	{
-		HACK_GETLOCALPLAYER_GUARD( "CTFWeaponBase::GetWorldModelIndex" );
-
 		// if we're a spy and we're disguised, we also
 		// want to disguise our weapon's world model
 
@@ -2092,7 +2083,6 @@ acttable_t *CTFWeaponBase::ActivityList( void )
 
 #ifdef CLIENT_DLL
 	// IsEnemyPlayer is viewport specifics, needs recompute per viewport
-	HACK_GETLOCALPLAYER_GUARD( "CTFWeaponBase::ActivityList" );
 	// If we're disguised, we always show the primary weapon
 	// even though our actual weapon may not be primary 
 	CTFPlayer *pPlayer = GetTFPlayerOwner();
@@ -2527,8 +2517,6 @@ int CTFWeaponBase::GetSkin()
 	CTFPlayer *pPlayer = GetTFPlayerOwner();
 	if ( pPlayer )
 	{
-		HACK_GETLOCALPLAYER_GUARD( "CTFWeaponBase::GetSkin" );
-
 		CTFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
 		if ( !pLocalPlayer )
 			return 0;
@@ -2569,7 +2557,6 @@ bool CTFWeaponBase::OnFireEvent( C_BaseViewModel *pViewModel, const Vector& orig
 	if( event == 6002 )
 	{
 		CEffectData data;
-		ACTIVE_SPLITSCREEN_PLAYER_GUARD( C_BasePlayer::GetSplitScreenSlotForPlayer( ToBasePlayer( pViewModel->GetOwner() ) ) );
 
 		pViewModel->GetAttachment( atoi(options), data.m_vOrigin, data.m_vAngles );
 		data.m_nHitBox = GetWeaponID();

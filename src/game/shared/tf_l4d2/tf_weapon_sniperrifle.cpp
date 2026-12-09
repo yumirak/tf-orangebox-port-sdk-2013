@@ -829,8 +829,6 @@ int CSniperDot::DrawModel( int flags, const RenderableInstance_t &instance )
 		// Always draw the dot in front of our faces when in first-person.
 		if ( C_BasePlayer::IsLocalPlayer( pPlayer ) )
 		{
-			ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( pPlayer );
-
 			// Take our view position and orientation
 			vecAttachment = CurrentViewOrigin();
 			vecDir = CurrentViewForward();

@@ -95,9 +95,6 @@ void CTFSteamStats::FireGameEvent( IGameEvent *event )
 		if ( !steamapicontext->SteamUserStats() )
 			return; 
 
-		// Which player???
-		HACK_GETLOCALPLAYER_GUARD( "CTFSteamStats::FireGameEvent/user_data_downloaded" );
-
 		CTFStatPanel *pStatPanel = GET_HUDELEMENT( CTFStatPanel );
 		Assert( pStatPanel );
 

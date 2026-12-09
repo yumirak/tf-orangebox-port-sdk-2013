@@ -32,8 +32,6 @@ void C_ObjectSapper::OnDataChanged( DataUpdateType_t type )
 //-----------------------------------------------------------------------------
 void C_ObjectSapper::ClientThink( void )
 {
-	ACTIVE_SPLITSCREEN_PLAYER_GUARD_ENT( (C_BaseEntity *)GetOwner() );
-
 	IGameEvent *event = gameeventmanager->CreateEvent( "building_info_changed" );
 	if ( event )
 	{

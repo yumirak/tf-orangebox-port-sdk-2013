@@ -156,13 +156,7 @@ void CTFArrowPanel::Paint()
 
 	int x = 0;
 	int y = 0;
-	{
-		// We have to do this if we ever render using a meshbuilder, since we're rendering this view into a viewport which is 
-		//  not full screen in height for splitscreen players
-		int nSlot = vgui::ipanel()->GetMessageContextId( GetVPanel() );
-		VGUI_ABSPOS_SPLITSCREEN_GUARD_INVERT( nSlot );
-		LocalToScreen( x, y );
-	}
+	ipanel()->GetAbsPos( GetVPanel(), x, y );
 	int nWidth = GetWide();
 	int nHeight = GetTall();
 
