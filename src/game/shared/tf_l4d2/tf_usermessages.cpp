@@ -9,6 +9,9 @@
 #include "shake.h"
 #include "voice_gamemgr.h"
 
+// NVNT include to register in haptic user messages
+#include "haptics/haptic_msgs.h"
+
 void RegisterUserMessages()
 {
 	usermessages->Register( "Geiger", 1 );		// geiger info data
@@ -55,5 +58,8 @@ void RegisterUserMessages()
 	usermessages->Register( "HudArenaNotify", 2 );
 
 	usermessages->Register( "UpdateAchievement", -1 );
+
+	// NVNT register haptic user messages
+	RegisterHapticMessages();
 }
 

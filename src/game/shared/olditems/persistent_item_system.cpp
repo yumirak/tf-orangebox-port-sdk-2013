@@ -355,7 +355,7 @@ void CPersistentItemSystem::ParseAttributeDataFile( const char *pFilename, KeyVa
 	while ( pKVAttribute )
 	{
 		int index = m_Attributes.AddToTail();
-		m_Attributes[index].m_pszDefinitionName = pKVAttribute->GetString( "name", NULL );
+		m_Attributes[index].m_pszDefinitionName = pKVAttribute->GetName(); // pKVAttribute->GetString( "name", NULL );
 		m_Attributes[index].m_bHidden = pKVAttribute->GetInt( "hidden", 0 ) != 0;
 		m_Attributes[index].m_pszAffixText = pKVAttribute->GetString( "affix_text", NULL );
 		m_Attributes[index].m_iAffixPosition = pKVAttribute->GetInt( "affix_position", NULL );

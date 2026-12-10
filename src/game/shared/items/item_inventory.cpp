@@ -10,7 +10,7 @@
 #include "vgui/ILocalize.h"
 #include "tier3/tier3.h"
 #include "iachievementmgr.h"
-#ifdef TF_CLIENT_DLL
+#if defined(TF_CLIENT_DLL) || defined( TF_L4D2_CLIENT_DLL )
 #include "item_pickup_panel.h"
 #endif
 
@@ -213,6 +213,7 @@ void CInventoryManager::UpdateLoadoutsFromSteam( bool bShowPickups )
 #endif
 
 	/*
+
 	Msg("LOADOUTS:\n");
 	for ( int i = TF_FIRST_NORMAL_CLASS; i < TF_CLASS_COUNT; i++ )
 	{
@@ -376,45 +377,45 @@ void CInventoryManager::EquipItemInLoadout( int iClass, int iSlot, globalindex_t
 	{
 		if ( iSlot == LOADOUT_POSITION_PRIMARY )
 		{
-			item_medic_weapon_primary.SetValue( iGlobalIndex );
+			item_medic_weapon_primary.SetValue( (int) iGlobalIndex );
 		}
 		else if ( iSlot == LOADOUT_POSITION_SECONDARY )
 		{
-			item_medic_weapon_secondary.SetValue( iGlobalIndex );
+			item_medic_weapon_secondary.SetValue( (int) iGlobalIndex );
 		}
 		else if ( iSlot == LOADOUT_POSITION_MELEE )
 		{
-			item_medic_weapon_melee.SetValue( iGlobalIndex );
+			item_medic_weapon_melee.SetValue( (int) iGlobalIndex );
 		}
 	}
 	else if ( iClass == TF_CLASS_PYRO )
 	{
 		if ( iSlot == LOADOUT_POSITION_PRIMARY )
 		{
-			item_pyro_weapon_primary.SetValue( iGlobalIndex );
+			item_pyro_weapon_primary.SetValue( (int) iGlobalIndex );
 		}
 		else if ( iSlot == LOADOUT_POSITION_SECONDARY )
 		{
-			item_pyro_weapon_secondary.SetValue( iGlobalIndex );
+			item_pyro_weapon_secondary.SetValue( (int) iGlobalIndex );
 		}
 		else if ( iSlot == LOADOUT_POSITION_MELEE )
 		{
-			item_pyro_weapon_melee.SetValue( iGlobalIndex );
+			item_pyro_weapon_melee.SetValue( (int) iGlobalIndex );
 		}
 	}
 	else if ( iClass == TF_CLASS_HEAVYWEAPONS )
 	{
 		if ( iSlot == LOADOUT_POSITION_PRIMARY )
 		{
-			item_heavy_weapon_primary.SetValue( iGlobalIndex );
+			item_heavy_weapon_primary.SetValue( (int) iGlobalIndex );
 		}
 		else if ( iSlot == LOADOUT_POSITION_SECONDARY )
 		{
-			item_heavy_weapon_secondary.SetValue( iGlobalIndex );
+			item_heavy_weapon_secondary.SetValue( (int) iGlobalIndex );
 		}
 		else if ( iSlot == LOADOUT_POSITION_MELEE )
 		{
-			item_heavy_weapon_melee.SetValue( iGlobalIndex );
+			item_heavy_weapon_melee.SetValue( (int) iGlobalIndex );
 		}
 	}
 
@@ -569,7 +570,7 @@ void CInventoryManager::ShowItemsPickedUp( void )
 	if ( !m_ItemsPickedUp.Count() )
 		return;
 
-#ifdef TF_CLIENT_DLL
+#if defined(TF_CLIENT_DLL) || defined( TF_L4D2_CLIENT_DLL )
 	CItemPickupPanel *pItemPanel = OpenItemPickupPanel();
 	for ( int i = 0; i < m_ItemsPickedUp.Count(); i++ )
 	{

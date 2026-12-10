@@ -50,10 +50,12 @@ class CTFPlayer;
 class CTFDamageEvent
 {
 	DECLARE_EMBEDDED_NETWORKVAR()
+#if 0 // This redundantly declares friendship which leads to gcc warnings.
 #ifdef CLIENT_DLL
 	DECLARE_CLIENTCLASS_NOBASE();
 #else
 	DECLARE_SERVERCLASS_NOBASE();
+#endif
 #endif
 
 public:

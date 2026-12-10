@@ -67,8 +67,10 @@
 
 #include "materialsystem/imesh.h"		//for materials->findmaterial
 #include "iviewrender.h"				//for view->
+#include "cam_thirdperson.h"
 
-#include "imaterialproxydict.h"
+// #include "imaterialproxydict.h"
+#include "clienteffectprecachesystem.h"
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -175,7 +177,7 @@ public:
 
 	IRagdoll* GetIRagdoll() const;
 
-	void ImpactTrace( trace_t *pTrace, int iDamageType, char *pCustomImpactName );
+	void ImpactTrace( trace_t *pTrace, int iDamageType, const char *pCustomImpactName );
 
 	void ClientThink( void );
 	void StartFadeOut( float fDelay );
@@ -304,7 +306,7 @@ void C_TFRagdoll::SetupWeights( const matrix3x4_t *pBoneToWorld, int nFlexWeight
 //			iDamageType - 
 //			*pCustomImpactName - 
 //-----------------------------------------------------------------------------
-void C_TFRagdoll::ImpactTrace( trace_t *pTrace, int iDamageType, char *pCustomImpactName )
+void C_TFRagdoll::ImpactTrace( trace_t *pTrace, int iDamageType, const char *pCustomImpactName )
 {
 	VPROF( "C_TFRagdoll::ImpactTrace" );
 	IPhysicsObject *pPhysicsObject = VPhysicsGetObject();
@@ -411,7 +413,6 @@ void C_TFRagdoll::CreateTFRagdoll()
 		}
 
 		m_nBody = pPlayer->GetBody();
-		CopySequenceTransitions(pPlayer);
 	}
 	else
 	{
@@ -607,13 +608,13 @@ void C_TFRagdoll::ClientThink( void )
 
 	if ( m_bFadingOut == true )
 	{
-		int iAlpha = GetRenderAlpha();
+		int iAlpha = GetRenderColor().a;
 		int iFadeSpeed = 600.0f;
 
 		iAlpha = max( iAlpha - ( iFadeSpeed * gpGlobals->frametime ), 0 );
 
 		SetRenderMode( kRenderTransAlpha );
-		SetRenderAlpha( iAlpha );
+		SetRenderColorA( iAlpha );
 
 		if ( iAlpha == 0 )
 		{
@@ -1226,13 +1227,7 @@ void C_TFPlayer::OnDataChanged( DataUpdateType_t updateType )
 	
 	BaseClass::OnDataChanged( updateType );
 
-	// FIXME: Perhaps this is bogus, but there's a bunch of cases where
-	// the viewmodel would need to recompute its translucency, all based on 
-	// changes in network state. We could narrow down the cases and do this less often.
-	if ( GetViewModel() )
-	{
-		GetViewModel()->OnTranslucencyTypeChanged();
-	}
+	UpdateVisibility();
 
 	if ( updateType == DATA_UPDATE_CREATED )
 	{
@@ -1686,7 +1681,7 @@ void C_TFPlayer::UpdatePartyHat( void )
 	{
 		if ( m_hPartyHat )
 		{
-			UTIL_Remove( m_hPartyHat );
+			m_hPartyHat->Release();
 		}
 
 		m_hPartyHat = C_PlayerAttachedModel::Create( BDAY_HAT_MODEL, this, LookupAttachment("partyhat"), vec3_origin, PAM_PERMANENT, 0 );
@@ -1796,6 +1791,10 @@ void C_TFPlayer::TurnOnTauntCam( void )
 	m_TauntCameraData.m_vecHullMax.Init( 9.0f, 9.0f, 9.0f );
 
 	QAngle vecCameraOffset( tf_tauntcam_pitch.GetFloat(), tf_tauntcam_yaw.GetFloat(), tf_tauntcam_dist.GetFloat() );
+
+	g_ThirdPersonManager.SetDesiredCameraOffset( Vector( tf_tauntcam_dist.GetFloat(), 0.0f, 0.0f ) );
+	g_ThirdPersonManager.SetOverridingThirdPerson( true );
+
 	input->CAM_ToThirdPerson();
 	ThirdPersonSwitch( true );
 	input->CAM_SetCameraThirdData( &m_TauntCameraData, vecCameraOffset );
@@ -1814,11 +1813,12 @@ void C_TFPlayer::TurnOffTauntCam( void )
 	if ( !IsLocalPlayer() )
 		return;	
 
-	Vector vecOffset;
-	input->CAM_GetCameraOffset( vecOffset );
+	Vector vecOffset = g_ThirdPersonManager.GetCameraOffsetAngles();
 	tf_tauntcam_pitch.SetValue( vecOffset[PITCH] - m_angTauntPredViewAngles[PITCH] );
 	tf_tauntcam_yaw.SetValue( vecOffset[YAW] - m_angTauntPredViewAngles[YAW] );
 
+	g_ThirdPersonManager.SetDesiredCameraOffset( vec3_origin );
+	g_ThirdPersonManager.SetOverridingThirdPerson( false );
 	input->CAM_ToFirstPerson();
 	ThirdPersonSwitch( false );
 	input->CAM_SetCameraThirdData( NULL, vec3_angle );
@@ -1894,7 +1894,7 @@ void C_TFPlayer::ClientThink()
 	// Handle invisibility.
 	m_Shared.InvisibilityThink();
 
-	AlphaProp()->EnableShadowAlphaModulationOverride( GetPlayerClass()->IsClass( TF_CLASS_SPY ) );
+	// AlphaProp()->EnableShadowAlphaModulationOverride( GetPlayerClass()->IsClass( TF_CLASS_SPY ) );
 
 	m_Shared.ConditionThink();
 
@@ -2676,7 +2676,7 @@ void C_TFPlayer::CalcDeathCamView(Vector& eyeOrigin, QAngle& eyeAngles, float& f
 	interpolation = SimpleSpline( interpolation );
 
 	m_flObserverChaseDistance += gpGlobals->frametime*48.0f;
-	m_flObserverChaseDistance = clamp( m_flObserverChaseDistance, 16, CHASE_CAM_DISTANCE );
+	m_flObserverChaseDistance = clamp( m_flObserverChaseDistance, CHASE_CAM_DISTANCE_MIN, CHASE_CAM_DISTANCE_MAX );
 
 	QAngle aForward = eyeAngles = EyeAngles();
 	Vector origin = EyePosition();			
@@ -2884,7 +2884,7 @@ void C_TFPlayer::DropPartyHat( breakablepropparams_t &breakParams, Vector &vecBr
 		breakModel.offset = GetAbsOrigin() - m_hPartyHat->GetAbsOrigin();
 		BreakModelCreateSingle( this, &breakModel, m_hPartyHat->GetAbsOrigin(), m_hPartyHat->GetAbsAngles(), vecBreakVelocity, breakParams.angularVelocity, m_hPartyHat->m_nSkin, breakParams );
 
-		UTIL_Remove( m_hPartyHat );
+		m_hPartyHat->Release();
 	}
 }
 

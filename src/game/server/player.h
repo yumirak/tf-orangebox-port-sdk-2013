@@ -421,6 +421,10 @@ public:
 	virtual float			GetTimeSinceWeaponFired( void ) const;			// returns the time, in seconds, since this player fired a weapon
 	virtual bool			IsFiringWeapon( void ) const;					// return true if this player is currently firing their weapon
 
+#if defined( TF_L4D2_DLL )
+	virtual bool			HasUnlockableWeapons( int iUnlockedableIndex ) { return false; }
+	bool					HasUnlockedWpn( int iIndex ) { return false; }
+#endif
 	bool					HasAnyAmmoOfType( int nAmmoIndex );
 
 	// JOHN:  sends custom messages if player HUD data has changed  (eg health, ammo)

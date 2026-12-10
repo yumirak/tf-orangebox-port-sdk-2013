@@ -66,7 +66,7 @@ public:
 	virtual void CategorizePosition( void );
 	virtual void CheckFalling( void );
 	virtual void Duck( void );
-	virtual const Vector& GetPlayerViewOffset( bool ducked ) const;
+	virtual Vector GetPlayerViewOffset( bool ducked ) const;
 
 	virtual void	TracePlayerBBox( const Vector& start, const Vector& end, unsigned int fMask, int collisionGroup, trace_t& pm );
 	virtual CBaseHandle	TestPlayerPosition( const Vector& pos, int collisionGroup, trace_t& pm );
@@ -158,7 +158,7 @@ void CTFGameMovement::PlayerMove()
 	}
 }
 
-const Vector& CTFGameMovement::GetPlayerViewOffset( bool ducked ) const
+Vector CTFGameMovement::GetPlayerViewOffset( bool ducked ) const
 {
 	return ducked ? VEC_DUCK_VIEW : ( m_pTFPlayer->GetClassEyeHeight() );
 }
@@ -204,7 +204,7 @@ void CTFGameMovement::ProcessMovement( CBasePlayer *pBasePlayer, CMoveData *pMov
 	// Cropping movement speed scales mv->m_fForwardSpeed etc. globally
 	// Once we crop, we don't want to recursively crop again, so we set the crop
 	// flag globally here once per usercmd cycle.
-	m_bSpeedCropped = false;
+	m_iSpeedCropped = SPEED_CROPPED_RESET;
 
 	// Get the current TF player.
 	m_pTFPlayer = ToTFPlayer( pBasePlayer );
@@ -371,7 +371,7 @@ bool CTFGameMovement::CheckJumpButton()
 	}
 
 	// Cannot jump while in the unduck transition.
-	if ( ( player->m_Local.m_bDucking && (  player->GetFlags() & FL_DUCKING ) ) || ( player->m_Local.m_nDuckJumpTimeMsecs > 0 ) )
+	if ( ( player->m_Local.m_bDucking && (  player->GetFlags() & FL_DUCKING ) ) || ( player->m_Local.m_flDuckJumpTime > 0 ) )
 		return false;
 
 	// Cannot jump again until the jump button has been released.
@@ -886,8 +886,8 @@ void CTFGameMovement::AirMove( void )
 	VectorSubtract( mv->m_vecVelocity, player->GetBaseVelocity(), mv->m_vecVelocity );
 }
 
-extern void TracePlayerBBoxForGround( ITraceListData *pTraceListData, const Vector& start, const Vector& end, const Vector& minsSrc,
-							  const Vector& maxsSrc, float flStandableZ, IHandleEntity *player, unsigned int fMask,
+extern void TracePlayerBBoxForGround( const Vector& start, const Vector& end, const Vector& minsSrc,
+							  const Vector& maxsSrc, IHandleEntity *player, unsigned int fMask,
 							  int collisionGroup, trace_t& pm );
 
 
@@ -963,21 +963,14 @@ void CTFGameMovement::TracePlayerBBox( const Vector& start, const Vector& end, u
 	
 	CTraceFilterObject traceFilter( mv->m_nPlayerHandle.Get(), collisionGroup );
 
-	if ( m_pTraceListData && m_pTraceListData->CanTraceRay(ray) )
-	{
-		enginetrace->TraceRayAgainstLeafAndEntityList( ray, m_pTraceListData, fMask, &traceFilter, &pm );
-	}
-	else
-	{
-		enginetrace->TraceRay( ray, fMask, &traceFilter, &pm );
-	}
+	enginetrace->TraceRay( ray, fMask, &traceFilter, &pm );
 }
 
 //-----------------------------------------------------------------------------
 // Purpose: 
 // Input  : &input - 
 //-----------------------------------------------------------------------------
-void CTFGameMovement::CategorizePosition( bool bStayOnGround /*= false*/ )
+void CTFGameMovement::CategorizePosition( void )
 {
 	// Observer.
 	if ( player->IsObserver() )
@@ -1029,7 +1022,7 @@ void CTFGameMovement::CategorizePosition( bool bStayOnGround /*= false*/ )
 	if ( trace.plane.normal.z < 0.7f )
 	{
 		// Test four sub-boxes, to see if any of them would have found shallower slope we could actually stand on.
-		TracePlayerBBoxForGround( m_pTraceListData, vecStartPos, vecEndPos, GetPlayerMins(), GetPlayerMaxs(), mv->m_nPlayerHandle.Get(), PlayerSolidMask(), COLLISION_GROUP_PLAYER_MOVEMENT, trace );
+		TracePlayerBBoxForGround( vecStartPos, vecEndPos, GetPlayerMins(), GetPlayerMaxs(), mv->m_nPlayerHandle.Get(), PlayerSolidMask(), COLLISION_GROUP_PLAYER_MOVEMENT, trace );
 		if ( trace.plane.normal[2] < 0.7f )
 		{
 			// Too steep.

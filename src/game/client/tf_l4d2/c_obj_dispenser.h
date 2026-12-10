@@ -49,7 +49,7 @@ private:
 		C_BaseEntity		*pTarget;
 		CUtlReference<CNewParticleEffect> pEffect;
 	};
-	Cutlvector.healingtargeteffects_t> m_hHealingTargetEffects;
+	CUtlVector<healingtargeteffects_t> m_hHealingTargetEffects;
 
 	CUtlReference<CNewParticleEffect> m_pDamageEffects;
 

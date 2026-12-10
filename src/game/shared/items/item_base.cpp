@@ -272,7 +272,7 @@ void CBaseAttributableItem::Release( void )
 {
 	if ( m_hViewmodelAttachment )
 	{
-		UTIL_Remove( m_hViewmodelAttachment );
+		m_hViewmodelAttachment->Release();
 	}
 
 	BaseClass::Release();
@@ -409,7 +409,7 @@ void CBaseAttributableItem::UpdateAttachmentModels( void )
 	// If we get here we shouldn't have an attachment.
 	if ( m_hViewmodelAttachment )
 	{
-		UTIL_Remove( m_hViewmodelAttachment );
+		m_hViewmodelAttachment->Release();
 	}
 }
 

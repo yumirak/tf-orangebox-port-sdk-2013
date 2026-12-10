@@ -23,6 +23,7 @@
 #include "fx_quad.h"
 #include "fx.h"
 #include "toolframework_client.h"
+#include "clienteffectprecachesystem.h"
 
 // Precache our effects
 CLIENTEFFECT_REGISTER_BEGIN( PrecacheEffect_TF_MuzzleFlash )
@@ -218,7 +219,7 @@ bool C_MuzzleFlashModel::InitializeMuzzleFlash( const char *pszModelName, C_Base
 	AddEffects( EF_NORECEIVESHADOW | EF_NOSHADOW );
 	if ( InitializeAsClientEntity( pszModelName, RENDER_GROUP_OPAQUE_ENTITY ) == false )
 	{
-		UTIL_Remove(this);
+		Release();
 		return false;
 	}
 
@@ -252,7 +253,7 @@ void C_MuzzleFlashModel::ClientThink( void )
 {
 	if ( !GetMoveParent() || gpGlobals->curtime > m_flExpiresAt )
 	{
-		UTIL_Remove(this);
+		Release();
 		return;
 	}
 

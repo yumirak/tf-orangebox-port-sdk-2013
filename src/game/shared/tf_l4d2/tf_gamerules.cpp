@@ -585,7 +585,7 @@ bool CTFGameRules::CanChangelevelBecauseOfTimeLimit( void )
 	// we're playing mini-rounds, and the master says we need to play all of them before changing (for maps like Dustbowl)
 	if ( !m_bForceMapReset && pMaster && pMaster->PlayingMiniRounds() && pMaster->ShouldPlayAllControlPointRounds() )
 	{
-		if ( pMaster->FindControlPointRoundToPlay() )
+		if ( pMaster->NumPlayableControlPointRounds() > 0 )
 		{
 			return false;
 		}
@@ -1406,7 +1406,7 @@ void CTFGameRules::RadiusDamage( const CTakeDamageInfo &info, const Vector &vecS
 		
 		CTakeDamageInfo adjustedInfo = info;
 		//Msg("%s: Blocked damage: %f percent (in:%f  out:%f)\n", pEntity->GetClassname(), flBlockedDamagePercent * 100, flAdjustedDamage, flAdjustedDamage - (flAdjustedDamage * flBlockedDamagePercent) );
-		adjustedInfo.SetRadius( flRadius );
+		// adjustedInfo.SetRadius( flRadius );
 		adjustedInfo.SetDamage( flAdjustedDamage - (flAdjustedDamage * flBlockedDamagePercent) );
 
 		// Now make a consideration for skill level!
@@ -1514,6 +1514,7 @@ void CTFGameRules::RadiusDamage( const CTakeDamageInfo &info, const Vector &vecS
 	//-----------------------------------------------------------------------------
 	void CTFGameRules::CheckTauntAchievement( CBaseEntity *pEdict, const CCommand &args, int *pTauntCamAchievements )
 	{
+#if defined( TF_TODO )
 		CTFPlayer *pPlayer = ToTFPlayer( pEdict );
 		if ( !pPlayer )
 			return;
@@ -1550,6 +1551,7 @@ void CTFGameRules::RadiusDamage( const CTakeDamageInfo &info, const Vector &vecS
 				}
 			}
 		}
+#endif
 	}
 
 	//-----------------------------------------------------------------------------
@@ -1945,7 +1947,7 @@ void CTFGameRules::RadiusDamage( const CTakeDamageInfo &info, const Vector &vecS
 		BaseClass::GoToIntermission();
 	}
 
-	bool CTFGameRules::FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity *pAttacker )
+	bool CTFGameRules::FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity *pAttacker, const CTakeDamageInfo &info )
 	{
 		// guard against NULL pointers if players disconnect
 		if ( !pPlayer || !pAttacker )
@@ -1968,7 +1970,7 @@ void CTFGameRules::RadiusDamage( const CTakeDamageInfo &info, const Vector &vecS
 			}
 		}
 
-		return BaseClass::FPlayerCanTakeDamage( pPlayer, pAttacker );
+		return BaseClass::FPlayerCanTakeDamage( pPlayer, pAttacker, info );
 	}
 
 Vector DropToGround( 
@@ -3588,7 +3590,7 @@ void CTFGameRules::Arena_ResetLosersScore( bool bResetAll )
 	//Winner gets to keep their score
 	for ( int i = 0; i < GetNumberOfTeams(); i++ )
 	{
-		if ( i != GetWinningTeam() && GetWinningTeam() > LAST_SHARED_TEAM || bResetAll == true )
+		if ( ( i != GetWinningTeam() && GetWinningTeam() > LAST_SHARED_TEAM ) || bResetAll == true )
 		{
 			GetGlobalTeam( i )->ResetScores();
 		}
@@ -4545,7 +4547,7 @@ bool CTFGameRules::ShouldCollide( int collisionGroup0, int collisionGroup1 )
 	if ( collisionGroup0 > collisionGroup1 )
 	{
 		// swap so that lowest is always first
-		swap( collisionGroup0, collisionGroup1 );
+		V_swap( collisionGroup0, collisionGroup1 );
 	}
 	
 	//Don't stand on COLLISION_GROUP_WEAPONs

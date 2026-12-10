@@ -72,8 +72,8 @@ void TFSplashCallbackHelper( const CEffectData &data, const char *pszEffectName 
 
 	AngleVectors( data.m_vAngles, &normal );
 
-	CNewParticleEffect *pEffect = CNewParticleEffect::Create( NULL, pszEffectName );
-	if ( pEffect )
+	CSmartPtr<CNewParticleEffect> pEffect = CNewParticleEffect::Create( NULL, pszEffectName );
+	if ( pEffect->IsValid() )
 	{
 		pEffect->SetSortOrigin( data.m_vOrigin );
 		pEffect->SetControlPoint( 0, data.m_vOrigin );

@@ -1823,7 +1823,8 @@ void CControlPointCountdown::OnTick( void )
 {
 	BaseClass::OnTick();
 
-	C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
+	C_BasePlayer *pLocalPlayer = C_BasePlayer::GetLocalPlayer(); // C_TFPlayer *pLocalPlayer = C_TFPlayer::GetLocalTFPlayer();
+
 	if ( !pLocalPlayer || ( m_flUnlockTime <= 0.0f ) )
 	{
 		if ( IsVisible() )

@@ -393,8 +393,7 @@ void CHudDamageIndicator::MsgFunc_Damage( bf_read &msg )
 	VectorNormalize( damage.vecDelta );
 
 	// Add some noise
-	damage.vecNoise = Vector( random->RandomFloat( -m_flNoise, m_flNoise ), random->RandomFloat( -m_flNoise, m_flNoise ), random->RandomFloat( -m_flNoise, m_flNoise ) );
-	damage.vecDelta += damage.vecNoise;
+	damage.vecDelta += Vector( random->RandomFloat( -m_flNoise, m_flNoise ), random->RandomFloat( -m_flNoise, m_flNoise ), random->RandomFloat( -m_flNoise, m_flNoise ) );
 	VectorNormalize( damage.vecDelta );
 
 #ifdef TERROR

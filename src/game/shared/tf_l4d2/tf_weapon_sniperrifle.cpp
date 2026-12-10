@@ -142,7 +142,7 @@ bool CTFSniperRifle::Reload( void )
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
-bool CTFSniperRifle::CanHolster( void )
+bool CTFSniperRifle::CanHolster( void ) const
 {
  	CTFPlayer *pPlayer = GetTFPlayerOwner();
  	if ( pPlayer )
@@ -910,6 +910,7 @@ void CSniperDot::OnDataChanged( DataUpdateType_t updateType )
 
 void CSniperDot::GetToolRecordingState( KeyValues *msg )
 {
+#if 0
 	if ( !ToolsEnabled() )
 		return;
 
@@ -946,6 +947,7 @@ void CSniperDot::GetToolRecordingState( KeyValues *msg )
 		effect.m_nAttachment = -1;
 		effect.m_vecAttachment = m_vecEndPos;
 	}
+#endif
 }
 
 #endif

@@ -109,7 +109,7 @@ const char *GetMapDisplayName( const char *mapName );
 #define MAX_TEAMGOAL_STRING		256
 #define MAX_TEAMNAME_STRING		6
 
-class CTFGameRules : public CTeamplayRoundBasedRules, public CGameEventListener
+class CTFGameRules : public CTeamplayRoundBasedRules
 {
 public:
 	DECLARE_CLASS( CTFGameRules, CTeamplayRoundBasedRules );
@@ -285,11 +285,11 @@ public:
 	bool CheckTimeLimit();
 	bool CheckWinLimit();
 	bool CheckCapsPerRound();
-	void CheckRespawnWaves();
+	// void CheckRespawnWaves();
 
 	void CheckTauntAchievement( CBaseEntity *pEdict, const CCommand &args, int *pTauntCamAchievements );
 
-	virtual bool FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity *pAttacker );
+	virtual bool FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity *pAttacker, const CTakeDamageInfo &info );
 
 	// Spawing rules.
 	CBaseEntity *GetPlayerSpawnSpot( CBasePlayer *pPlayer );

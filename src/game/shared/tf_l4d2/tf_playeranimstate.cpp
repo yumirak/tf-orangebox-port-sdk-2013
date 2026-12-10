@@ -115,7 +115,7 @@ Activity CTFPlayerAnimState::TranslateActivity( Activity actDesired )
 
 	if ( GetTFPlayer()->GetActiveWeapon() )
 	{
-		translateActivity = GetTFPlayer()->GetActiveWeapon()->ActivityOverride( translateActivity, false );
+		translateActivity = GetTFPlayer()->GetActiveWeapon()->ActivityOverride( translateActivity, NULL );
 	}
 
 	return translateActivity;
@@ -170,6 +170,7 @@ void CTFPlayerAnimState::Update( float eyeYaw, float eyePitch )
 	{
 		GetBasePlayer()->SetPlaybackRate( 1.0f );
 	}
+#endif
 #if 0
 	if ( ToolsEnabled() && clienttools->IsInRecordingMode() )
 	{

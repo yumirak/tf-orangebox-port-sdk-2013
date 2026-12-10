@@ -34,7 +34,7 @@ extern float g_flFreezeFlash;
 
 #define FREEZECAM_SCREENSHOT_STRING "is looking good!"
 
-ConVar hud_freezecamhide( "hud_freezecamhide", "0", FCVAR_CLIENTDLL, "Hide the HUD during freeze-cam" );
+// ConVar hud_freezecamhide( "hud_freezecamhide", "0", FCVAR_CLIENTDLL, "Hide the HUD during freeze-cam" );
 
 bool IsTakingAFreezecamScreenshot( void )
 {
@@ -118,6 +118,7 @@ void CTFFreezePanel::Init()
 //-----------------------------------------------------------------------------
 void CTFFreezePanel::SendTauntAcknowledgement( const char *pszCommand, int iPlayerID )
 {
+#if defined( TF_TODO )
 	C_TFPlayer *pKiller = ToTFPlayer( UTIL_PlayerByIndex( GetSpectatorTarget() ) );
 	if ( pKiller && pKiller->m_Shared.InCond( TF_COND_TAUNTING ) )
 	{
@@ -132,6 +133,7 @@ void CTFFreezePanel::SendTauntAcknowledgement( const char *pszCommand, int iPlay
 			engine->ClientCmd_Unrestricted( cmd );
 		}
 	}
+#endif
 }
 
 //-----------------------------------------------------------------------------

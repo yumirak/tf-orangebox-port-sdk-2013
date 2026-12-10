@@ -286,7 +286,7 @@ void CTFGrenadePipebombProjectile::Simulate( void )
 	BaseClass::Simulate();
 
 	if ( m_iType != TF_GL_MODE_REMOTE_DETONATE )
-		return true;
+		return;
 
 	if ( m_bPulsed == false )
 	{
@@ -304,7 +304,7 @@ void CTFGrenadePipebombProjectile::Simulate( void )
 			m_bPulsed = true;
 		}
 	}
-	return true;
+	return;
 }
 
 //-----------------------------------------------------------------------------

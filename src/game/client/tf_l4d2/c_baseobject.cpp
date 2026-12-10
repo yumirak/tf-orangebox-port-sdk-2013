@@ -25,7 +25,7 @@
 #include "cl_animevent.h"
 #include "eventlist.h"
 
-#include "imaterialproxydict.h"
+// #include "imaterialproxydict.h"
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -630,7 +630,7 @@ const char *C_BaseObject::GetTargetDescription( void ) const
 //-----------------------------------------------------------------------------
 // Purpose: Get a text description for the object target (more verbose)
 //-----------------------------------------------------------------------------
-char *C_BaseObject::GetIDString( void )
+const char *C_BaseObject::GetIDString( void )
 {
 	m_szIDString[0] = 0;
 	RecalculateIDString();

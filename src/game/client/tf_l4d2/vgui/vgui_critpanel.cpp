@@ -29,7 +29,7 @@
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
-static ConVar cl_showcrit( "cl_showcrit", "1", FCVAR_DEVELOPMENTONLY, "Debug! Draw crit values above the ammo count." );
+static ConVar cl_showcrit( "cl_showcrit", "0", FCVAR_DEVELOPMENTONLY, "Debug! Draw crit values above the ammo count." );
 
 //-----------------------------------------------------------------------------
 // Purpose: Critical meter panel.

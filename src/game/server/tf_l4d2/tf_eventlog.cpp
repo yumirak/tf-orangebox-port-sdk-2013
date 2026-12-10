@@ -6,7 +6,7 @@
 //
 //=============================================================================//
 #include "cbase.h"
-#include "../eventlog.h"
+#include "../EventLog.h"
 #include "team.h"
 #include "teamplayroundbased_gamerules.h"
 #include "tf_gamerules.h"

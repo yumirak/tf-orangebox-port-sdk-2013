@@ -67,7 +67,7 @@ public:
 	virtual void ApplySchemeSettings( vgui::IScheme *pScheme );
 	virtual void OnCommand( const char *command );
 	virtual void PerformLayout( void );
-	virtual void FireGameEvent( IGameEvent *event );
+	virtual void FireGameEvent( IGameEvent *event ) {}
 
 	void		 SetClassIndex( int iClassIndex ) { Assert(iClassIndex >= TF_CLASS_UNDEFINED && iClassIndex < NUM_CLASSES_IN_LOADOUT_PANEL); m_iCurrentClassIndex = iClassIndex; UpdateModelPanels(); }
 	void		 UpdateModelPanels( void );

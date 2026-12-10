@@ -50,10 +50,10 @@ void CTFVideoPanel::ReleaseVideo()
 	enginesound->NotifyEndMoviePlayback();
 
 	// Destroy any previously allocated video
-	if ( m_BIKHandle != BIKHANDLE_INVALID )
+	if ( m_VideoMaterial != NULL )
 	{
-		g_pBIK->DestroyMaterial( m_BIKHandle );
-		m_BIKHandle = BIKHANDLE_INVALID;
+		g_pVideo->DestroyVideoMaterial( m_VideoMaterial );
+		m_VideoMaterial = NULL;
 	}
 }
 

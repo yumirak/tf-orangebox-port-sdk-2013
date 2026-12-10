@@ -38,7 +38,7 @@ bool C_PlayerAttachedModel::Initialize( const char *pszModelName, C_BaseEntity *
 	AddEffects( EF_NORECEIVESHADOW | EF_NOSHADOW );
 	if ( InitializeAsClientEntity( pszModelName, RENDER_GROUP_OPAQUE_ENTITY ) == false )
 	{
-		UTIL_Remove(this);
+		Release();
 		return false;
 	}
 
@@ -91,7 +91,7 @@ void C_PlayerAttachedModel::ClientThink( void )
 {
 	if ( !GetMoveParent() || (m_flExpiresAt != PAM_PERMANENT && gpGlobals->curtime > m_flExpiresAt) )
 	{
-		UTIL_Remove(this);
+		Release();
 		return;
 	}
 

@@ -13,6 +13,7 @@
 #include "collisionutils.h"
 #include "SoundEmitterSystem/isoundemittersystembase.h"
 #include "engine/IEngineSound.h"
+#include "clienteffectprecachesystem.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
@@ -34,16 +35,10 @@ void FX_TFTracerSound( const Vector &start, const Vector &end, int iTracerType )
 	// don't play on very short hits
 	if ( ( start - end ).Length() < 200 )
 		return;
-	
-	static float flNextWhizTime = 0;
-
-	// Is it time yet?
-	float dt = flNextWhizTime - gpGlobals->curtime;
-	if ( dt > 0 )
-		return;
 
 	const char *pszSoundName = "Bullets.DefaultNearmiss";
 	float flWhizDist = 64;
+	Vector vecListenOrigin = MainViewOrigin();
 
 	switch( iTracerType )
 	{
@@ -89,8 +84,8 @@ void FX_TFTracerSound( const Vector &start, const Vector &end, int iTracerType )
 		VectorNormalize( shotDir );
 
 		CLocalPlayerFilter filter;
-		enginesound->EmitSound(	filter, SOUND_FROM_WORLD, CHAN_STATIC, params.soundname, 
-			params.volume, SNDLVL_TO_ATTN(params.soundlevel), 0, params.pitch, &start, &shotDir, false);
+		enginesound->EmitSound(	filter, SOUND_FROM_WORLD, CHAN_STATIC, params.soundname,
+								params.volume, SNDLVL_TO_ATTN(params.soundlevel), 0, params.pitch, 0, &start, &shotDir, NULL);
 	}
 
 	// Don't play another bullet whiz for this client until this time has run out

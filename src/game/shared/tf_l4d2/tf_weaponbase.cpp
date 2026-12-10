@@ -2072,7 +2072,7 @@ acttable_t CTFWeaponBase::m_acttablePDA[] =
 
 ConVar mp_forceactivityset( "mp_forceactivityset", "-1", FCVAR_CHEAT|FCVAR_REPLICATED|FCVAR_DEVELOPMENTONLY );
 
-acttable_t *CTFWeaponBase::ActivityList( void )
+acttable_t *CTFWeaponBase::ActivityList( int &iActivityCount )
 {
 	int iWeaponRole = GetTFWpnData().m_iWeaponType;
 
@@ -2102,63 +2102,36 @@ acttable_t *CTFWeaponBase::ActivityList( void )
 	{
 	case TF_WPN_TYPE_PRIMARY:
 	default:
+		iActivityCount = ARRAYSIZE( m_acttablePrimary );
 		pTable = m_acttablePrimary;
 		break;
 	case TF_WPN_TYPE_SECONDARY:
+		iActivityCount = ARRAYSIZE( m_acttableSecondary );
 		pTable = m_acttableSecondary;
 		break;
 	case TF_WPN_TYPE_MELEE:
+		iActivityCount = ARRAYSIZE( m_acttableMelee );
 		pTable = m_acttableMelee;
 		break;
 	case TF_WPN_TYPE_BUILDING:
+		iActivityCount = ARRAYSIZE( m_acttableBuilding );
 		pTable = m_acttableBuilding;
 		break;
 	case TF_WPN_TYPE_PDA:
+		iActivityCount = ARRAYSIZE( m_acttablePDA );
 		pTable = m_acttablePDA;
 		break;
 	case TF_WPN_TYPE_ITEM1:
+		iActivityCount = ARRAYSIZE( m_acttableItem1 );
 		pTable = m_acttableItem1;
 		break;
 	case TF_WPN_TYPE_ITEM2:
+		iActivityCount = ARRAYSIZE( m_acttableItem2 );
 		pTable = m_acttableItem2;
 		break;
 	}
 
 	return pTable;
-}
-
-int CTFWeaponBase::ActivityListCount( void )
-{
-	int iWeaponRole = 0;
-
-	if ( mp_forceactivityset.GetInt() >= 0 )
-	{
-		iWeaponRole = mp_forceactivityset.GetInt();
-	}
-
-	int iSize = 0;
-
-	switch( iWeaponRole )
-	{
-	case TF_WPN_TYPE_PRIMARY:
-	default:
-		iSize = ARRAYSIZE(m_acttablePrimary);
-		break;
-	case TF_WPN_TYPE_SECONDARY:
-		iSize = ARRAYSIZE(m_acttableSecondary);
-		break;
-	case TF_WPN_TYPE_MELEE:
-		iSize = ARRAYSIZE(m_acttableMelee);
-		break;
-	case TF_WPN_TYPE_BUILDING:
-		iSize = ARRAYSIZE(m_acttableBuilding);
-		break;
-	case TF_WPN_TYPE_PDA:
-		iSize = ARRAYSIZE(m_acttablePDA);
-		break;
-	}
-
-	return iSize;
 }
 
 typedef struct
@@ -2303,6 +2276,19 @@ C_BaseEntity *CTFWeaponBase::GetWeaponForEffect()
 		return pLocalPlayer->GetViewModel();
 
 	return this;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+ShadowType_t CTFWeaponBase::ShadowCastType( void )
+{
+	// Some weapons (fists) don't actually get set to NODRAW when holstered so we
+	// need some extra checks
+	if ( IsEffectActive( EF_NODRAW | EF_NOSHADOW ) || m_iState != WEAPON_IS_ACTIVE )
+		return SHADOWS_NONE;
+
+	return BaseClass::ShadowCastType();
 }
 #endif
 

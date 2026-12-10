@@ -86,8 +86,6 @@ void CTFBonesaw::UpdateChargePoseParam( void )
 {
 	if ( m_iUberChargePoseParam >= 0 )
 	{
-		EnsureCorrectRenderingModel();
-
 		CTFPlayer *pTFPlayer = ToTFPlayer( GetOwner() );
 		if ( pTFPlayer && pTFPlayer->IsPlayerClass( TF_CLASS_MEDIC ) )
 		{

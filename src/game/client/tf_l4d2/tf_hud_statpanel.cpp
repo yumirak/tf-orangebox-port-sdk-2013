@@ -19,9 +19,9 @@
 #include <vgui_controls/Label.h>
 #include <vgui/ILocalize.h>
 #include <vgui/ISurface.h>
-#include "tf/c_tf_player.h"
-#include "tf/c_tf_team.h"
-#include "tf/tf_steamstats.h"
+#include "c_tf_player.h"
+#include "c_tf_team.h"
+#include "tf_steamstats.h"
 #include "filesystem.h"
 #include "dmxloader/dmxloader.h"
 #include "fmtstr.h"
@@ -66,8 +66,10 @@ END_DMXELEMENT_UNPACK( RoundStats_t, s_RoundStatsUnpack )
 BEGIN_DMXELEMENT_UNPACK( ClassStats_t )
 	DMXELEMENT_UNPACK_FIELD( "iPlayerClass", "0", int, iPlayerClass )
 	DMXELEMENT_UNPACK_FIELD( "iNumberOfRounds", "0", int, iNumberOfRounds )
+#if defined( TF_TODO )
 	DMXELEMENT_UNPACK_EMBEDDED( "RoundStats_t", "accumulated", accumulated, s_RoundStatsUnpack )
 	DMXELEMENT_UNPACK_EMBEDDED( "RoundStats_t", "max", max, s_RoundStatsUnpack )
+#endif
 END_DMXELEMENT_UNPACK( ClassStats_t, s_ClassStatsUnpack )
 
 // priority order of stats to display record for; earlier position in list is highest
@@ -460,7 +462,7 @@ bool CTFStatPanel::ReadStats( void )
 		CDmxElement *pClass = aClassStatsList[ i ];
 		ClassStats_t &stat = m_aClassStats[ i ];
 
-		pClass->UnpackIntoStructure( &stat, s_ClassStatsUnpack );
+		pClass->UnpackIntoStructure( &stat, sizeof( stat ), s_ClassStatsUnpack );
 
 	}
 

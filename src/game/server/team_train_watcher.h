@@ -28,6 +28,14 @@ class CTeamControlPoint;
 #define TEAM_TRAIN_ALARM			"Cart.Warning"
 #define TEAM_TRAIN_ALARM_SINGLE		"Cart.WarningSingle"
 
+#if defined( TF_L4D2_DLL )
+	#define TF_TRAIN_ATTACK_ALERT			"Announcer.Cart.AttackWarning"
+	#define TF_TRAIN_DEFEND_ALERT			"Announcer.Cart.DefendWarning"
+	#define TF_TRAIN_ATTACK_FINAL_ALERT		"Announcer.Cart.AttackFinalWarning"
+	#define TF_TRAIN_DEFEND_FINAL_ALERT		"Announcer.Cart.DefendFinalWarning"
+	#define TF_TRAIN_ALARM					"Cart.Warning"
+#endif
+
 #define TW_THINK		"CTeamTrainWatcherThink"
 #define TW_ALARM_THINK	"CTeamTrainWatcherAlarmThink"
 #define TW_ALARM_THINK_INTERVAL	8.0

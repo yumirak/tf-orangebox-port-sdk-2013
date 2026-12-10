@@ -791,7 +791,7 @@ void CTFFlameThrower::OnDataChanged(DataUpdateType_t updateType)
 	{
 		if ( m_iWeaponState > FT_STATE_IDLE )
 		{
-			if ( m_iWeaponState == FT_STATE_SECONDARY && GetPlayerOwner() != C_BasePlayer::GetLocalPlayer() || m_iWeaponState != FT_STATE_SECONDARY )
+			if ( ( m_iWeaponState == FT_STATE_SECONDARY && GetPlayerOwner() != C_BasePlayer::GetLocalPlayer() ) || m_iWeaponState != FT_STATE_SECONDARY )
 			{
 				StartFlame();
 			}
@@ -977,7 +977,7 @@ void CTFFlameThrower::StopFlame( bool bAbrupt /* = false */ )
 		m_pFiringStartSound = NULL;
 	}
 
-	if ( m_bFlameEffects && m_pFlameEffect )
+	if ( m_bFlameEffects /* && m_pFlameEffect */ )
 	{
 		// Stop the effect on the viewmodel if our owner is the local player
 		C_BasePlayer *pLocalPlayer = C_BasePlayer::GetLocalPlayer();
@@ -990,7 +990,7 @@ void CTFFlameThrower::StopFlame( bool bAbrupt /* = false */ )
 		}
 		else
 		{
-			ParticleProp()->StopEmission( m_pFlameEffect );
+			ParticleProp()->StopEmission( /* m_pFlameEffect */ );
 		}
 	}
 
@@ -1076,11 +1076,16 @@ void CTFFlameThrower::RestartParticleEffect( void )
 	}
 	else
 	{
+#if 0
 		if ( m_pFlameEffect )
 		{
 			ParticleProp()->StopEmission( m_pFlameEffect );
 		}
 		m_pFlameEffect = ParticleProp()->Create( pszParticleEffect, PATTACH_POINT_FOLLOW, "muzzle" );
+#else
+	ParticleProp()->StopEmission( m_pFlameEffect );
+	ParticleProp()->Create( pszParticleEffect, PATTACH_POINT_FOLLOW, "muzzle" );
+#endif
 	}
 	m_bFlameEffects = true;
 }

@@ -23,6 +23,9 @@
 #ifdef TF_CLIENT_DLL
 #include "econ_item_inventory.h"
 #endif //TF_CLIENT_DLL
+#ifdef TF_L4D2_CLIENT_DLL
+#include "item_inventory.h"
+#endif //TF_L4D2_CLIENT_DLL
 #else
 #include "enginecallback.h"
 #endif // CLIENT_DLL
@@ -963,6 +966,10 @@ void CAchievementMgr::AwardAchievement( int iAchievementID )
 				m_AchievementsAwarded.AddToTail( iAchievementID );
 			}
 		}
+#ifdef TF_CLIENT_DLL
+		// PREITEMHACK: For now, just force our inventory to update whenever our achievements change
+		InventoryManager()->UpdateLoadoutsFromSteam( true );
+#endif
 #endif
     }
 	else if ( IsX360() )

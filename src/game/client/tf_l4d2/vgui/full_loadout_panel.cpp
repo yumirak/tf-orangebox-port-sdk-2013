@@ -641,34 +641,35 @@ void CFullLoadoutPanel::UpdateModelPanels( void )
 			pszAttached = pItemData->GetPlayerDisplayModel();
 		}
 
+		int iNumItems = 0;
+
 		if ( m_pItemChangeButtons[i] )
 		{
 			CUtlVector<CScriptCreatedItem*> pList;
-			int iNumItems = InventoryManager()->GetAllUsableItemsForSlot( m_iCurrentClassIndex, i, &pList );
+			iNumItems = InventoryManager()->GetAllUsableItemsForSlot( m_iCurrentClassIndex, i, &pList );
 			m_pItemChangeButtons[i]->SetEnabled( iNumItems > 0 );
 			m_pItemChangeButtons[i]->SetVisible( iNumItems > 0 );
 		}
 
-			bool bVisible = iNumItems > 0;
-			m_pItemChangeButtons[i]->SetEnabled( bVisible );
-			m_pItemChangeButtons[i]->SetVisible( bVisible );
-			m_pInventoryLabels[i]->SetVisible( bVisible );
-			if ( bVisible )
-			{
-				bItemsFound = true;
+		bool bVisible = iNumItems > 0;
+		m_pItemChangeButtons[i]->SetEnabled( bVisible );
+		m_pItemChangeButtons[i]->SetVisible( bVisible );
+		m_pInventoryLabels[i]->SetVisible( bVisible );
+		if ( bVisible )
+		{
+			bItemsFound = true;
 
-				if ( iNumItems == 1 )
-				{
-					m_pInventoryLabels[i]->SetText( "#InventoryCountOne" );
-				}
-				else
-				{
-					wchar_t wzCount[10];
-					_snwprintf( wzCount, ARRAYSIZE( wzCount ), L"%d", iNumItems );
-					wchar_t	wTemp[32];
-					g_pVGuiLocalize->ConstructString( wTemp, sizeof( wTemp ), g_pVGuiLocalize->Find("InventoryCountMany"), 1, wzCount );
-					m_pInventoryLabels[i]->SetText( wTemp );
-				}
+			if ( iNumItems == 1 )
+			{
+				m_pInventoryLabels[i]->SetText( "#InventoryCountOne" );
+			}
+			else
+			{
+				wchar_t wzCount[10];
+				_snwprintf( wzCount, ARRAYSIZE( wzCount ), L"%d", iNumItems );
+				wchar_t	wTemp[32];
+				g_pVGuiLocalize->ConstructString( wTemp, sizeof( wTemp ), g_pVGuiLocalize->Find("InventoryCountMany"), 1, wzCount );
+				m_pInventoryLabels[i]->SetText( wTemp );
 			}
 		}
 	}
@@ -696,6 +697,7 @@ void CFullLoadoutPanel::UpdateModelPanels( void )
 	// Now layout again to position our item buttons 
 	InvalidateLayout();
 }
+#if 0
 //-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
@@ -703,3 +705,4 @@ CFullLoadoutPanel *GetFullLoadoutPanel( void )
 {
 	return g_FullLoadoutPanel.Get();
 }
+#endif

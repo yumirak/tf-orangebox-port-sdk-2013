@@ -107,7 +107,7 @@ attribute_scriptfile_data *CScriptCreatedAttribute::GetStaticData( void )
 //-----------------------------------------------------------------------------
 void CScriptCreatedAttribute::UpdateDescription( void )
 {
-#ifndef _LINUX
+#if 1 // #ifndef _LINUX
 	Assert( !GetStaticData()->m_bHidden );
 	attribute_scriptfile_data *pData = GetStaticData();
 
@@ -392,7 +392,7 @@ void CScriptCreatedItem::GenerateAttributes( void )
 //-----------------------------------------------------------------------------
 void CScriptCreatedItem::UpdateDescription( void )
 {
-#ifndef _LINUX
+#if 1 // #ifndef _LINUX
 	BuildItemName();
 	BuildAttributeDescription();
 #endif
@@ -403,7 +403,7 @@ void CScriptCreatedItem::UpdateDescription( void )
 //-----------------------------------------------------------------------------
 void CScriptCreatedItem::BuildItemName( void )
 {
-#ifndef _LINUX
+#if 1 // #ifndef _LINUX
 	memset( m_wszItemName, 0, sizeof(m_wszItemName) );
 	memset( m_szItemName, 0, sizeof(m_szItemName) );
 
@@ -521,7 +521,7 @@ void CScriptCreatedItem::BuildItemName( void )
 //-----------------------------------------------------------------------------
 void CScriptCreatedItem::BuildAttributeDescription( void )
 {
-#ifndef _LINUX
+#if 1 // #ifndef _LINUX
 	memset( m_szAttributeDescription, 0, sizeof(m_szAttributeDescription) );
 
 	// Start with a single line for the item name & type

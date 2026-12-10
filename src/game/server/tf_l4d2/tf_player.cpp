@@ -202,6 +202,23 @@ END_SEND_TABLE()
 // -------------------------------------------------------------------------------- //
 
 //-----------------------------------------------------------------------------
+// Purpose: Filters updates to a variable so that only non-local players see
+// the changes.  This is so we can send a low-res origin to non-local players
+// while sending a hi-res one to the local player.
+// Input  : *pVarData -
+//			*pOut -
+//			objectID -
+//-----------------------------------------------------------------------------
+
+void* SendProxy_SendNonLocalDataTable( const SendProp *pProp, const void *pStruct, const void *pVarData, CSendProxyRecipients *pRecipients, int objectID )
+{
+	pRecipients->SetAllRecipients();
+	pRecipients->ClearRecipient( objectID - 1 );
+	return ( void * )pVarData;
+}
+REGISTER_SEND_PROXY_NON_MODIFIED_POINTER( SendProxy_SendNonLocalDataTable );
+
+//-----------------------------------------------------------------------------
 // Purpose: SendProxy that converts the UtlVector list of objects to entindexes, where it's reassembled on the client
 //-----------------------------------------------------------------------------
 void SendProxy_PlayerObjectList( const SendProp *pProp, const void *pStruct, const void *pData, DVariant *pOut, int iElement, int objectID )
@@ -873,7 +890,9 @@ void CTFPlayer::UpdateUnlockableWeapons( bool bInit )
 					m_bHasUnlockedWpns[i] = false;
 				}
 
+#if defined( TF_TODO )
 				steamgameserverapicontext->SteamGameServer()->BGetUserAchievementStatus( steamIDForPlayer, g_pszAchievementsForUnlockables[i] );
+#endif
 			}
 		}
 	}
@@ -2588,7 +2607,7 @@ void CTFPlayer::TraceAttack( const CTakeDamageInfo &info, const Vector &vecDir, 
 		// Prevent team damage here so blood doesn't appear
 		if ( info.GetAttacker()->IsPlayer() )
 		{
-			if ( !g_pGameRules->FPlayerCanTakeDamage( this, info.GetAttacker() ) )
+			if ( !g_pGameRules->FPlayerCanTakeDamage( this, info.GetAttacker(), info ) )
 				return;
 		}
 	}
@@ -2906,7 +2925,7 @@ int CTFPlayer::OnTakeDamage( const CTakeDamageInfo &inputInfo )
 	}
 
 	// Make sure the player can take damage from the attacking entity
-	if ( !g_pGameRules->FPlayerCanTakeDamage( this, pAttacker ) )
+	if ( !g_pGameRules->FPlayerCanTakeDamage( this, pAttacker, info ) )
 	{
 		if ( bDebug )
 		{
@@ -3064,7 +3083,7 @@ int CTFPlayer::OnTakeDamage( const CTakeDamageInfo &inputInfo )
 				data.m_nEntIndex = 0;
 
 				CSingleUserRecipientFilter filter( (CBasePlayer*)pAttacker );
-				DispatchEffect( filter, 0.0, "ParticleEffect", data );
+				te->DispatchEffect( filter, 0.0, data.m_vOrigin, "ParticleEffect", data );
 
 				EmitSound_t params;
 				params.m_flSoundTime = 0;
@@ -4494,8 +4513,17 @@ void CTFPlayer::StateEnterACTIVE()
 //-----------------------------------------------------------------------------
 bool CTFPlayer::SetObserverMode(int mode)
 {
+	if ( !TFGameRules() )
+		return false;
+
 	if ( mode < OBS_MODE_NONE || mode >= NUM_OBSERVER_MODES )
 		return false;
+
+	// Skip over OBS_MODE_POI
+	if ( mode == OBS_MODE_POI )
+	{
+		mode = OBS_MODE_ROAMING;
+	}
 
 	// Skip over OBS_MODE_ROAMING for dead players
 	if( GetTeamNumber() > TEAM_SPECTATOR )
@@ -6962,8 +6990,7 @@ int CTFPlayer::DrawDebugTextOverlays(void)
 bool CTFPlayer::GetResponseSceneFromConcept( int iConcept, char *chSceneBuffer, int numSceneBufferBytes )
 {
 	AI_Response result;
-	SpeakConcept( result, iConcept );
-	if ( !result.IsEmpty() )
+	if ( SpeakConcept( result, iConcept ) )
 	{
 		// Apply contexts
 		if ( result.IsApplyContextToWorld() )
@@ -6978,7 +7005,8 @@ bool CTFPlayer::GetResponseSceneFromConcept( int iConcept, char *chSceneBuffer, 
 		{
 			AddContext( result.GetContext() );
 		}
-		result.GetResponse( chSceneBuffer, numSceneBufferBytes );
+		const char *szResponse = result.GetResponsePtr();
+		Q_strncpy( chSceneBuffer, szResponse, numSceneBufferBytes );
 		return true;
 	}
 	else

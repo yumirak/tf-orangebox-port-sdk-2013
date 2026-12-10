@@ -33,6 +33,10 @@ extern IGameUIFuncs *gameuifuncs; // for key binding details
 
 #include <stdlib.h> // MAX_PATH define
 
+#if defined( TF_L4D2_CLIENT_DLL )
+#include "item_inventory.h"
+#endif // TF_CLIENT_DLL
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -166,6 +170,14 @@ void CClassMenu::OnCommand( const char *command )
 {
 	if ( Q_stricmp( command, "vguicancel" ) )
 	{
+#if defined( TF_L4D2_CLIENT_DLL )
+		// PREITEMHACK: Until Steam has the loadout backend up, just tell the server
+		//				what we're using before we pick a class.
+		if ( !Q_strnicmp( command, "joinclass", 9 ) )
+		{
+			InventoryManager()->UpdateServerLoadout();
+		}
+#endif
 		engine->ClientCmd( const_cast<char *>( command ) );
 
 #if !defined( CSTRIKE_DLL ) && !defined( TF_CLIENT_DLL ) && !defined( TF_L4D2_CLIENT_DLL )
