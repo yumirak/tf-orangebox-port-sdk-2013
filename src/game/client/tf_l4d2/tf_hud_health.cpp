@@ -96,7 +96,7 @@ void CHudHealth::ApplySchemeSettings( IScheme *scheme )
 	// Setup the health icon.
 	if( !m_pHealthIcon )
 	{
-		m_pHealthIcon = HudIcons().GetIcon( "health_icon" );
+		m_pHealthIcon = gHUD.GetIcon( "health_icon" );
 	}	
 
 	if( m_pHealthIcon )
@@ -112,7 +112,7 @@ void CHudHealth::ApplySchemeSettings( IScheme *scheme )
 //-----------------------------------------------------------------------------
 void CHudHealth::Reset()
 {
-	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "HealthRestored" );
+	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "HealthRestored" );
 }
 
 //-----------------------------------------------------------------------------
@@ -134,17 +134,17 @@ void CHudHealth::OnThink()
 	// We are badly injured.
 	if ( nHealth <= 25 )
 	{
-		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "HealthLow" );
+		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "HealthLow" );
 	}
 	// Got hit.
 	else if( nHealth < m_nHealth )
 	{
-		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "HealthTookDamage" );
+		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "HealthTookDamage" );
 	}
 	// Gained health.
 	else if( nHealth > m_nHealth )
 	{
-		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "HealthRestored" );
+		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "HealthRestored" );
 	}
 
 	m_nHealth = nHealth;
@@ -258,7 +258,7 @@ void CHudArmor::ApplySchemeSettings( IScheme *scheme )
 	// Setup the health icon.
 	if( !m_pArmorIcon )
 	{
-		m_pArmorIcon = HudIcons().GetIcon( "shield_bright" );
+		m_pArmorIcon = gHUD.GetIcon( "shield_bright" );
 	}	
 
 	if( m_pArmorIcon )

@@ -633,7 +633,7 @@ DECLARE_HUDELEMENT( CTFHudObjectiveStatus );
 //-----------------------------------------------------------------------------
 CTFHudObjectiveStatus::CTFHudObjectiveStatus( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "HudObjectiveStatus" ) 
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	m_pFlagPanel = new CTFHudFlagObjectives( this, "ObjectiveStatusFlagPanel" );

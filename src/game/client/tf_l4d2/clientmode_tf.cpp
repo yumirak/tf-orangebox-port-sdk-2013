@@ -71,11 +71,7 @@ void HUDMinModeChangedCallBack( IConVar *var, const char *pOldString, float flOl
 }
 ConVar cl_hud_minmode( "cl_hud_minmode", "0", FCVAR_ARCHIVE, "Set to 1 to turn on the advanced minimalist HUD mode.", HUDMinModeChangedCallBack );
 
-static IClientMode *g_pClientMode;
-IClientMode *GetClientMode()
-{
-	return g_pClientMode;
-}
+IClientMode *g_pClientMode = NULL;
 // --------------------------------------------------------------------------------- //
 // CTFModeManager.
 // --------------------------------------------------------------------------------- //
@@ -114,7 +110,7 @@ void CTFModeManager::Init()
 
 void CTFModeManager::LevelInit( const char *newmap )
 {
-	GetClientMode()->LevelInit( newmap );
+	g_pClientMode->LevelInit( newmap );
 
 	ConVarRef voice_steal( "voice_steal" );
 
@@ -126,7 +122,7 @@ void CTFModeManager::LevelInit( const char *newmap )
 
 void CTFModeManager::LevelShutdown( void )
 {
-	GetClientMode()->LevelShutdown();
+	g_pClientMode->LevelShutdown();
 }
 
 //-----------------------------------------------------------------------------
@@ -196,7 +192,7 @@ void ClientModeTFNormal::Init()
 	}
 
 #if defined( _X360 )
-	m_pScoreboard = (CTFClientScoreBoardDialog *)( GetViewPortInterface()->FindPanelByName( PANEL_SCOREBOARD ) );
+	m_pScoreboard = (CTFClientScoreBoardDialog *)( gViewPortInterface->FindPanelByName( PANEL_SCOREBOARD ) );
 	Assert( m_pScoreboard );
 #endif
 

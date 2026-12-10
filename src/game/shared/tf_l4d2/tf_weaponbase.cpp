@@ -1726,7 +1726,7 @@ bool CTFWeaponBase::ShouldDrawCrosshair( void )
 
 void CTFWeaponBase::Redraw()
 {
-	if ( ShouldDrawCrosshair() && GetClientMode()->ShouldDrawCrosshair() )
+	if ( ShouldDrawCrosshair() && g_pClientMode->ShouldDrawCrosshair() )
 	{
 		DrawCrosshair();
 	}

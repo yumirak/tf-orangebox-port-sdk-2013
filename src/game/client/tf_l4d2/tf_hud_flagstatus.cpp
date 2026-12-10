@@ -345,7 +345,7 @@ void CTFHudFlagObjectives::ApplySchemeSettings( IScheme *pScheme )
 //-----------------------------------------------------------------------------
 void CTFHudFlagObjectives::Reset()
 {
-	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "FlagOutlineHide" );
+	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "FlagOutlineHide" );
 
 	if ( m_pCarriedImage && m_pCarriedImage->IsVisible() )
 	{
@@ -539,7 +539,7 @@ void CTFHudFlagObjectives::UpdateStatus( void )
 				m_pCarriedImage->SetVisible( true );
 			}
 
-			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "FlagOutline" );
+			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "FlagOutline" );
 
 			if ( m_pCapturePoint )
 			{
@@ -573,7 +573,7 @@ void CTFHudFlagObjectives::UpdateStatus( void )
 		if ( m_bCarryingFlag )
 		{
 			m_bCarryingFlag = false;
-			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "FlagOutline" );
+			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "FlagOutline" );
 		}
 
 		m_bFlagAnimationPlayed = false;

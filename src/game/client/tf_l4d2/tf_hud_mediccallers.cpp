@@ -297,7 +297,7 @@ void CTFMedicCallerPanel::SetPlayer( C_TFPlayer *pPlayer, float flDuration, Vect
 //-----------------------------------------------------------------------------
 void CTFMedicCallerPanel::AddMedicCaller( C_TFPlayer *pPlayer, float flDuration, Vector &vecOffset )
 {
-	CTFMedicCallerPanel *pCaller = new CTFMedicCallerPanel( GetClientMode()->GetViewport(), "MedicCallerPanel" );
+	CTFMedicCallerPanel *pCaller = new CTFMedicCallerPanel( g_pClientMode->GetViewport(), "MedicCallerPanel" );
 	vgui::SETUP_PANEL(pCaller);
 	pCaller->SetBounds( 0,0, MEDICCALLER_WIDE, MEDICCALLER_TALL );
 	pCaller->SetPlayer( pPlayer, flDuration, vecOffset );

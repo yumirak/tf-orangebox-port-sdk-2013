@@ -82,7 +82,7 @@ DECLARE_HUDELEMENT( CHudTeamGoal );
 //-----------------------------------------------------------------------------
 CHudTeamGoal::CHudTeamGoal( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "HudTeamGoal" )
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	SetHiddenBits( HIDEHUD_MISCSTATUS );
@@ -500,7 +500,7 @@ bool CHudTeamGoal::ShouldDraw( void )
 
 					SetupStopWatchLabel();
 		
-					CHudElement *pHudSwitch = GetHud().FindElement( "CHudTeamSwitch" );
+					CHudElement *pHudSwitch = gHUD.FindElement( "CHudTeamSwitch" );
 					if ( pHudSwitch && pHudSwitch->ShouldDraw() )
 						return false;
 			
@@ -524,7 +524,7 @@ bool CHudTeamGoal::ShouldDraw( void )
 					}
 
 					// Don't appear if the team switch alert is there
-					CHudElement *pHudSwitch = GetHud().FindElement( "CHudTeamSwitch" );
+					CHudElement *pHudSwitch = gHUD.FindElement( "CHudTeamSwitch" );
 					if ( pHudSwitch && pHudSwitch->ShouldDraw() )
 						return false;
 

@@ -45,7 +45,7 @@ void CEscortStatusTeardrop::ApplySchemeSettings( IScheme *pScheme )
 
 	m_iOrgHeight = GetTall();
 
-	m_iMidGroupIndex = GetHud().LookupRenderGroupIndexByName( "mid" );
+	m_iMidGroupIndex = gHUD.LookupRenderGroupIndexByName( "mid" );
 
 
 }
@@ -58,7 +58,7 @@ bool CEscortStatusTeardrop::IsVisible( void )
 	if ( IsInFreezeCam() == true )
 		return false;
 
-	if ( m_iMidGroupIndex != -1 && GetHud().IsRenderGroupLockedFor( NULL, m_iMidGroupIndex ) )
+	if ( m_iMidGroupIndex != -1 && gHUD.IsRenderGroupLockedFor( NULL, m_iMidGroupIndex ) )
 		return false;
 
 	return BaseClass::IsVisible();
@@ -222,7 +222,7 @@ CTFHudEscort::CTFHudEscort( Panel *parent, const char *name ) : EditablePanel( p
 	m_pStatus = new CEscortStatusTeardrop( m_pEscortItemPanel );
 
 	m_pHilightSwoop = new CControlPointIconSwoop( this, "EscortHilightSwoop" );
-	m_pHilightSwoop->SetParent( GetClientMode()->GetViewport() );
+	m_pHilightSwoop->SetParent( g_pClientMode->GetViewport() );
 	m_pHilightSwoop->SetZPos( 10 );
 	m_pHilightSwoop->SetShouldScaleImage( true );
 

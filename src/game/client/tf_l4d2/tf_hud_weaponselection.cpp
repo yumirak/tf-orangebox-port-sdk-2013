@@ -188,7 +188,7 @@ using namespace vgui;
 //-----------------------------------------------------------------------------
 CHudWeaponSelection::CHudWeaponSelection( const char *pElementName ) : CBaseHudWeaponSelection( pElementName ), EditablePanel( NULL, "HudWeaponSelection" )
 {
-	vgui::Panel *pParent = GetClientMode()->GetViewport();
+	vgui::Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	SetPostChildPaintEnabled( true );
@@ -968,7 +968,7 @@ void CHudWeaponSelection::OpenSelection( void )
 	InvalidateLayout();
 
 	CBaseHudWeaponSelection::OpenSelection();
-	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("OpenWeaponSelectionMenu");
+	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence("OpenWeaponSelectionMenu");
 	m_iSelectedBoxPosition = 0;
 	m_iSelectedSlot = -1;
 }
@@ -988,7 +988,7 @@ void CHudWeaponSelection::HideSelection( void )
 
 	m_flSelectionTime = 0;
 	CBaseHudWeaponSelection::HideSelection();
-	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence("CloseWeaponSelectionMenu");
+	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence("CloseWeaponSelectionMenu");
 }
 
 //-----------------------------------------------------------------------------

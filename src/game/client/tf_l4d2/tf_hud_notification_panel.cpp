@@ -38,7 +38,7 @@ DECLARE_HUD_MESSAGE( CHudNotificationPanel, HudNotifyCustom );
 //-----------------------------------------------------------------------------
 CHudNotificationPanel::CHudNotificationPanel( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "NotificationPanel" )
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	SetHiddenBits( HIDEHUD_MISCSTATUS );

@@ -88,7 +88,7 @@ DECLARE_HUDELEMENT( CHudTournament );
 //-----------------------------------------------------------------------------
 CHudTournament::CHudTournament( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "HudTournament" )
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	SetHiddenBits( HIDEHUD_MISCSTATUS );
@@ -465,7 +465,7 @@ bool TournamentHudElementKeyInput( int down, ButtonCode_t keynum, const char *ps
 //-----------------------------------------------------------------------------
 CHudTournamentSetup::CHudTournamentSetup( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "HudTournamentSetup" )
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	SetHiddenBits( HIDEHUD_MISCSTATUS );
@@ -657,7 +657,7 @@ void CHudTournamentSetup::EnableInput( void )
 
 	engine->ClientCmd_Unrestricted( "gameui_preventescapetoshow\n" );
 
-	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "HudTournamentSetupPanelOpen" );
+	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "HudTournamentSetupPanelOpen" );
 }
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -672,7 +672,7 @@ void CHudTournamentSetup::DisableInput( void )
 	
 	engine->ClientCmd_Unrestricted( "gameui_allowescapetoshow\n" );
 
-	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "HudTournamentSetupPanelClose" );
+	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "HudTournamentSetupPanelClose" );
 }
 
 //-----------------------------------------------------------------------------
@@ -741,7 +741,7 @@ DECLARE_HUDELEMENT( CHudStopWatch );
 //-----------------------------------------------------------------------------
 CHudStopWatch::CHudStopWatch( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "HudStopWatch" )
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	SetHiddenBits( HIDEHUD_MISCSTATUS );

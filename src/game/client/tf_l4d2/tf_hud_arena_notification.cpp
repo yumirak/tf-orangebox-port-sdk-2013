@@ -65,7 +65,7 @@ DECLARE_HUDELEMENT( CHudArenaNotification );
 //-----------------------------------------------------------------------------
 CHudArenaNotification::CHudArenaNotification( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "HudArenaNotification" )
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	SetHiddenBits( HIDEHUD_MISCSTATUS );
@@ -195,15 +195,15 @@ void CHudArenaNotification::OnTick( void )
 //-----------------------------------------------------------------------------
 void CHudArenaNotification::SetVisible( bool state )
 {
-	int iRenderGroup = GetHud().LookupRenderGroupIndexByName( "arena_target_id" );
+	int iRenderGroup = gHUD.LookupRenderGroupIndexByName( "arena_target_id" );
 
 	if ( state == true )
 	{
-		GetHud().LockRenderGroup( iRenderGroup );
+		gHUD.LockRenderGroup( iRenderGroup );
 	}
 	else
 	{
-		GetHud().UnlockRenderGroup( iRenderGroup );
+		gHUD.UnlockRenderGroup( iRenderGroup );
 	}
 
 	BaseClass::SetVisible( state );

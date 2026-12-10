@@ -52,7 +52,7 @@ DECLARE_HUDELEMENT( CHudMedicChargeMeter );
 //-----------------------------------------------------------------------------
 CHudMedicChargeMeter::CHudMedicChargeMeter( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "HudMedicCharge" )
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	m_pChargeMeter = new ContinuousProgressBar( this, "ChargeMeter" );
@@ -141,7 +141,7 @@ void CHudMedicChargeMeter::OnTick( void )
 		{
 			if ( flCharge >= 1.0 )
 			{
-				GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( this, "HudMedicCharged" );
+				g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( this, "HudMedicCharged" );
 				m_bCharged = true;
 			}
 		}
@@ -150,7 +150,7 @@ void CHudMedicChargeMeter::OnTick( void )
 			// we've got invuln charge or we're using our invuln
 			if ( !pMedigun->IsReleasingCharge() )
 			{
-				GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( this, "HudMedicChargedStop" );
+				g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( this, "HudMedicChargedStop" );
 				m_bCharged = false;
 			}
 		}

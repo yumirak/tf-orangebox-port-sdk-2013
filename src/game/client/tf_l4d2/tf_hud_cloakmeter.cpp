@@ -47,7 +47,7 @@ DECLARE_HUDELEMENT( CHudSpyCloakMeter );
 //-----------------------------------------------------------------------------
 CHudSpyCloakMeter::CHudSpyCloakMeter( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "HudCloakMeter" )
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	m_pCloakMeter = new ContinuousProgressBar( this, "CloakMeter" );

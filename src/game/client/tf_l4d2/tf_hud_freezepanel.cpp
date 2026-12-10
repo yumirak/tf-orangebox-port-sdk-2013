@@ -63,7 +63,7 @@ DECLARE_BUILD_FACTORY( CTFFreezePanelHealth );
 CTFFreezePanel::CTFFreezePanel( const char *pElementName )
 	: EditablePanel( NULL, "FreezePanel" ), CHudElement( pElementName )
 {
-	vgui::Panel *pParent = GetClientMode()->GetViewport();
+	vgui::Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 	SetVisible( false );
 	SetScheme( "ClientScheme" );
@@ -527,7 +527,7 @@ CTFFreezePanelCallout *CTFFreezePanel::TestAndAddCallout( Vector &origin, Vector
 
 					if ( bClear )
 					{
-						CTFFreezePanelCallout *pCallout = new CTFFreezePanelCallout( GetClientMode()->GetViewport(), "FreezePanelCallout" );
+						CTFFreezePanelCallout *pCallout = new CTFFreezePanelCallout( g_pClientMode->GetViewport(), "FreezePanelCallout" );
 						m_pCalloutPanels.AddToTail( vgui::SETUP_PANEL(pCallout) );
 						vecCalloutsTL->AddToTail( vecCalloutTL );
 						vecCalloutsBR->AddToTail( vecCalloutBR );
@@ -744,7 +744,7 @@ void CTFFreezePanel::ShowSnapshotPanel( bool bShow )
 
 		m_pScreenshotPanel->SetDialogVariable( "text", wLabel );
 
-		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( this, "HudSnapShotReminderIn" );
+		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( this, "HudSnapShotReminderIn" );
 	}
 
 	m_pScreenshotPanel->SetVisible( bShow );

@@ -60,8 +60,8 @@
 /*
 CON_COMMAND( spec_help, "Show spectator help screen")
 {
-	if ( GetViewPortInterface() )
-		GetViewPortInterface()->ShowPanel( PANEL_INFO, true );
+	if ( gViewPortInterface )
+		gViewPortInterface->ShowPanel( PANEL_INFO, true );
 }
 
 CON_COMMAND( spec_menu, "Activates spectator menu")
@@ -78,14 +78,14 @@ CON_COMMAND( spec_menu, "Activates spectator menu")
 		bShowIt = atoi( args[ 1 ] ) == 1;
 	}
 
-	if ( GetViewPortInterface() )
-		GetViewPortInterface()->ShowPanel( PANEL_SPECMENU, bShowIt );
+	if ( gViewPortInterface )
+		gViewPortInterface->ShowPanel( PANEL_SPECMENU, bShowIt );
 }
 */
 
 CON_COMMAND( showmapinfo, "Show map info panel" )
 {
-	if ( !GetViewPortInterface() )
+	if ( !gViewPortInterface )
 		return;
 
 	C_TFPlayer *pPlayer = C_TFPlayer::GetLocalTFPlayer();
@@ -97,22 +97,22 @@ CON_COMMAND( showmapinfo, "Show map info panel" )
 		     ( ( pPlayer->GetTeamNumber() != TEAM_UNASSIGNED ) && ( pPlayer->GetPlayerClass()->GetClassIndex() != TF_CLASS_UNDEFINED ) ) )
 		{
 			// close all the other panels that could be open
-			GetViewPortInterface()->ShowPanel( PANEL_TEAM, false );
-			GetViewPortInterface()->ShowPanel( PANEL_ARENA_TEAM, false );
-			GetViewPortInterface()->ShowPanel( PANEL_ARENA_WIN, false );
-			GetViewPortInterface()->ShowPanel( PANEL_CLASS_RED, false );
-			GetViewPortInterface()->ShowPanel( PANEL_CLASS_BLUE, false );
-			GetViewPortInterface()->ShowPanel( PANEL_INTRO, false );
-			GetViewPortInterface()->ShowPanel( PANEL_ROUNDINFO, false );
+			gViewPortInterface->ShowPanel( PANEL_TEAM, false );
+			gViewPortInterface->ShowPanel( PANEL_ARENA_TEAM, false );
+			gViewPortInterface->ShowPanel( PANEL_ARENA_WIN, false );
+			gViewPortInterface->ShowPanel( PANEL_CLASS_RED, false );
+			gViewPortInterface->ShowPanel( PANEL_CLASS_BLUE, false );
+			gViewPortInterface->ShowPanel( PANEL_INTRO, false );
+			gViewPortInterface->ShowPanel( PANEL_ROUNDINFO, false );
 
-			GetViewPortInterface()->ShowPanel( PANEL_MAPINFO, true );
+			gViewPortInterface->ShowPanel( PANEL_MAPINFO, true );
 		}
 	}
 }
 
 CON_COMMAND( changeteam, "Choose a new team" )
 {
-	if ( !GetViewPortInterface() )
+	if ( !gViewPortInterface )
 		return;
 
 	C_TFPlayer *pPlayer = C_TFPlayer::GetLocalTFPlayer();
@@ -123,18 +123,18 @@ CON_COMMAND( changeteam, "Choose a new team" )
 	{
 		if ( TFGameRules()->IsInArenaMode() == false || TFGameRules()->IsInTournamentMode() == true )
 		{
-			GetViewPortInterface()->ShowPanel( PANEL_TEAM, true );
+			gViewPortInterface->ShowPanel( PANEL_TEAM, true );
 		}
 		else if ( TFGameRules()->IsInArenaMode() == true )
 		{
-			GetViewPortInterface()->ShowPanel( PANEL_ARENA_TEAM, true );
+			gViewPortInterface->ShowPanel( PANEL_ARENA_TEAM, true );
 		}
 	}
 }
 
 CON_COMMAND( changeclass, "Choose a new class" )
 {
-	if ( !GetViewPortInterface() )
+	if ( !gViewPortInterface )
 		return;
 
 	C_TFPlayer *pPlayer = C_TFPlayer::GetLocalTFPlayer();
@@ -150,16 +150,16 @@ CON_COMMAND( changeclass, "Choose a new class" )
 		switch( pPlayer->GetTeamNumber() )
 		{
 		case TF_TEAM_RED:
-			GetViewPortInterface()->ShowPanel( PANEL_CLASS_RED, true );
+			gViewPortInterface->ShowPanel( PANEL_CLASS_RED, true );
 			break;
 		case TF_TEAM_BLUE:
-			GetViewPortInterface()->ShowPanel( PANEL_CLASS_BLUE, true );
+			gViewPortInterface->ShowPanel( PANEL_CLASS_BLUE, true );
 			break;
 		case TEAM_SPECTATOR:
 			{
 				if( TFGameRules() && TFGameRules()->IsInArenaMode() == true )
 				{
-					GetViewPortInterface()->ShowPanel( PANEL_CLASS_BLUE, true );
+					gViewPortInterface->ShowPanel( PANEL_CLASS_BLUE, true );
 				}
 			}
 			break;
@@ -171,22 +171,22 @@ CON_COMMAND( changeclass, "Choose a new class" )
 
 CON_COMMAND( togglescores, "Toggles score panel")
 {
-	if ( !GetViewPortInterface() )
+	if ( !gViewPortInterface )
 		return;
 
-	IViewPortPanel *scoreboard = GetViewPortInterface()->FindPanelByName( PANEL_SCOREBOARD );
+	IViewPortPanel *scoreboard = gViewPortInterface->FindPanelByName( PANEL_SCOREBOARD );
 
 	if ( !scoreboard )
 		return;
 
 	if ( scoreboard->IsVisible() )
 	{
-		GetViewPortInterface()->ShowPanel( scoreboard, false );
+		gViewPortInterface->ShowPanel( scoreboard, false );
 		GetClientVoiceMgr()->StopSquelchMode();
 	}
 	else
 	{
-		GetViewPortInterface()->ShowPanel( scoreboard, true );
+		gViewPortInterface->ShowPanel( scoreboard, true );
 	}
 }
 
@@ -221,7 +221,7 @@ void TFViewport::ApplySchemeSettings( vgui::IScheme *pScheme )
 {
 	BaseClass::ApplySchemeSettings( pScheme );
 
-	GetHud().InitColors( pScheme );
+	gHUD.InitColors( pScheme );
 
 	SetPaintBackgroundEnabled( false );
 
@@ -361,7 +361,7 @@ void TFViewport::OnScreenSizeChanged( int iOldWide, int iOldTall )
 	BaseClass::OnScreenSizeChanged( iOldWide, iOldTall );
 
 	// we've changed resolution, let's try to figure out if we need to show any of our menus
-	if ( !GetViewPortInterface() )
+	if ( !gViewPortInterface )
 		return;
 
 	C_TFPlayer *pPlayer = C_TFPlayer::GetLocalTFPlayer();
@@ -380,10 +380,10 @@ void TFViewport::OnScreenSizeChanged( int iOldWide, int iOldTall )
 				switch( pPlayer->GetTeamNumber() )
 				{
 				case TF_TEAM_RED:
-					GetViewPortInterface()->ShowPanel( PANEL_CLASS_RED, true );
+					gViewPortInterface->ShowPanel( PANEL_CLASS_RED, true );
 					break;
 				case TF_TEAM_BLUE:
-					GetViewPortInterface()->ShowPanel( PANEL_CLASS_BLUE, true );
+					gViewPortInterface->ShowPanel( PANEL_CLASS_BLUE, true );
 					break;
 				}
 			}

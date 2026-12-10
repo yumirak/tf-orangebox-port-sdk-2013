@@ -113,7 +113,7 @@ void CTFHudPlayerClass::Reset()
 {
 	m_flNextThink = gpGlobals->curtime + 0.05f;
 
-	GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "HudSpyDisguiseHide" );
+	g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "HudSpyDisguiseHide" );
 }
 
 //-----------------------------------------------------------------------------
@@ -244,7 +244,7 @@ void CTFHudPlayerClass::FireGameEvent( IGameEvent * event )
 			m_pSpyImage->SetVisible( true );
 			m_pSpyOutlineImage->SetVisible( true );
 
-			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( bFadeIn ? "HudSpyDisguiseFadeIn" : "HudSpyDisguiseFadeOut" );
+			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( bFadeIn ? "HudSpyDisguiseFadeIn" : "HudSpyDisguiseFadeOut" );
 		}
 	}
 }
@@ -423,7 +423,7 @@ void CTFHudPlayerHealth::SetHealth( int iNewHealth, int iMaxHealth, int	iMaxBuff
 				if ( !m_pHealthBonusImage->IsVisible() )
 				{
 					m_pHealthBonusImage->SetVisible( true );
-					GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( this, "HudHealthBonusPulse" );
+					g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( this, "HudHealthBonusPulse" );
 				}
 
 				m_pHealthBonusImage->SetDrawColor( Color( 255, 255, 255, 255 ) );
@@ -449,7 +449,7 @@ void CTFHudPlayerHealth::SetHealth( int iNewHealth, int iMaxHealth, int	iMaxBuff
 				if ( !m_pHealthBonusImage->IsVisible() )
 				{
 					m_pHealthBonusImage->SetVisible( true );
-					GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( this, "HudHealthDyingPulse" );
+					g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( this, "HudHealthDyingPulse" );
 				}
 
 				m_pHealthBonusImage->SetDrawColor( m_clrHealthDeathWarningColor );
@@ -502,8 +502,8 @@ void CTFHudPlayerHealth::HideHealthBonusImage( void )
 	{
 		m_pHealthBonusImage->SetBounds( m_nBonusHealthOrigX, m_nBonusHealthOrigY, m_nBonusHealthOrigW, m_nBonusHealthOrigH );
 		m_pHealthBonusImage->SetVisible( false );
-		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( this, "HudHealthBonusPulseStop" );
-		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( this, "HudHealthDyingPulseStop" );
+		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( this, "HudHealthBonusPulseStop" );
+		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( this, "HudHealthDyingPulseStop" );
 	}
 }
 
@@ -533,7 +533,7 @@ DECLARE_HUDELEMENT( CTFHudPlayerStatus );
 //-----------------------------------------------------------------------------
 CTFHudPlayerStatus::CTFHudPlayerStatus( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "HudPlayerStatus" ) 
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 
 	m_pHudPlayerClass = new CTFHudPlayerClass( this, "HudPlayerClass" );

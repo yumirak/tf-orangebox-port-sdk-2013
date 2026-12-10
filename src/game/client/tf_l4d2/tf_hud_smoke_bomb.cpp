@@ -32,7 +32,7 @@ DECLARE_HUDELEMENT( CHudSmokeBomb );
 CHudSmokeBomb::CHudSmokeBomb( const char *pName ) :
 	vgui::Panel( NULL, "HudSmokeBomb" ), CHudElement( pName )
 {
-	SetParent( GetClientMode()->GetViewport() );
+	SetParent( g_pClientMode->GetViewport() );
 	m_pIcon = NULL;
 
 	SetHiddenBits( HIDEHUD_PLAYERDEAD );
@@ -62,7 +62,7 @@ void CHudSmokeBomb::Paint()
 {
 	if ( !m_pIcon )
 	{
-		m_pIcon = HudIcons().GetIcon( "cond_smoke_bomb" );
+		m_pIcon = gHUD.GetIcon( "cond_smoke_bomb" );
 	}
 
 	int x, y, w, h;

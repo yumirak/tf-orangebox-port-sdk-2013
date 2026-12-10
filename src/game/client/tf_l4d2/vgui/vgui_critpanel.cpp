@@ -84,7 +84,7 @@ DECLARE_HUDELEMENT( CCriticalPanel );
 //-----------------------------------------------------------------------------
 CCriticalPanel::CCriticalPanel( const char *pElementName ) : CHudElement( pElementName ), BaseClass( NULL, "CriticalPanel" )
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 	SetScheme( "ClientScheme" );
 

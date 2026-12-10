@@ -354,11 +354,11 @@ void CTFMapOverview::ToggleZoom( void )
 	switch( _cl_minimapzoom.GetInt() )
 	{
 	case 0:
-		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "MapZoomLevel1" );
+		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "MapZoomLevel1" );
 		break;
 	case 1:
 	default:
-		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "MapZoomLevel2" );
+		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "MapZoomLevel2" );
 		break;
 	}
 }
@@ -379,21 +379,21 @@ void CTFMapOverview::SetMode(int mode)
 	{
 		ShowPanel( false );
 
-		GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "MapOff" );
+		g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "MapOff" );
 	}
 	else if ( mode == MAP_MODE_INSET )
 	{
 		switch( _cl_minimapzoom.GetInt() )
 		{
 		case 0:
-			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "MapZoomLevel1" );
+			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "MapZoomLevel1" );
 			break;
 		case 1:
-			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "MapZoomLevel2" );
+			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "MapZoomLevel2" );
 			break;
 		case 2:
 		default:
-			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "MapZoomLevel3" );
+			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "MapZoomLevel3" );
 			break;
 		}
 
@@ -405,9 +405,9 @@ void CTFMapOverview::SetMode(int mode)
 		ShowPanel( true );
 
 		if ( m_nMode == MAP_MODE_FULL )
-			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "MapScaleToSmall" );
+			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "MapScaleToSmall" );
 		else
-			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "SnapToSmall" );
+			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "SnapToSmall" );
 	}
 	else if ( mode == MAP_MODE_FULL )
 	{
@@ -416,9 +416,9 @@ void CTFMapOverview::SetMode(int mode)
 		ShowPanel( true );
 
 		if ( m_nMode == MAP_MODE_INSET )
-			GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "ZoomToLarge" );
+			g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "ZoomToLarge" );
 		else
-            GetClientMode()->GetViewportAnimationController()->StartAnimationSequence( "SnapToLarge" );
+            g_pClientMode->GetViewportAnimationController()->StartAnimationSequence( "SnapToLarge" );
 	}
 
 	// finally set mode

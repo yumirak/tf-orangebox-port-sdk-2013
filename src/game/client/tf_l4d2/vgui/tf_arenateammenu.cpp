@@ -91,7 +91,7 @@ void CTFArenaTeamMenu::ShowPanel( bool bShow )
 	if ( BaseClass::IsVisible() == bShow )
 		return;
 	
-	if ( !gameuifuncs || !GetViewPortInterface() || !engine )
+	if ( !gameuifuncs || !gViewPortInterface || !engine )
 		return;
 
 	if ( bShow )
@@ -117,8 +117,8 @@ void CTFArenaTeamMenu::ShowPanel( bool bShow )
 			return;
 		}
 
-		GetViewPortInterface()->ShowPanel( PANEL_CLASS_RED, false );
-		GetViewPortInterface()->ShowPanel( PANEL_CLASS_BLUE, false );
+		gViewPortInterface->ShowPanel( PANEL_CLASS_RED, false );
+		gViewPortInterface->ShowPanel( PANEL_CLASS_BLUE, false );
 
 		engine->CheckPoint( "TeamMenu" );
 
@@ -285,8 +285,8 @@ void CTFArenaTeamMenu::OnKeyCodePressed( KeyCode code )
 	}
 	else if ( m_iScoreBoardKey != BUTTON_CODE_INVALID && m_iScoreBoardKey == code )
 	{
-		GetViewPortInterface()->ShowPanel( PANEL_SCOREBOARD, true );
-		GetViewPortInterface()->PostMessageToPanel( PANEL_SCOREBOARD, new KeyValues( "PollHideCode", "code", code ) );
+		gViewPortInterface->ShowPanel( PANEL_SCOREBOARD, true );
+		gViewPortInterface->PostMessageToPanel( PANEL_SCOREBOARD, new KeyValues( "PollHideCode", "code", code ) );
 	}
 	else
 	{

@@ -36,7 +36,7 @@ void CTFViewRender::Render2DEffectsPostHUD( const CViewSetup &view )
 	CViewRender::Render2DEffectsPostHUD( view );
 
 	// if we're in the intro menus
-	if ( GetViewPortInterface()->GetActivePanel() != NULL )
+	if ( gViewPortInterface->GetActivePanel() != NULL )
 	{
 		DoEnginePostProcessing( view.x, view.y, view.width, view.height, false, true );
 	}

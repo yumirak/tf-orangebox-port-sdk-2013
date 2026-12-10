@@ -408,7 +408,7 @@ void CTFSpectatorGUI::ShowPanel(bool bShow)
 		{
 			if ( pStatus )
 			{
-				pStatus->SetParent( GetClientMode()->GetViewport() );
+				pStatus->SetParent( g_pClientMode->GetViewport() );
 			}
 
 			if ( pEngBuilds )

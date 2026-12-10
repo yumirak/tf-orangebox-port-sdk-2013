@@ -50,7 +50,7 @@ DECLARE_HUDELEMENT_DEPTH( CTFWaitingForPlayersPanel, 1 );
 CTFWaitingForPlayersPanel::CTFWaitingForPlayersPanel( const char *pElementName )
 	: EditablePanel( NULL, "WaitingForPlayersPanel" ), CHudElement( pElementName )
 {
-	Panel *pParent = GetClientMode()->GetViewport();
+	Panel *pParent = g_pClientMode->GetViewport();
 	SetParent( pParent );
 	SetScheme( "ClientScheme" );
 }

@@ -141,14 +141,14 @@ void CTFClientScoreBoardDialog::ShowPanel( bool bShow )
 		return;
 	}
 
-	int iRenderGroup = GetHud().LookupRenderGroupIndexByName( "global" );
+	int iRenderGroup = gHUD.LookupRenderGroupIndexByName( "global" );
 
 	if ( bShow )
 	{		
 		SetVisible( true );
 		MoveToFront();
 
-		GetHud().LockRenderGroup( iRenderGroup );
+		gHUD.LockRenderGroup( iRenderGroup );
 
 		// Clear the selected item, this forces the default to the local player
 		SectionedListPanel *pList = GetSelectedPlayerList();
@@ -161,7 +161,7 @@ void CTFClientScoreBoardDialog::ShowPanel( bool bShow )
 	{
 		SetVisible( false );
 
-		GetHud().UnlockRenderGroup( iRenderGroup );
+		gHUD.UnlockRenderGroup( iRenderGroup );
 	}
 
 	SetDialogVariable( "blueteamname", g_pVGuiLocalize->Find( "TF_ScoreBoard_Blue" ) );

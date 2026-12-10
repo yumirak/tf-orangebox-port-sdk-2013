@@ -629,7 +629,7 @@ void CTFArenaWinPanel::OnTick()
 
 	if ( m_bShouldBeVisible == true )
 	{
-		IViewPortPanel *scoreboard = GetViewPortInterface()->FindPanelByName( PANEL_SCOREBOARD );
+		IViewPortPanel *scoreboard = gViewPortInterface->FindPanelByName( PANEL_SCOREBOARD );
 
 		if ( !scoreboard )
 			return;

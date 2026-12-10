@@ -168,9 +168,9 @@ public:
 		if ( bShow )
 		{
 			// make sure the Red class menu isn't open
-			if ( GetViewPortInterface() )
+			if ( gViewPortInterface )
 			{
-				GetViewPortInterface()->ShowPanel( PANEL_CLASS_RED, false );
+				gViewPortInterface->ShowPanel( PANEL_CLASS_RED, false );
 			}
 
 			for( int i = 0; i < GetChildCount(); i++ ) 
@@ -247,9 +247,9 @@ public:
 		if ( bShow )
 		{
 			// make sure the Red class menu isn't open
-			if ( GetViewPortInterface() )
+			if ( gViewPortInterface )
 			{
-				GetViewPortInterface()->ShowPanel( PANEL_CLASS_BLUE, false );
+				gViewPortInterface->ShowPanel( PANEL_CLASS_BLUE, false );
 			}
 		}
 
