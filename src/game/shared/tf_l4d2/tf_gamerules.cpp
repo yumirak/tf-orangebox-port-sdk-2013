@@ -47,6 +47,12 @@
 	#include "tf_weaponbase_grenadeproj.h"
 	#include "engine/IEngineSound.h"
 	#include "soundenvelope.h"
+	#ifdef NEXT_BOT
+		#include "nav_mesh/tf_nav_area.h"
+		#include "bot/tf_bot.h"
+		#include "bot/tf_bot_manager.h"
+		#include "bot/map_entities/tf_bot_roster.h"
+	#endif
 #endif
 
 // memdbgon must be the last include file in a .cpp file!!!
@@ -131,6 +137,8 @@ ConVar mp_tournament_stopwatch( "mp_tournament_stopwatch", "1", FCVAR_REPLICATED
 ConVar tf_arena_force_class( "tf_arena_force_class", "0", FCVAR_REPLICATED | FCVAR_NOTIFY | FCVAR_DEVELOPMENTONLY | FCVAR_CHEAT, "Forces players to play a random class each time they spawn." );
 ConVar tf_arena_change_limit( "tf_arena_change_limit", "1", FCVAR_REPLICATED | FCVAR_NOTIFY | FCVAR_DEVELOPMENTONLY | FCVAR_CHEAT, "Number of times players can change their class when mp_force_random_class is being used." );
 ConVar tf_arena_override_cap_enable_time( "tf_arena_override_cap_enable_time", "-1", FCVAR_REPLICATED | FCVAR_NOTIFY, "Overrides the time (in seconds) it takes for the capture point to become enable, -1 uses the level designer specified time." );
+
+ConVar tf_classlimit( "tf_classlimit", "0", FCVAR_REPLICATED | FCVAR_NOTIFY, "Limit on how many players can be any class (i.e. tf_class_limit 2 would limit 2 players per class).\n", true, 0.f, false, 0.f );
 
 extern ConVar tf_arena_preround_time;
 extern ConVar tf_arena_max_streak;
@@ -524,6 +532,12 @@ CTFGameRules::CTFGameRules()
 
 	m_flSendNotificationTime = 0.0f;
 
+	m_areHealthAndAmmoVectorsReady = false;
+
+	m_redPayloadToPush = NULL;
+	m_bluePayloadToPush = NULL;
+	m_redPayloadToBlock = NULL;
+	m_bluePayloadToBlock = NULL;
 #else // GAME_DLL
 
 	ListenForGameEvent( "game_newmap" );
@@ -657,6 +671,42 @@ void CTFGameRules::Activate()
 	{
 		m_nGameType.Set( TF_GAMETYPE_CP );
 	}
+
+#ifdef GAME_DLL
+	m_redPayloadToPush = NULL;
+	m_bluePayloadToPush = NULL;
+	m_redPayloadToBlock = NULL;
+	m_bluePayloadToBlock = NULL;
+#ifdef NEXT_BOT
+	// bot roster
+	m_hBlueBotRoster = NULL;
+	m_hRedBotRoster = NULL;
+	CHandle<CTFBotRoster> hBotRoster = dynamic_cast< CTFBotRoster* >( gEntList.FindEntityByClassname( NULL, "bot_roster" ) );
+	while ( hBotRoster != NULL )
+	{
+		if ( FStrEq( hBotRoster->m_teamName.ToCStr(), "blue" ) )
+		{
+			m_hBlueBotRoster = hBotRoster;
+		}
+		else if ( FStrEq( hBotRoster->m_teamName.ToCStr(), "red" ) )
+		{
+			m_hRedBotRoster = hBotRoster;
+		}
+		else
+		{
+			if ( m_hBlueBotRoster == NULL )
+			{
+				m_hBlueBotRoster = hBotRoster;
+			}
+			if ( m_hRedBotRoster == NULL )
+			{
+				m_hRedBotRoster = hBotRoster;
+			}
+		}
+		hBotRoster = dynamic_cast< CTFBotRoster* >( gEntList.FindEntityByClassname( hBotRoster, "bot_roster" ) );
+	}
+#endif
+#endif
 
 	CArenaLogic *pArenaLogic = dynamic_cast< CArenaLogic * > (gEntList.FindEntityByClassname( NULL, "tf_logic_arena" ) );
 
@@ -874,6 +924,16 @@ void CTFGameRules::SetupOnRoundStart( void )
 	}
 #ifdef GAME_DLL
 	m_szMostRecentCappers[0] = 0;
+
+	// All entities have been spawned, now activate them
+	m_areHealthAndAmmoVectorsReady = false;
+	m_ammoVector.RemoveAll();
+	m_healthVector.RemoveAll();
+
+	m_redPayloadToPush = NULL;
+	m_bluePayloadToPush = NULL;
+	m_redPayloadToBlock = NULL;
+	m_bluePayloadToBlock = NULL;
 #endif
 }
 
@@ -2211,6 +2271,14 @@ VoiceCommandMenuItem_t *CTFGameRules::VoiceCommand( CBaseMultiplayerPlayer *pPla
 			if ( pTFPlayer )
 			{
 				pTFPlayer->DoAnimationEvent( PLAYERANIMEVENT_VOICE_COMMAND_GESTURE, iActivity );
+
+				// Note when we call for a Medic.
+				// Hardcoding this for menu 0, item 0 is an ugly hack, but we don't have a good way to
+				// translate this at this level without plumbing a through bunch of stuff (MSB)
+				if ( iMenu == 0 && iItem == 0 )
+				{
+					pTFPlayer->NoteMedicCall();
+				}
 			}
 		}
 	}
@@ -5332,4 +5400,456 @@ void CTFGameRules::RemovePlayerFromQueue( CTFPlayer *pPlayer )
 	m_hArenaPlayerQueue.FindAndRemove( pPlayer );
 }
 
+
+#ifdef GAME_DLL
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+void CTFGameRules::OnDispenserBuilt( CBaseEntity *dispenser )
+{
+	if ( !m_healthVector.HasElement( dispenser ) )
+	{
+		m_healthVector.AddToTail( dispenser );
+	}
+
+	if ( !m_ammoVector.HasElement( dispenser ) )
+	{
+		m_ammoVector.AddToTail( dispenser );
+	}
+}
+
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+void CTFGameRules::OnDispenserDestroyed( CBaseEntity *dispenser )
+{
+	m_healthVector.FindAndFastRemove( dispenser );
+	m_ammoVector.FindAndFastRemove( dispenser );
+}
+//-----------------------------------------------------------------------------
+// Purpose: Compute internal vectors of health and ammo locations
+//-----------------------------------------------------------------------------
+void CTFGameRules::ComputeHealthAndAmmoVectors( void )
+{
+	m_ammoVector.RemoveAll();
+	m_healthVector.RemoveAll();
+
+	CBaseEntity *pEnt = gEntList.FirstEnt();
+	while( pEnt )
+	{
+		if ( pEnt->ClassMatches( "func_regenerate" ) || pEnt->ClassMatches( "item_healthkit*" ) )
+		{
+			m_healthVector.AddToTail( pEnt );
+		}
+
+		if ( pEnt->ClassMatches( "func_regenerate" ) || pEnt->ClassMatches( "item_ammopack*" ) )
+		{
+			m_ammoVector.AddToTail( pEnt );
+		}
+
+		pEnt = gEntList.NextEnt( pEnt );
+	}
+
+	m_areHealthAndAmmoVectorsReady = true;
+}
+//-----------------------------------------------------------------------------
+// Purpose: Return vector of health entities
+//-----------------------------------------------------------------------------
+const CUtlVector< CHandle< CBaseEntity > > &CTFGameRules::GetHealthEntityVector( void )
+{
+	// lazy-populate health and ammo vector since some maps (Dario!) move these entities around between stages
+	if ( !m_areHealthAndAmmoVectorsReady )
+	{
+		ComputeHealthAndAmmoVectors();
+	}
+
+	return m_healthVector;
+}
+
+
+//-----------------------------------------------------------------------------
+// Purpose: Return vector of ammo entities
+//-----------------------------------------------------------------------------
+const CUtlVector< CHandle< CBaseEntity > > &CTFGameRules::GetAmmoEntityVector( void )
+{
+	// lazy-populate health and ammo vector since some maps (Dario!) move these entities around between stages
+	if ( !m_areHealthAndAmmoVectorsReady )
+	{
+		ComputeHealthAndAmmoVectors();
+	}
+
+	return m_ammoVector;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: Return the Payload cart the given team needs to push to win, or NULL if none currently exists
+//-----------------------------------------------------------------------------
+CHandle< CTeamTrainWatcher > CTFGameRules::GetPayloadToPush( int pushingTeam ) const
+{
+	if ( TFGameRules()->GetGameType() != TF_GAMETYPE_ESCORT )
+		return NULL;
+
+	if ( pushingTeam == TF_TEAM_RED )
+	{
+		if ( m_redPayloadToPush == NULL )
+		{
+			// find our cart!
+			if ( TFGameRules()->HasMultipleTrains() )
+			{
+				// find the red cart
+			}
+			else
+			{
+				// normal Escort scenario, red always blocks
+				return NULL;
+			}
+		}
+
+		return m_redPayloadToPush;
+	}
+
+	if ( pushingTeam == TF_TEAM_BLUE )
+	{
+		if ( m_bluePayloadToPush == NULL )
+		{
+			if ( TFGameRules()->HasMultipleTrains() )
+			{
+				// find the blue cart
+			}
+			else
+			{
+				// only one cart in the map, and we need to push it
+				CTeamTrainWatcher *watcher = NULL;
+				while( ( watcher = dynamic_cast< CTeamTrainWatcher * >( gEntList.FindEntityByClassname( watcher, "team_train_watcher" ) ) ) != NULL )
+				{
+					if ( !watcher->IsDisabled() )
+					{
+						m_bluePayloadToPush = watcher;
+						break;
+					}
+				}
+			}
+		}
+
+		return m_bluePayloadToPush;
+	}
+
+	return NULL;
+}
+
+
+//-----------------------------------------------------------------------------
+// Purpose: Return the Payload cart the given player needs to block from advancing, or NULL if none currently exists
+//-----------------------------------------------------------------------------
+CHandle< CTeamTrainWatcher > CTFGameRules::GetPayloadToBlock( int blockingTeam ) const
+{
+	if ( TFGameRules()->GetGameType() != TF_GAMETYPE_ESCORT )
+		return NULL;
+
+	if ( blockingTeam == TF_TEAM_RED )
+	{
+		if ( m_redPayloadToBlock == NULL )
+		{
+			// find our cart!
+			if ( TFGameRules()->HasMultipleTrains() )
+			{
+				// find the red cart
+			}
+			else
+			{
+				// normal Escort scenario, red always blocks
+				CTeamTrainWatcher *watcher = NULL;
+				while( ( watcher = dynamic_cast< CTeamTrainWatcher * >( gEntList.FindEntityByClassname( watcher, "team_train_watcher" ) ) ) != NULL )
+				{
+					if ( !watcher->IsDisabled() )
+					{
+						m_redPayloadToBlock = watcher;
+						break;
+					}
+				}
+			}
+		}
+
+		return m_redPayloadToBlock;
+	}
+
+	if ( blockingTeam == TF_TEAM_BLUE )
+	{
+		if ( m_bluePayloadToBlock == NULL )
+		{
+			if ( TFGameRules()->HasMultipleTrains() )
+			{
+				// find the blue cart
+			}
+			else
+			{
+				// normal Payload, blue never blocks
+				return NULL;
+			}
+		}
+
+		return m_bluePayloadToBlock;
+	}
+
+	return NULL;
+}
+#endif
+#ifdef GAME_DLL
+//-----------------------------------------------------------------------------
+// Populate vector with set of control points the player needs to capture
+void CTFGameRules::CollectCapturePoints( CBasePlayer *player, CUtlVector< CTeamControlPoint * > *captureVector )
+{
+	if ( !captureVector )
+		return;
+
+	captureVector->RemoveAll();
+
+	CTeamControlPointMaster *pMaster = g_hControlPointMasters.Count() ? g_hControlPointMasters[0] : NULL;
+	if ( pMaster )
+	{
+		// special case hack for KotH mode to use control points that are locked at the start of the round
+		if ( IsInKothMode() && pMaster->GetNumPoints() == 1 )
+		{
+			captureVector->AddToTail( pMaster->GetControlPoint( 0 ) );
+			return;
+		}
+
+		for( int i=0; i<pMaster->GetNumPoints(); ++i )
+		{
+			CTeamControlPoint *point = pMaster->GetControlPoint( i );
+			if ( point && pMaster->IsInRound( point ) )
+			{
+				if ( ObjectiveResource()->GetOwningTeam( point->GetPointIndex() ) == player->GetTeamNumber() )
+					continue;
+
+				if ( player && player->IsBot() && point->ShouldBotsIgnore() )
+					continue;
+
+				if ( ObjectiveResource()->TeamCanCapPoint( point->GetPointIndex(), player->GetTeamNumber() ) )
+				{
+					if ( TeamplayGameRules()->TeamMayCapturePoint( player->GetTeamNumber(), point->GetPointIndex() ) )
+					{
+						// unlocked point not on our team available to capture
+						captureVector->AddToTail( point );
+					}
+				}
+			}
+		}
+	}
+}
+
+
+//-----------------------------------------------------------------------------
+// Populate vector with set of control points the player needs to defend from capture
+void CTFGameRules::CollectDefendPoints( CBasePlayer *player, CUtlVector< CTeamControlPoint * > *defendVector )
+{
+	if ( !defendVector )
+		return;
+
+	defendVector->RemoveAll();
+
+	CTeamControlPointMaster *pMaster = g_hControlPointMasters.Count() ? g_hControlPointMasters[0] : NULL;
+	if ( pMaster )
+	{
+		for( int i=0; i<pMaster->GetNumPoints(); ++i )
+		{
+			CTeamControlPoint *point = pMaster->GetControlPoint( i );
+			if ( point && pMaster->IsInRound( point ) )
+			{
+				if ( ObjectiveResource()->GetOwningTeam( point->GetPointIndex() ) != player->GetTeamNumber() )
+					continue;
+
+				if ( player && player->IsBot() && point->ShouldBotsIgnore() )
+					continue;
+
+				if ( ObjectiveResource()->TeamCanCapPoint( point->GetPointIndex(), GetEnemyTeam( player->GetTeamNumber() ) ) )
+				{
+					if ( TeamplayGameRules()->TeamMayCapturePoint( GetEnemyTeam( player->GetTeamNumber() ), point->GetPointIndex() ) )
+					{
+						// unlocked point on our team vulnerable to capture
+						defendVector->AddToTail( point );
+					}
+				}
+			}
+		}
+	}
+}
+
+
+//-----------------------------------------------------------------------------
+CObjectSentrygun *CTFGameRules::FindSentryGunWithMostKills( int team )
+{
+	CObjectSentrygun *dangerousSentry = NULL;
+	int dangerousSentryKills = -1;
+
+	for ( int i=0; i<IBaseObjectAutoList::AutoList().Count(); ++i )
+	{
+		CBaseObject *pObj = static_cast< CBaseObject* >( IBaseObjectAutoList::AutoList()[i] );
+		if ( pObj->ObjectType() == OBJ_SENTRYGUN && pObj->GetTeamNumber() == team && pObj->GetKills() >= dangerousSentryKills )
+		{
+			dangerousSentryKills = pObj->GetKills();
+			dangerousSentry = static_cast<CObjectSentrygun *>( pObj );
+		}
+	}
+
+	return dangerousSentry;
+}
+//-----------------------------------------------------------------------------
+// Purpose: Restrict team human players can join
+//-----------------------------------------------------------------------------
+int CTFGameRules::GetAssignedHumanTeam( void )
+{
+	return TEAM_ANY;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+int CTFGameRules::GetClassLimit( int iClass )
+{
+#if defined( TF_UNUSED )
+	if ( IsInTournamentMode() || IsPasstimeMode() )
+	{
+		switch ( iClass )
+		{
+			case TF_CLASS_SCOUT: return tf_tournament_classlimit_scout.GetInt(); break;
+			case TF_CLASS_SNIPER: return tf_tournament_classlimit_sniper.GetInt(); break;
+			case TF_CLASS_SOLDIER: return tf_tournament_classlimit_soldier.GetInt(); break;
+			case TF_CLASS_DEMOMAN: return tf_tournament_classlimit_demoman.GetInt(); break;
+			case TF_CLASS_MEDIC: return tf_tournament_classlimit_medic.GetInt(); break;
+			case TF_CLASS_HEAVYWEAPONS: return tf_tournament_classlimit_heavy.GetInt(); break;
+			case TF_CLASS_PYRO: return tf_tournament_classlimit_pyro.GetInt(); break;
+			case TF_CLASS_SPY: return tf_tournament_classlimit_spy.GetInt(); break;
+			case TF_CLASS_ENGINEER: return tf_tournament_classlimit_engineer.GetInt(); break;
+			default:
+				break;
+		}
+	}
+	else if ( IsInHighlanderMode() )
+	{
+		return 1;
+	}
+	else
+#endif
+	if ( tf_classlimit.GetInt() )
+	{
+		return tf_classlimit.GetInt();
+	}
+
+	return NO_CLASS_LIMIT;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+bool CTFGameRules::CanPlayerChooseClass( CBasePlayer *pPlayer, int iClass )
+{
+	int iClassLimit = GetClassLimit( iClass );
+
+#ifdef TF_RAID_MODE
+	if ( IsRaidMode() && !pPlayer->IsBot() )
+	{
+		// bots are exempt from class limits, to allow for additional support bot "friends"
+		if ( pPlayer->GetTeamNumber() == TF_TEAM_BLUE )
+		{
+			if ( tf_raid_allow_all_classes.GetBool() == false )
+			{
+				if ( iClass == TF_CLASS_SCOUT )
+					return false;
+
+				if ( iClass == TF_CLASS_SPY )
+					return false;
+			}
+
+			if ( tf_raid_enforce_unique_classes.GetBool() )
+			{
+				// only one of each class on the raiding team
+				iClassLimit = 1;
+			}
+		}
+	}
+	else if ( IsBossBattleMode() )
+	{
+		return true;
+	}
+	else
+#endif // TF_RAID_MODE
+
+	if ( iClassLimit == NO_CLASS_LIMIT )
+		return true;
+
+	if ( pPlayer->GetTeamNumber() != TF_TEAM_BLUE && pPlayer->GetTeamNumber() != TF_TEAM_RED )
+		return true;
+#ifdef GAME_DLL
+	CTFTeam *pTeam = assert_cast<CTFTeam*>(pPlayer->GetTeam());
+#else
+	C_TFTeam *pTeam = assert_cast<C_TFTeam*>(pPlayer->GetTeam());
+#endif
+	if ( !pTeam )
+		return true;
+
+	int iTeamClassCount = 0;
+	for ( int iPlayer = 0; iPlayer < pTeam->GetNumPlayers(); iPlayer++ )
+	{
+		CTFPlayer *pTFPlayer = ToTFPlayer( pTeam->GetPlayer( iPlayer ) );
+		if ( pTFPlayer && pTFPlayer != pPlayer && pTFPlayer->GetPlayerClass()->GetClassIndex() == iClass )
+		{
+			iTeamClassCount++;
+		}
+	}
+
+	return ( iTeamClassCount < iClassLimit );
+}
+
+#ifdef NEXT_BOT
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+void CTFGameRules::OnNavMeshLoad( void )
+{
+	TheNavMesh->SetPlayerSpawnName( "info_player_teamspawn" );
+}
+
+bool CTFGameRules::CanBotChangeClass( CBasePlayer* pPlayer )
+{
+	// if there's a roster for this bot's team, check to see if the level designer has allowed the bot to change class
+	// used when the bot dies and wants to see if it can change class
+	CTFPlayer *pTFPlayer = ToTFPlayer( pPlayer );
+	if ( pTFPlayer && pTFPlayer->GetPlayerClass() && pTFPlayer->GetPlayerClass()->GetClassIndex() != TF_CLASS_UNDEFINED )
+	{
+		switch ( pPlayer->GetTeamNumber() )
+		{
+			case TF_TEAM_RED:  return m_hRedBotRoster ? m_hRedBotRoster->IsClassChangeAllowed() : true; break;
+			case TF_TEAM_BLUE: return m_hBlueBotRoster ? m_hBlueBotRoster->IsClassChangeAllowed() : true; break;
+		}
+	}
+	return true;
+}
+
+bool CTFGameRules::CanBotChooseClass( CBasePlayer *pPlayer, int iClass )
+{
+	// if there's a roster for this bot's team, then check to see if the class the bot has requested is allowed by the roster
+	bool bCanChooseClass = CanPlayerChooseClass( pPlayer, iClass );
+	if ( bCanChooseClass )
+	{
+		// now check rosters...
+		switch ( pPlayer->GetTeamNumber() )
+		{
+			case TF_TEAM_RED:
+				bCanChooseClass = m_hRedBotRoster ? m_hRedBotRoster->IsClassAllowed( iClass ) : true;
+				break;
+			case TF_TEAM_BLUE:
+				bCanChooseClass = m_hBlueBotRoster ? m_hBlueBotRoster->IsClassAllowed( iClass ) : true;
+				break;
+			default:
+				// no roster - spectator team
+				bCanChooseClass = true;
+				break;
+		}
+	}
+	return bCanChooseClass;
+}
+#endif // NEXT_BOT
+#endif
 #endif

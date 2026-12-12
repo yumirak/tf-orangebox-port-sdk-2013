@@ -15,6 +15,9 @@
 #include "team.h"
 #include "hl2orange.spa.h"
 
+#ifdef NEXT_BOT
+#include "NextBotManager.h"
+#endif
 // Must run with -gamestats to be able to turn on/off stats with ConVar below.
 static ConVar tf_stats_track( "tf_stats_track", "1", FCVAR_NONE, "Turn on//off tf stats tracking." );
 static ConVar tf_stats_verbose( "tf_stats_verbose", "0", FCVAR_NONE, "Turn on//off verbose logging of stats." );
@@ -590,6 +593,14 @@ void CTFGameStats::Event_PlayerFiredWeapon( CTFPlayer *pPlayer, bool bCritical )
 					pWeaponStats->iCritShotsFired++;
 				}
 			}
+
+			// need a better place to do this
+			pPlayer->OnMyWeaponFired( pTFWeapon );
+
+#ifdef NEXT_BOT
+			// inform the bots
+			TheNextBots().OnWeaponFired( pPlayer, pTFWeapon );
+#endif
 		}
 	}
 

@@ -17,19 +17,25 @@
 #include "bot/behavior/engineer/tf_bot_engineer_move_to_build.h"
 
 
+#ifdef TF_RAID_MODE
 #include "raid/tf_raid_logic.h"
+#endif
 
+#ifdef TF_RAID_MODE
 // this was useful when engineers build at their normal (slow) rate to make sure initial sentries get built in time
 ConVar tf_raid_engineer_infinte_metal( "tf_raid_engineer_infinte_metal", "1", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY );
+#endif
 
 
 //---------------------------------------------------------------------------------------------
 Action< CTFBot > *CTFBotEngineerBuild::InitialContainedAction( CTFBot *me )
 {
+#if defined( TF_RAID_MODE )
 	if ( TFGameRules()->IsPVEModeActive() )
 	{
 		return new CTFBotEngineerMoveToBuild;
 	}
+#endif
 
 	return new CTFBotEngineerBuildTeleportEntrance;
 }
@@ -45,11 +51,13 @@ ActionResult< CTFBot >	CTFBotEngineerBuild::OnStart( CTFBot *me, Action< CTFBot 
 //---------------------------------------------------------------------------------------------
 ActionResult< CTFBot >	CTFBotEngineerBuild::Update( CTFBot *me, float interval )
 {
+#if defined( TF_RAID_MODE )
 	if ( TFGameRules()->IsPVEModeActive() && tf_raid_engineer_infinte_metal.GetBool() )
 	{
 		// infinite ammo
 		me->GiveAmmo( 1000, TF_AMMO_METAL, true );
 	}
+#endif
 
 	return Continue();
 }

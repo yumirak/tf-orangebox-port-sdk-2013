@@ -62,6 +62,8 @@ public:
 	virtual void	DestroySounds( void );
 	virtual void	Precache( void );
 
+	bool			CanAirBlast() const { return true; };
+
 	Vector GetVisualMuzzlePos();
 	Vector GetFlameOriginPos();
 #if defined( CLIENT_DLL )

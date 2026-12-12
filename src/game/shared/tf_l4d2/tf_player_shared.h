@@ -173,6 +173,9 @@ public:
 	bool	ShouldShowRecentlyTeleported( void );
 #endif
 
+	bool	IsInvulnerable( void );
+	bool	IsStealthed( void );
+
 	void	Disguise( int nTeam, int nClass );
 	void	CompleteDisguise( void );
 	void	RemoveDisguise( void );
@@ -210,6 +213,8 @@ public:
 	void	RecalculateChargeEffects( bool bInstantRemove = false );
 	int		FindHealerIndex( CBaseEntity *pPlayer );
 	EHANDLE	GetFirstHealer();
+	CBaseEntity *GetHealerByIndex( int index );
+	bool HealerIsDispenser( int index );
 	void	CheckForAchievement( int iAchievement );
 
 
@@ -225,7 +230,6 @@ public:
 
 	int		GetArenaNumChanges( void ) { return m_nArenaNumChanges; }
 
-	CBaseEntity *GetHealerByIndex( int index );
 	int		GetNumHealers( void ) { return m_nNumHealers; }
 
 	void	Burn( CTFPlayer *pPlayer, CTFWeaponBase *pWeapon );

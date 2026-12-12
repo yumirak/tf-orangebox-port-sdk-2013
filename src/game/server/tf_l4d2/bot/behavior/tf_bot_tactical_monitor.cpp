@@ -33,7 +33,9 @@
 #include "bot/map_entities/tf_bot_hint_sentrygun.h"
 
 #include "tf_obj_sentrygun.h"
+#if defined( TF_ITEM_ECON )
 #include "tf_item_system.h"
+#endif
 
 extern ConVar tf_bot_health_ok_ratio;
 extern ConVar tf_bot_health_critical_ratio;
@@ -253,11 +255,13 @@ ActionResult< CTFBot >	CTFBotTacticalMonitor::Update( CTFBot *me, float interval
 	// check if we need to get to cover
 	QueryResultType shouldRetreat = me->GetIntentionInterface()->ShouldRetreat( me );
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
 		// never retreat in MvM mode
 		shouldRetreat = ANSWER_NO;
 	}
+#endif
 
 	if ( shouldRetreat == ANSWER_YES )
 	{
@@ -284,10 +288,12 @@ ActionResult< CTFBot >	CTFBotTacticalMonitor::Update( CTFBot *me, float interval
 
 	bool isAvailable = ( me->GetIntentionInterface()->ShouldHurry( me ) != ANSWER_YES );
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() && me->HasTheFlag() )
 	{
 		isAvailable = false;
 	}
+#endif
 
 	// collect ammo and health kits, unless we're in a big hurry
 	if ( isAvailable && m_maintainTimer.IsElapsed() )
@@ -318,10 +324,12 @@ ActionResult< CTFBot >	CTFBotTacticalMonitor::Update( CTFBot *me, float interval
 
 		bool shouldDestroySentries = true;
 
+#if defined( TF_MVM_MODE )
 		if ( TFGameRules()->IsMannVsMachineMode() )
 		{
 			shouldDestroySentries = false;
 		}
+#endif
 
 		// destroy enemy sentry guns we've encountered
 		if ( shouldDestroySentries && me->GetEnemySentry() && CTFBotDestroyEnemySentry::IsPossible( me ) )
@@ -582,7 +590,7 @@ bool CTFBotTacticalMonitor::ShouldOpportunisticallyTeleport( CTFBot *me ) const
 	// if I'm an engineer who hasn't placed his teleport entrance yet, don't use friend's teleporter
 	if ( me->IsPlayerClass( TF_CLASS_ENGINEER ) )
 	{
-		CBaseObject *teleporterEntrance = me->GetObjectOfType( OBJ_TELEPORTER, MODE_TELEPORTER_ENTRANCE );
+		CBaseObject *teleporterEntrance = me->GetObjectOfType( OBJ_TELEPORTER_ENTRANCE );
 
 		return ( teleporterEntrance != NULL );
 	}
@@ -622,7 +630,7 @@ CObjectTeleporter *CTFBotTacticalMonitor::FindNearbyTeleporter( CTFBot *me )
 
 	for( int j=0; j<objVector.Count(); ++j )
 	{
-		if ( objVector[j]->GetType() == OBJ_TELEPORTER )
+		if ( objVector[j]->GetType() == OBJ_TELEPORTER_ENTRANCE )
 		{
 			CObjectTeleporter *teleporter = (CObjectTeleporter *)objVector[j];
 

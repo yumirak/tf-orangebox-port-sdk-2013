@@ -118,10 +118,12 @@ bool CTFBotGetHealth::IsPossible( CTFBot *me )
 	}
 #endif // TF_RAID_MODE
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
 		return false;
 	}
+#endif
 
 	float healthRatio = (float)me->GetHealth() / (float)me->GetMaxHealth();
 

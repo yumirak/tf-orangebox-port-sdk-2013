@@ -324,6 +324,9 @@ public:
 	void DetonateOwnedObjectsOfType( int iType );
 	void StartBuildingObjectOfType( int iType );
 
+	void OnSapperPlaced( CBaseEntity *sappedObject );			// invoked when we place a sapper on an enemy building
+	bool IsPlacingSapper( void ) const;							// return true if we are a spy who placed a sapper on a building in the last few moments
+
 	CTFTeam *GetTFTeam( void );
 	CTFTeam *GetOpposingTFTeam( void );
 
@@ -364,6 +367,11 @@ public:
 	bool GetMedigunAutoHeal( void ){ return m_bMedigunAutoHeal; }
 	void SetMedigunAutoHeal( bool bMedigunAutoHeal ){ m_bMedigunAutoHeal = bMedigunAutoHeal; }
 	CBaseEntity		*MedicGetHealTarget( void );
+	float			MedicGetChargeLevel( CTFWeaponBase **pRetMedigun = NULL );
+
+	bool IsCallingForMedic( void ) const;			// return true if this player has called for a Medic in the last few seconds
+	float GetTimeSinceCalledForMedic( void ) const;
+	void NoteMedicCall( void );
 
 	bool ShouldAutoRezoom( void ) { return m_bAutoRezoom; }
 	void SetAutoRezoom( bool bAutoRezoom ) { m_bAutoRezoom = bAutoRezoom; }
@@ -478,6 +486,8 @@ public:
 	virtual bool Weapon_Switch( CBaseCombatWeapon *pWeapon, int viewmodelindex = 0 );
 	virtual void Weapon_Drop( CBaseCombatWeapon *pWeapon, const Vector *pvecTarget , const Vector *pVelocity );
 
+	virtual void		OnMyWeaponFired( CBaseCombatWeapon *weapon );	// call this when this player fires a weapon to allow other systems to react
+
 	void				ManageRegularWeapons( TFPlayerClassData_t *pData );
 	void				ManageBuilderWeapons( TFPlayerClassData_t *pData );
 	virtual CBaseEntity	*GiveNamedItem( const char *szName, int iSubType = 0, CScriptCreatedItem *pScriptItem = NULL );
@@ -517,12 +527,12 @@ public:
 	void				HandleAchievement_Medic_AssistHeavy( CTFPlayer *pPunchVictim );
 	void				HandleAchievement_Pyro_BurnFromBehind( CTFPlayer *pBurner );
 
-private:
 
 	int					GetAutoTeam( void );
 
 	// Creation/Destruction.
 	void				InitClass( void );
+private:
 	void				GiveDefaultItems();
 	bool				SelectSpawnSpot( const char *pEntClassName, CBaseEntity* &pSpot );
 	void				PrecachePlayerModels( void );
@@ -688,6 +698,28 @@ private:
 	int			m_iPreviousteam;
 
 	CNetworkVar( bool, m_bArenaSpectator );
+private:
+	IntervalTimer		m_calledForMedicTimer;
+	CountdownTimer		m_placedSapperTimer;
+
+	CountdownTimer		m_inCombatThrottleTimer;
+public:
+	bool IsAnyEnemySentryAbleToAttackMe( void );		// return true if any enemy sentry has LOS and is facing me and is in range to attack
+	bool IsThreatAimingTowardMe( CBaseEntity *threat, float cosTolerance = 0.8f );	// return true if the given threat is aiming in our direction
+	bool IsThreatFiringAtMe( CBaseEntity *threat );		// return true if the given threat is aiming in our direction and firing its weapon
+	bool IsInCombat( void ) const;								// return true if we are engaged in active combat
+
+	bool IsCapturingPoint( void );
+
+#ifdef NEXT_BOT
+	virtual void OnNavAreaChanged( CNavArea *enteredArea, CNavArea *leftArea );	// invoked (by UpdateLastKnownArea) when we enter a new nav area (or it is reset to NULL)
+
+	// given a vector of points, return the point we can actually travel to the quickest (requires a nav mesh)
+	CTeamControlPoint *SelectClosestControlPointByTravelDistance( CUtlVector< CTeamControlPoint * > *pointVector ) const;
+
+	Vector EstimateProjectileImpactPosition( float pitch, float yaw, float initVel );	// estimate where a projectile fired will initially hit (it may bounce on from there)
+	Vector EstimateStickybombProjectileImpactPosition( float pitch, float yaw, float charge );	// Estimate where a stickybomb projectile will hit, using given pitch, yaw, and weapon charge (0-1)
+#endif
 };
 
 //-----------------------------------------------------------------------------
@@ -708,6 +740,35 @@ inline int CTFPlayer::StateGet( void ) const
 	return m_Shared.m_nPlayerState;
 }
 
+inline bool CTFPlayer::IsInCombat( void ) const
+{
+	// the simplest condition is whether we've been firing our weapon very recently
+	return GetTimeSinceWeaponFired() < 2.0f;
+}
 
+inline void CTFPlayer::OnSapperPlaced( CBaseEntity *sappedObject )
+{
+	m_placedSapperTimer.Start( 3.0f );
+}
+
+inline bool CTFPlayer::IsPlacingSapper( void ) const
+{
+	return !m_placedSapperTimer.IsElapsed();
+}
+
+inline bool CTFPlayer::IsCallingForMedic( void ) const
+{
+	return m_calledForMedicTimer.HasStarted() && m_calledForMedicTimer.IsLessThen( 5.0f );
+}
+
+inline float CTFPlayer::GetTimeSinceCalledForMedic() const
+{
+	return m_calledForMedicTimer.GetElapsedTime();
+}
+
+inline void CTFPlayer::NoteMedicCall( void )
+{
+	m_calledForMedicTimer.Start();
+}
 
 #endif	// TF_PLAYER_H

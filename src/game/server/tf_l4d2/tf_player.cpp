@@ -58,6 +58,15 @@
 #include "recipientfilter.h"
 #include "ilagcompensationmanager.h"
 
+#include "tf_obj_sentrygun.h"
+#include "movevars_shared.h"
+#include "tf_weapon_pipebomblauncher.h"
+#ifdef NEXT_BOT
+	#include "bot/tf_bot.h"
+	#include "bot/tf_bot_manager.h"
+	#include "NextBotUtil.h"
+#endif
+
 // memdbgon must be the last include file in a .cpp file!!!
 #include "tier0/memdbgon.h"
 
@@ -101,6 +110,11 @@ extern ConVar spec_freeze_time;
 extern ConVar spec_freeze_traveltime;
 extern ConVar sv_maxunlag;
 
+#ifdef NEXT_BOT
+ConVar tf_nav_in_combat_range( "tf_nav_in_combat_range", "1000", FCVAR_CHEAT );
+extern ConVar	tf_bot_quota_mode;
+extern ConVar	tf_bot_quota;
+#endif
 // -------------------------------------------------------------------------------- //
 // Player animation event. Sent to the client when a player fires, jumps, reloads, etc..
 // -------------------------------------------------------------------------------- //
@@ -1040,6 +1054,9 @@ void CTFPlayer::Spawn()
 
 	m_flTauntAttackTime = 0;
 	m_iTauntAttack = TAUNTATK_NONE;
+
+	m_calledForMedicTimer.Invalidate();
+	m_placedSapperTimer.Invalidate();
 }
 
 //-----------------------------------------------------------------------------
@@ -1608,6 +1625,89 @@ int CTFPlayer::GetAutoTeam( void )
 
 	if ( pBlue && pRed )
 	{
+#ifdef NEXT_BOT
+		CTFBot *pPlayerBot = dynamic_cast<CTFBot*>( this );
+		if ( FStrEq( tf_bot_quota_mode.GetString(), "fill" ) && ( tf_bot_quota.GetInt() > 0 ) && !( pPlayerBot && pPlayerBot->HasAttribute( CTFBot::QUOTA_MANANGED ) ) )
+		{
+			// We're using 'tf_bot_quota_mode fill' to keep the teams even so balance based on the human players on each team
+			int nPlayerCountRed = 0;
+			int nPlayerCountBlue = 0;
+
+			for ( int i = 1; i <= gpGlobals->maxClients; ++i )
+			{
+				CBasePlayer *pPlayer = UTIL_PlayerByIndex( i );
+
+				if ( pPlayer == NULL )
+					continue;
+
+				if ( FNullEnt( pPlayer->edict() ) )
+					continue;
+
+				if ( !pPlayer->IsConnected() )
+					continue;
+
+				if ( !pPlayer->IsPlayer() )
+					continue;
+
+				CTFBot* pBot = dynamic_cast<CTFBot*>( pPlayer );
+				if ( pBot && pBot->HasAttribute( CTFBot::QUOTA_MANANGED ) )
+					continue;
+
+				if ( pPlayer->GetTeamNumber() == TF_TEAM_RED )
+				{
+					nPlayerCountRed++;
+				}
+				else if( pPlayer->GetTeamNumber() == TF_TEAM_BLUE )
+				{
+					nPlayerCountBlue++;
+				}
+			}
+
+			if ( nPlayerCountRed < nPlayerCountBlue )
+			{
+				iTeam = TF_TEAM_RED;
+			}
+			else if ( nPlayerCountBlue < nPlayerCountRed )
+			{
+				iTeam = TF_TEAM_BLUE;
+			}
+			else if ( pRed->GetRole() == TEAM_ROLE_DEFENDERS
+				|| TFGameRules()->GetGameType() == TF_GAMETYPE_ESCORT )
+			{
+				// AutoTeam should give new players to the attackers on A/D maps if the teams are even
+				iTeam = TF_TEAM_BLUE;
+			}
+			else
+			{
+				// teams have an even number of human players, pick a random team
+				iTeam = RandomInt( 0, 1 ) ? TF_TEAM_RED : TF_TEAM_BLUE;
+			}
+
+			bool bKick = false;
+			// Now we have a team we want to join to balance the human players, can we join it?
+			if ( iTeam == TF_TEAM_RED )
+			{
+				if ( pBlue->GetNumPlayers() < pRed->GetNumPlayers() )
+				{
+					bKick = true;
+				}
+			}
+			else
+			{
+				if ( pRed->GetNumPlayers() < pBlue->GetNumPlayers() )
+				{
+					bKick = true;
+				}
+			}
+
+			if ( !bKick || TheTFBots().RemoveBotFromTeamAndKick( iTeam ) )
+			{
+				return iTeam;
+			}
+
+			// If kick needed but failed, fall through to default logic
+		}
+#endif
 		if ( pBlue->GetNumPlayers() < pRed->GetNumPlayers() )
 		{
 			iTeam = TF_TEAM_BLUE;
@@ -5624,6 +5724,54 @@ void CTFPlayer::Weapon_Drop( CBaseCombatWeapon *pWeapon, const Vector *pvecTarge
 }
 
 //-----------------------------------------------------------------------------
+// Purpose: Call this when this player fires a weapon to allow other systems to react
+//-----------------------------------------------------------------------------
+void CTFPlayer::OnMyWeaponFired( CBaseCombatWeapon *weapon )
+{
+	BaseClass::OnMyWeaponFired( weapon );
+
+	// mark region as 'in combat'
+	if ( m_inCombatThrottleTimer.IsElapsed() )
+	{
+		CTFWeaponBase *tfWeapon = static_cast< CTFWeaponBase * >( weapon );
+
+		if ( !tfWeapon )
+		{
+			return;
+		}
+
+		switch ( tfWeapon->GetWeaponID() )
+		{
+		case TF_WEAPON_MEDIGUN:
+		case TF_WEAPON_PDA:
+		case TF_WEAPON_PDA_ENGINEER_BUILD:
+		case TF_WEAPON_PDA_ENGINEER_DESTROY:
+		case TF_WEAPON_PDA_SPY:
+		case TF_WEAPON_BUILDER:
+		case TF_WEAPON_DISPENSER:
+		case TF_WEAPON_INVIS:
+		case TF_WEAPON_LUNCHBOX:
+		case TF_WEAPON_WRENCH:			// skip this so engineer building doesn't mark 'in combat'
+			// not a 'combat' weapon
+			return;
+		};
+
+		// important to keep this at one second, so rate cvars make sense (units/sec)
+		m_inCombatThrottleTimer.Start( 1.0f );
+
+#ifdef NEXT_BOT
+		// only search up/down StepHeight as a cheap substitute for line of sight
+		CUtlVector< CNavArea * > nearbyAreaVector;
+		CollectSurroundingAreas( &nearbyAreaVector, GetLastKnownArea(), tf_nav_in_combat_range.GetFloat(), StepHeight, StepHeight );
+
+		for( int i=0; i<nearbyAreaVector.Count(); ++i )
+		{
+			static_cast< CTFNavArea * >( nearbyAreaVector[i] )->OnCombat();
+		}
+#endif
+	}
+}
+//-----------------------------------------------------------------------------
 // Purpose: Remove invisibility, called when player attacks
 //-----------------------------------------------------------------------------
 void CTFPlayer::RemoveInvisibility( void )
@@ -7521,3 +7669,402 @@ void CAchievementData::DumpDamagers( void )
 	}
 }
 
+// NEXT BOT RELATED
+
+//-----------------------------------------------------------------------------
+// Purpose: Return true if any enemy sentry has LOS and is facing me and is in range to attack
+//-----------------------------------------------------------------------------
+bool CTFPlayer::IsAnyEnemySentryAbleToAttackMe( void )
+{
+	if ( m_Shared.InCond( TF_COND_DISGUISED ) ||
+		 m_Shared.InCond( TF_COND_DISGUISING ) ||
+		 m_Shared.IsStealthed() )
+	{
+		// I'm a disguised or cloaked Spy
+		return false;
+	}
+
+	for ( int i=0; i<IBaseObjectAutoList::AutoList().Count(); ++i )
+	{
+		CBaseObject* pObj = static_cast< CBaseObject* >( IBaseObjectAutoList::AutoList()[i] );
+		if ( pObj->ObjectType() != OBJ_SENTRYGUN )
+			continue;
+
+		if ( pObj->GetTFTeam() == GetTFTeam() )
+			continue;
+
+		if ( pObj->HasSapper() )
+			continue;
+
+		if ( pObj->IsPlasmaDisabled() )
+			continue;
+
+		if ( pObj->IsDisabled() )
+			continue;
+
+		if ( pObj->IsBuilding() )
+			continue;
+
+		if ( pObj->IsCarried() )
+			continue;
+
+		// are we in range?
+		if ( ( GetAbsOrigin() - pObj->GetAbsOrigin() ).IsLengthGreaterThan( SENTRY_MAX_RANGE ) )
+			continue;
+
+		// is the sentry aiming towards me?
+		if ( !IsThreatAimingTowardMe( pObj, 0.95f ) )
+			continue;
+
+		// does the sentry have clear line of fire?
+		if ( !IsLineOfSightClear( pObj, IGNORE_ACTORS ) )
+			continue;
+
+		// this sentry can attack me
+		return true;
+	}
+
+	return false;
+}
+//-----------------------------------------------------------------------------------------------------
+// Return true if the given threat is aiming in our direction
+bool CTFPlayer::IsThreatAimingTowardMe( CBaseEntity *threat, float cosTolerance )
+{
+	CTFPlayer *player = ToTFPlayer( threat );
+	Vector to = GetAbsOrigin() - threat->GetAbsOrigin();
+	float threatRange = to.NormalizeInPlace();
+	Vector forward;
+
+	if ( player == NULL )
+	{
+		CObjectSentrygun *sentry = dynamic_cast< CObjectSentrygun * >( threat );
+		if ( sentry )
+		{
+			// are we in range?
+			if ( threatRange < SENTRY_MAX_RANGE )
+			{
+				// is it pointing at us?
+				AngleVectors( sentry->GetTurretAngles(), &forward );
+
+				if ( DotProduct( to, forward ) > cosTolerance )
+				{
+					return true;
+				}
+			}
+		}
+
+		// not a player, not a sentry, not a threat?
+		return false;
+	}
+
+	// is the player pointing at me?
+	player->EyeVectors( &forward );
+
+	if ( DotProduct( to, forward ) > cosTolerance )
+	{
+		return true;
+	}
+
+	return false;
+}
+
+//-----------------------------------------------------------------------------------------------------
+// Return true if the given threat is aiming in our direction and firing its weapon
+bool CTFPlayer::IsThreatFiringAtMe( CBaseEntity *threat )
+{
+	if ( IsThreatAimingTowardMe( threat ) )
+	{
+		CTFPlayer *player = ToTFPlayer( threat );
+
+		if ( player )
+		{
+			return player->IsFiringWeapon();
+		}
+
+		CObjectSentrygun *sentry = dynamic_cast< CObjectSentrygun * >( threat );
+		if ( sentry )
+		{
+			return sentry->GetTimeSinceLastFired() < 1.0f;
+		}
+	}
+
+	return false;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose: Returns true if the player is capturing a point.
+//-----------------------------------------------------------------------------
+bool CTFPlayer::IsCapturingPoint()
+{
+	CTriggerAreaCapture *pAreaTrigger = GetControlPointStandingOn();
+	if ( pAreaTrigger )
+	{
+		CTeamControlPoint *pCP = pAreaTrigger->GetControlPoint();
+		if ( pCP )
+		{
+			if ( TeamplayGameRules()->TeamMayCapturePoint( GetTeamNumber(), pCP->GetPointIndex() ) &&
+				TeamplayGameRules()->PlayerMayCapturePoint( this, pCP->GetPointIndex() ) )
+			{
+				// if we own this point, we're no longer "capturing" it
+				return pCP->GetOwner() != GetTeamNumber();
+			}
+		}
+	}
+
+	return false;
+}
+
+#ifdef NEXT_BOT
+//-----------------------------------------------------------------------------
+// Estimate where a stickybomb projectile will hit,
+// using given pitch, yaw, and weapon charge (0-1)
+//-----------------------------------------------------------------------------
+Vector CTFPlayer::EstimateStickybombProjectileImpactPosition( float pitch, float yaw, float charge )
+{
+	// estimate impact spot
+	float initVel = charge * ( TF_PIPEBOMB_MAX_CHARGE_VEL - TF_PIPEBOMB_MIN_CHARGE_VEL ) + TF_PIPEBOMB_MIN_CHARGE_VEL;
+	// CALL_ATTRIB_HOOK_FLOAT( initVel, mult_projectile_range );
+
+	return EstimateProjectileImpactPosition( pitch, yaw, initVel );
+}
+
+//-----------------------------------------------------------------------------
+// Estimate where a projectile fired will initially hit (it may bounce on from there),
+// using given pitch, yaw, and initial velocity.
+//-----------------------------------------------------------------------------
+Vector CTFPlayer::EstimateProjectileImpactPosition( float pitch, float yaw, float initVel )
+{
+	// copied from CTFWeaponBaseGun::FirePipeBomb()
+	Vector vecForward, vecRight, vecUp;
+	QAngle angles( pitch, yaw, 0.0f );
+	AngleVectors( angles, &vecForward, &vecRight, &vecUp );
+
+	// we will assume bots never flip viewmodels
+	float fRight = 8.f;
+	Vector vecSrc = Weapon_ShootPosition();
+	vecSrc += vecForward * 16.0f + vecRight * fRight + vecUp * -6.0f;
+
+	const float initVelScale = 0.9f;
+	Vector vecVelocity = initVelScale * ( ( vecForward * initVel ) + ( vecUp * 200.0f ) );
+
+	const float timeStep = 0.01f;
+	const float maxTime = 5.0f;
+
+	Vector pos = vecSrc;
+	Vector lastPos = pos;
+	const float g = GetCurrentGravity();
+
+
+	// compute forward facing unit vector in horiz plane
+	Vector alongDir = vecForward;
+	alongDir.z = 0.0f;
+	alongDir.NormalizeInPlace();
+
+	float alongVel = FastSqrt( vecVelocity.x * vecVelocity.x + vecVelocity.y * vecVelocity.y );
+
+	trace_t trace;
+	NextBotTraceFilterIgnoreActors traceFilter( NULL, COLLISION_GROUP_NONE );
+
+	float t;
+	for( t = 0.0f; t < maxTime; t += timeStep )
+	{
+		float along = alongVel * t;
+		float height = vecVelocity.z * t - 0.5f * g * t * t;
+
+		pos.x = vecSrc.x + alongDir.x * along;
+		pos.y = vecSrc.y + alongDir.y * along;
+		pos.z = vecSrc.z + height;
+
+		UTIL_TraceHull( lastPos, pos, -Vector(8,8,8), Vector(8,8,8), MASK_SOLID_BRUSHONLY, &traceFilter, &trace );
+
+		if ( trace.DidHit() )
+		{
+#ifdef STAGING_ONLY
+			if ( tf_debug_ballistics.GetBool() )
+			{
+				NDebugOverlay::Cross3D( trace.endpos, 10.0f, 100, 255, 0, true, NDEBUG_PERSIST_TILL_NEXT_SERVER );
+			}
+#endif
+			break;
+		}
+
+#ifdef STAGING_ONLY
+		if ( tf_debug_ballistics.GetBool() )
+		{
+			NDebugOverlay::Line( lastPos, pos, 0, 255, 0, false, NDEBUG_PERSIST_TILL_NEXT_SERVER );
+		}
+#endif
+
+		lastPos = pos;
+	}
+
+	return trace.endpos;
+}
+//-----------------------------------------------------------------------------
+/**
+ * Invoked (by UpdateLastKnownArea) when we enter a new nav area (or it is reset to NULL)
+ */
+void CTFPlayer::OnNavAreaChanged( CNavArea *enteredArea, CNavArea *leftArea )
+{
+	VPROF_BUDGET( "CTFPlayer::OnNavAreaChanged", "NextBot" );
+
+	if ( !IsAlive() || GetTeamNumber() == TEAM_SPECTATOR )
+	{
+		return;
+	}
+
+	if ( leftArea )
+	{
+		// remove us from old visible set
+		NavAreaCollector wasVisible;
+		leftArea->ForAllPotentiallyVisibleAreas( wasVisible );
+
+		for( int i=0; i<wasVisible.m_area.Count(); ++i )
+		{
+			CTFNavArea *area = (CTFNavArea *)wasVisible.m_area[i];
+			area->RemovePotentiallyVisibleActor( this );
+		}
+	}
+
+
+	if ( enteredArea )
+	{
+		// add us to new visible set
+		// @todo: is it faster to only do this for the areas that changed between sets?
+		NavAreaCollector isVisible;
+		enteredArea->ForAllPotentiallyVisibleAreas( isVisible );
+
+		for( int i=0; i<isVisible.m_area.Count(); ++i )
+		{
+			CTFNavArea *area = (CTFNavArea *)isVisible.m_area[i];
+			area->AddPotentiallyVisibleActor( this );
+		}
+	}
+}
+//-----------------------------------------------------------------------------
+// Usable by CTFPlayers, not just CTFBots
+class CTFPlayertPathCost : public IPathCost
+{
+public:
+	CTFPlayertPathCost( const CTFPlayer *me )
+	{
+		m_me = me;
+		m_stepHeight = StepHeight;
+		m_maxJumpHeight = 72.0f;
+		m_maxDropHeight = 200.0f;
+	}
+
+	virtual float operator()( CNavArea *baseArea, CNavArea *fromArea, const CNavLadder *ladder, const CFuncElevator *elevator, float length ) const
+	{
+		VPROF_BUDGET( "CTFPlayertPathCost::operator()", "NextBot" );
+
+		CTFNavArea *area = (CTFNavArea *)baseArea;
+
+		if ( fromArea == NULL )
+		{
+			// first area in path, no cost
+			return 0.0f;
+		}
+		else
+		{
+			if ( !m_me->IsAreaTraversable( area ) )
+			{
+				return -1.0f;
+			}
+
+			// don't path through enemy spawn rooms
+			if ( ( m_me->GetTeamNumber() == TF_TEAM_RED && area->HasAttributeTF( TF_NAV_SPAWN_ROOM_BLUE ) ) ||
+				 ( m_me->GetTeamNumber() == TF_TEAM_BLUE && area->HasAttributeTF( TF_NAV_SPAWN_ROOM_RED ) ) )
+			{
+				if ( !TFGameRules()->RoundHasBeenWon() )
+				{
+					return -1.0f;
+				}
+			}
+
+			// compute distance traveled along path so far
+			float dist;
+
+			if ( ladder )
+			{
+				dist = ladder->m_length;
+			}
+			else if ( length > 0.0 )
+			{
+				dist = length;
+			}
+			else
+			{
+				dist = ( area->GetCenter() - fromArea->GetCenter() ).Length();
+			}
+
+			// check height change
+			float deltaZ = fromArea->ComputeAdjacentConnectionHeightChange( area );
+
+			if ( deltaZ >= m_stepHeight )
+			{
+				if ( deltaZ >= m_maxJumpHeight )
+				{
+					// too high to reach
+					return -1.0f;
+				}
+
+				// jumping is slower than flat ground
+				const float jumpPenalty = 2.0f;
+				dist *= jumpPenalty;
+			}
+			else if ( deltaZ < -m_maxDropHeight )
+			{
+				// too far to drop
+				return -1.0f;
+			}
+
+			float cost = dist + fromArea->GetCostSoFar();
+
+			return cost;
+		}
+	}
+
+	const CTFPlayer *m_me;
+	float m_stepHeight;
+	float m_maxJumpHeight;
+	float m_maxDropHeight;
+};
+
+//-----------------------------------------------------------------------------
+// Given a vector of points, return the point we can actually travel to the quickest (requires a nav mesh)
+CTeamControlPoint *CTFPlayer::SelectClosestControlPointByTravelDistance( CUtlVector< CTeamControlPoint * > *pointVector ) const
+{
+	if ( !pointVector || pointVector->Count() == 0 )
+	{
+		return NULL;
+	}
+
+	if ( GetLastKnownArea() == NULL )
+	{
+		return NULL;
+	}
+
+	CTeamControlPoint *closestPoint = NULL;
+	float closestPointTravelRange = FLT_MAX;
+	CTFPlayertPathCost cost( this );
+
+	for( int i=0; i<pointVector->Count(); ++i )
+	{
+		CTeamControlPoint *point = pointVector->Element(i);
+
+		if ( IsBot() && point->ShouldBotsIgnore() )
+			continue;
+
+		float travelRange = NavAreaTravelDistance( GetLastKnownArea(), TheTFNavMesh()->GetControlPointCenterArea( point->GetPointIndex() ), cost );
+
+		if ( travelRange >= 0.0 && travelRange < closestPointTravelRange )
+		{
+			closestPoint = point;
+			closestPointTravelRange = travelRange;
+		}
+	}
+
+	return closestPoint;
+}
+#endif // NEXT_BOT

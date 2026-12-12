@@ -542,10 +542,12 @@ void CTFNavMesh::OnRoundRestart( void )
 	// nasty hack
 	TheTFBots().OnRoundRestart();
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
 	{
 		RecomputeInternalData();
 	}
+#endif
 
 	DevMsg( "CTFNavMesh: %d nav areas in mesh.\n", GetNavAreaCount() );
 }
@@ -841,6 +843,7 @@ void CTFNavMesh::CollectControlPointAreas( void )
 // For MvM mode. Mark all nav areas where the bomb can drop and the invaders can reach it.
 void CTFNavMesh::ComputeLegalBombDropAreas( void )
 {
+#if defined( TF_MVM_MODE )
 	if ( !TFGameRules()->IsMannVsMachineMode() )
 	{
 		return;
@@ -925,6 +928,7 @@ void CTFNavMesh::ComputeLegalBombDropAreas( void )
 			}
 		}
 	}
+#endif
 }
 
 
@@ -932,6 +936,7 @@ void CTFNavMesh::ComputeLegalBombDropAreas( void )
 // For MvM mode. Mark all nav areas where the bomb can drop and the invaders can reach it.
 void CTFNavMesh::ComputeBombTargetDistance()
 {
+#if defined( TF_MVM_MODE )
 	if ( !TFGameRules()->IsMannVsMachineMode() )
 	{
 		return;
@@ -1049,6 +1054,7 @@ void CTFNavMesh::ComputeBombTargetDistance()
 			}
 		}
 	}
+#endif
 }
 
 
@@ -1438,7 +1444,9 @@ void CTFNavMesh::ComputeIncursionDistances( void )
 		Warning( "Can't compute incursion distances from the Blue spawn room(s). Bots will perform poorly. This is caused by either a missing func_respawnroom, or missing info_player_teamspawn entities within the func_respawnroom.\n" );
 	}
 
+#if defined( TF_MVM_MODE )
 	if ( !TFGameRules()->IsMannVsMachineMode() )
+#endif
 	{
 		// In Raid mode, the Red (bot) team has no spawn room.
 		// So, we'll assume the Red incursion distance is the inverse of the Blue incursion distance for now.
@@ -1505,11 +1513,13 @@ void CTFNavMesh::ComputeIncursionDistances( CTFNavArea *spawnArea, int team )
 		}
 #endif // TF_RAID_MODE
 
+#if defined( TF_MVM_MODE )
 		// TODO: Ditto for Mann Vs Machine mode
 		if ( TFGameRules()->IsMannVsMachineMode() )
 		{
 			bIgnoreBlockedAreas = true;
 		}
+#endif
 
 		if ( !bIgnoreBlockedAreas )
 		{

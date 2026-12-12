@@ -49,7 +49,11 @@ public:
 	CObjectTeleporter *GetMatchingTeleporter( void );
 	CObjectTeleporter *FindMatch( void );	// Find the teleport partner to this object
 
+	bool IsReady( void );					// is this teleporter connected and functional? (ie: not sapped, disabled, upgrading, unconnected, etc)
 	bool IsMatchingTeleporterReady( void );
+	bool IsSendingPlayer( CTFPlayer *player );	// returns true if we are in the process of teleporting the given player
+	bool IsEntrance( void ) { return GetType() == OBJ_TELEPORTER_ENTRANCE; }
+	bool IsExit( void ) { return GetType() == OBJ_TELEPORTER_EXIT; }
 
 	int GetState( void ) { return m_iState; }	// state of the object ( building, charging, ready etc )
 

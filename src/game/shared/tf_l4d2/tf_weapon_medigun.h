@@ -85,6 +85,7 @@ public:
 #endif
 
 	float			GetChargeLevel( void ) { return m_flChargeLevel; }
+	float			GetMinChargeAmount( void ) { return 1.0f; }
 
 private:
 	bool					FindAndHealTargets( void );

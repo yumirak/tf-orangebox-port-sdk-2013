@@ -232,7 +232,7 @@ void Bot_RunAll( void )
 	{
 		CTFPlayer *pPlayer = ToTFPlayer( UTIL_PlayerByIndex( i ) );
 
-		if ( pPlayer && (pPlayer->GetFlags() & FL_FAKECLIENT) )
+		if ( pPlayer && (pPlayer->GetFlags() & FL_FAKECLIENT) && pPlayer->MyNextBotPointer() == NULL )
 		{
 			Bot_Think( pPlayer );
 		}

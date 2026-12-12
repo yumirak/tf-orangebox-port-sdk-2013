@@ -9,6 +9,7 @@
 #include "bot/behavior/spy/tf_bot_spy_hide.h"
 #include "bot/behavior/spy/tf_bot_spy_lurk.h"
 #include "bot/behavior/spy/tf_bot_spy_attack.h"
+#include "tier1/UtlSortVector.h"
 
 
 //---------------------------------------------------------------------------------------------

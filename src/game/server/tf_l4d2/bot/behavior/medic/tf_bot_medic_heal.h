@@ -53,7 +53,7 @@ private:
 
 	bool IsVisibleToEnemy( CTFBot *me, const Vector &where ) const;
 
-	bool IsReadyToDeployUber( const CWeaponMedigun* pMedigun ) const;
+	bool IsReadyToDeployUber( CWeaponMedigun* pMedigun ) const;
 
 	bool IsGoodUberTarget( CTFPlayer *who ) const;
 

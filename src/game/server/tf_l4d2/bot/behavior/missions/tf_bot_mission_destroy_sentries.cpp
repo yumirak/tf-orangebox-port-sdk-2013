@@ -61,10 +61,12 @@ ActionResult< CTFBot > CTFBotMissionDestroySentries::Update( CTFBot *me, float i
 			// next destroy the most dangerous sentry
  			int iTeam = ( me->GetTeamNumber() == TF_TEAM_RED ) ? TF_TEAM_BLUE : TF_TEAM_RED;
 
+#if defined( TF_MVM_MODE )
 			if ( TFGameRules() && TFGameRules()->IsPVEModeActive() )
 			{
 				iTeam = TF_TEAM_PVE_DEFENDERS;
 			}
+#endif
 
 			m_goalSentry = TFGameRules()->FindSentryGunWithMostKills( iTeam );
 		}

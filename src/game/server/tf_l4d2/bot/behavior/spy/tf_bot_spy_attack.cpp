@@ -138,10 +138,12 @@ ActionResult< CTFBot >	CTFBotSpyAttack::Update( CTFBot *me, float interval )
 	case CTFBot::EXPERT:	behindTolerance = 0.0f;		break;
 	}
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
 		behindTolerance = 0.7071f;
 	}
+#endif
 
 	bool isBehindVictim = DotProduct( playerThreatForward, toPlayerThreat ) > behindTolerance;
 
@@ -167,11 +169,13 @@ ActionResult< CTFBot >	CTFBotSpyAttack::Update( CTFBot *me, float interval )
 		m_isCoverBlown |= ( playerThreat->GetTimeSinceWeaponFired() < 0.25f );
 	}
 	
-	if ( m_isCoverBlown ||
-		 me->m_Shared.InCond( TF_COND_BURNING ) ||
-		 me->m_Shared.InCond( TF_COND_URINE ) ||
-		 me->m_Shared.InCond( TF_COND_STEALTHED_BLINK ) ||
-		 me->m_Shared.InCond( TF_COND_BLEEDING ) )
+	if ( m_isCoverBlown || me->m_Shared.InCond( TF_COND_BURNING )
+#if defined( TF_COND_BLEEDING )
+		 || me->m_Shared.InCond( TF_COND_URINE )
+		 || me->m_Shared.InCond( TF_COND_STEALTHED_BLINK )
+		 || me->m_Shared.InCond( TF_COND_BLEEDING )
+#endif
+	)
 	{
 		isKnifeFight = false;
 	}
@@ -218,6 +222,7 @@ ActionResult< CTFBot >	CTFBotSpyAttack::Update( CTFBot *me, float interval )
 						isMovingTowardVictim = false;
 					}
 				}
+#if defined( TF_MVM_MODE )
 				else if ( TFGameRules()->IsMannVsMachineMode() )
 				{
 					if ( m_chuckleTimer.IsElapsed() )
@@ -226,6 +231,7 @@ ActionResult< CTFBot >	CTFBotSpyAttack::Update( CTFBot *me, float interval )
 						me->EmitSound( "Spy.MVM_Chuckle" );
 					}
 				}
+#endif
 			}
 
 			if ( threatRange < me->GetDesiredAttackRange() )
@@ -352,11 +358,13 @@ QueryResultType CTFBotSpyAttack::ShouldAttack( const INextBot *meBot, const CKno
 {
 	CTFBot *me = ToTFBot( meBot->GetEntity() );
 
-	if ( m_isCoverBlown ||
-		 me->m_Shared.InCond( TF_COND_BURNING ) ||
-		 me->m_Shared.InCond( TF_COND_URINE ) ||
-		 me->m_Shared.InCond( TF_COND_STEALTHED_BLINK ) ||
-		 me->m_Shared.InCond( TF_COND_BLEEDING ) )
+	if ( m_isCoverBlown || me->m_Shared.InCond( TF_COND_BURNING )
+#if defined( TF_COND_BLEEDING )
+		|| me->m_Shared.InCond( TF_COND_URINE )
+		|| me->m_Shared.InCond( TF_COND_STEALTHED_BLINK )
+		|| me->m_Shared.InCond( TF_COND_BLEEDING )
+#endif
+	)
 	{
 		// our cover is blown anyway
 		return ANSWER_YES;

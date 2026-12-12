@@ -43,10 +43,18 @@
 	extern BOOL cease_fire;
 
 	class CHealthKit;
+	class CObjectSentrygun;
+	class CTeamTrainWatcher;
 
+#ifdef NEXT_BOT
+	class CTFNavArea;
+	class CTFBot;
+	class CTFBotRoster;
+#endif // NEXT_BOT
 #endif
 
 extern ConVar	tf_avoidteammates;
+extern ConVar	tf_avoidteammates_pushaway;
 extern ConVar	mp_tournament_blueteamname;
 extern ConVar	mp_tournament_redteamname;
 extern ConVar	tf_arena_force_class;
@@ -59,6 +67,8 @@ enum {
 	STOPWATCH_RUNNING,
 	STOPWATCH_OVERTIME,
 };
+
+#define NO_CLASS_LIMIT -1
 
 class CTFGameRulesProxy : public CTeamplayRoundBasedRulesProxy
 {
@@ -426,6 +436,56 @@ public:
 	int		m_iBirthdayMode;
 
 	float	GetCapturePointTime( void ) { return m_flCapturePointEnableTime; }
+
+#ifdef GAME_DLL
+private:
+	CUtlVector< CHandle< CBaseEntity > > m_ammoVector;			// vector of active ammo entities
+	CUtlVector< CHandle< CBaseEntity > > m_healthVector;		// vector of active health entities
+
+	void ComputeHealthAndAmmoVectors( void );		// compute internal vectors of health and ammo locations
+	bool m_areHealthAndAmmoVectorsReady;
+
+	mutable CHandle< CTeamTrainWatcher > m_redPayloadToPush;
+	mutable CHandle< CTeamTrainWatcher > m_bluePayloadToPush;
+	mutable CHandle< CTeamTrainWatcher > m_redPayloadToBlock;
+	mutable CHandle< CTeamTrainWatcher > m_bluePayloadToBlock;
+
+#ifdef NEXT_BOT
+	// for bot rosters
+	CHandle<CTFBotRoster> m_hBlueBotRoster;
+	CHandle<CTFBotRoster> m_hRedBotRoster;
+#endif
+
+public:
+
+	void	OnDispenserBuilt( CBaseEntity *dispenser );
+	void	OnDispenserDestroyed( CBaseEntity *dispenser );
+
+	const CUtlVector< CHandle< CBaseEntity > > &GetHealthEntityVector( void );		// return vector of health entities
+	const CUtlVector< CHandle< CBaseEntity > > &GetAmmoEntityVector( void );		// return vector of ammo entities
+
+public:
+	// populate vector with set of control points the player needs to capture
+	virtual void CollectCapturePoints( CBasePlayer *player, CUtlVector< CTeamControlPoint * > *captureVector );
+
+	// populate vector with set of control points the player needs to defend from capture
+	virtual void CollectDefendPoints( CBasePlayer *player, CUtlVector< CTeamControlPoint * > *defendVector );
+
+	CHandle< CTeamTrainWatcher > GetPayloadToPush( int pushingTeam ) const;			// return the train watcher for the Payload cart the given team needs to push to win, or NULL if none currently exists
+	CHandle< CTeamTrainWatcher > GetPayloadToBlock( int blockingTeam ) const;		// return the train watcher for the Payload cart the given team needs to block from advancing, or NULL if none currently exists
+
+	CObjectSentrygun *FindSentryGunWithMostKills( int team = TEAM_ANY );
+
+	int				GetAssignedHumanTeam( void );
+
+	int				GetClassLimit( int iClass );
+	bool			CanPlayerChooseClass( CBasePlayer *pPlayer, int iClass );
+#ifdef NEXT_BOT
+	void            OnNavMeshLoad( void );
+	bool            CanBotChangeClass( CBasePlayer* pPlayer );
+	bool            CanBotChooseClass( CBasePlayer *pPlayer, int iClass );
+#endif // NEXT_BOT
+#endif
 };
 
 //-----------------------------------------------------------------------------

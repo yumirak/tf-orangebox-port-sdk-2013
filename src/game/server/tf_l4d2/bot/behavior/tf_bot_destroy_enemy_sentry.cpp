@@ -190,6 +190,7 @@ bool CTFBotDestroyEnemySentry::IsPossible( CTFBot *me )
 	}
 #endif
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
 		if ( me->GetTeamNumber() == TF_TEAM_PVE_INVADERS )
@@ -197,6 +198,7 @@ bool CTFBotDestroyEnemySentry::IsPossible( CTFBot *me )
 			return false;
 		}
 	}
+#endif
 
 	return true;
 }

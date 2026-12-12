@@ -67,7 +67,11 @@ ActionResult< CTFBot >	CTFBotAttack::Update( CTFBot *me, float interval )
 	{
 		if ( threat->IsVisibleRecently() )
 		{
-			if ( isUsingCloseRangeWeapon && !TFGameRules()->IsMannVsMachineMode() )	// all bots in MvM use the default route
+			if ( isUsingCloseRangeWeapon
+#if defined( TF_MVM_MODE )
+				&& !TFGameRules()->IsMannVsMachineMode() // all bots in MvM use the default route
+#endif
+			)
 			{
 				CTFBotPathCost cost( me, SAFEST_ROUTE );
 				m_chasePath.Update( me, threat->GetEntity(), cost );
@@ -102,7 +106,11 @@ ActionResult< CTFBot >	CTFBotAttack::Update( CTFBot *me, float interval )
 				//m_repathTimer.Start( RandomFloat( 0.3f, 0.5f ) );
 				m_repathTimer.Start( RandomFloat( 3.0f, 5.0f ) );
 
-				if ( isUsingCloseRangeWeapon && !TFGameRules()->IsMannVsMachineMode() )	// all bots in MvM use the default route
+				if ( isUsingCloseRangeWeapon
+#if defined( TF_MVM_MODE )
+					&& !TFGameRules()->IsMannVsMachineMode() // all bots in MvM use the default route
+#endif
+				)
 				{
 					CTFBotPathCost cost( me, SAFEST_ROUTE );
 					m_path.Compute( me, threat->GetLastKnownPosition(), cost );
@@ -110,7 +118,11 @@ ActionResult< CTFBot >	CTFBotAttack::Update( CTFBot *me, float interval )
 				else
 				{
 					CTFBotPathCost cost( me, DEFAULT_ROUTE );
-					float maxPathLength = TFGameRules()->IsMannVsMachineMode() ? TFBOT_MVM_MAX_PATH_LENGTH : 0.0f;
+					float maxPathLength = 0.0f;
+#if defined( TF_MVM_MODE )
+					if ( TFGameRules()->IsMannVsMachineMode() )
+						maxPathLength = TFBOT_MVM_MAX_PATH_LENGTH;
+#endif
 					m_path.Compute( me, threat->GetLastKnownPosition(), cost, maxPathLength );
 				}
 			}

@@ -27,11 +27,13 @@ ActionResult< CTFBot > CTFBotTaunt::Update( CTFBot *me, float interval )
 	{
 		if ( m_didTaunt )
 		{
+#if defined( TF_UNUSED )
 			// Stop taunting after a while
 			if ( m_tauntEndTimer.IsElapsed() && me->m_Shared.GetTauntIndex() == TAUNT_LONG )
 			{
 				me->EndLongTaunt();
 			}
+#endif
 
 			if ( me->m_Shared.InCond( TF_COND_TAUNTING ) == false )
 			{
@@ -40,7 +42,11 @@ ActionResult< CTFBot > CTFBotTaunt::Update( CTFBot *me, float interval )
 		}
 		else
 		{
+#if defined( TF_UNUSED )
 			me->HandleTauntCommand();
+#else
+			me->Taunt();
+#endif
 			// Start a timer to end our taunt in case we're still going after awhile
 			m_tauntEndTimer.Start( RandomFloat( 3.f, 5.f ) );	
 			

@@ -40,6 +40,10 @@
 #include "tf_team.h"
 #include "tf_gamestats.h"
 #include "tf_playerclass.h"
+	#ifdef NEXT_BOT
+	#include "NextBotManager.h"
+	#include "tf_weapon_invis.h"
+	#endif
 #endif
 
 ConVar tf_spy_invis_time( "tf_spy_invis_time", "1.0", FCVAR_DEVELOPMENTONLY | FCVAR_REPLICATED, "Transition time in and out of spy invisibility", true, 0.1, true, 5.0 );
@@ -1486,6 +1490,17 @@ void CTFPlayerShared::FadeInvis( float flInvisFadeTime )
 {
 	RemoveCond( TF_COND_STEALTHED );
 
+#ifdef GAME_DLL
+#ifdef NEXT_BOT
+	// inform the bots
+	CTFWeaponInvis *pInvis = dynamic_cast< CTFWeaponInvis * >( m_pOuter->Weapon_OwnsThisID( TF_WEAPON_INVIS ) );
+	if ( pInvis )
+	{
+		TheNextBots().OnWeaponFired( m_pOuter, pInvis );
+	}
+#endif
+#endif
+
 	if ( flInvisFadeTime < 0.15 )
 	{
 		// this was a force respawn, they can attack whenever
@@ -2042,6 +2057,19 @@ EHANDLE CTFPlayerShared::GetFirstHealer()
 		return m_aHealers.Head().pHealer;
 
 	return NULL;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+bool CTFPlayerShared::HealerIsDispenser( int index )
+{
+	int iNumHealers = m_aHealers.Count();
+
+	if ( index < 0 || index >= iNumHealers )
+		return false;
+
+	return m_aHealers[index].bDispenserHeal;
 }
 
 //-----------------------------------------------------------------------------
@@ -3099,7 +3127,31 @@ CBaseEntity *CTFPlayer::MedicGetHealTarget( void )
 	return NULL;
 }
 
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+float CTFPlayer::MedicGetChargeLevel( CTFWeaponBase **pRetMedigun )
+{
+	if ( IsPlayerClass(TF_CLASS_MEDIC) )
+	{
+		CTFWeaponBase *pWpn = ( CTFWeaponBase *)Weapon_OwnsThisID( TF_WEAPON_MEDIGUN );
 
+		if ( pWpn == NULL )
+			return 0;
+
+		CWeaponMedigun *pMedigun = dynamic_cast <CWeaponMedigun*>( pWpn );
+
+		if ( pRetMedigun )
+		{
+			*pRetMedigun = pMedigun;
+		}
+
+		if ( pMedigun )
+			return pMedigun->GetChargeLevel();
+	}
+
+	return 0;
+}
 
 //-----------------------------------------------------------------------------
 // Purpose: 
@@ -3119,3 +3171,33 @@ int CTFPlayer::GetNumActivePipebombs( void )
 	return 0;
 }
 
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+bool CTFPlayerShared::IsInvulnerable( void )
+{
+	bool bInvuln = InCond( TF_COND_INVULNERABLE );
+#if defined( TF_COND_INVULNERABLE_USER_BUFF )
+	bInvuln = InCond( TF_COND_INVULNERABLE ) ||
+				   InCond( TF_COND_INVULNERABLE_USER_BUFF ) ||
+				   InCond( TF_COND_INVULNERABLE_HIDE_UNLESS_DAMAGED ) ||
+				   InCond( TF_COND_INVULNERABLE_CARD_EFFECT );
+#endif
+
+	return bInvuln;
+}
+
+//-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+bool CTFPlayerShared::IsStealthed( void )
+{
+	bool bStealthed = InCond( TF_COND_STEALTHED );
+
+#if defined( TF_COND_STEALTHED_USER_BUFF )
+	bStealthed = InCond( TF_COND_STEALTHED ) || InCond( TF_COND_STEALTHED_USER_BUFF ) || InCond( TF_COND_STEALTHED_USER_BUFF_FADING );
+#endif
+
+	return bStealthed;
+}

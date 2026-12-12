@@ -96,8 +96,10 @@ Action< CTFBot > *CTFBotScenarioMonitor::DesiredScenarioAndClassAction( CTFBot *
 	case CTFBot::MISSION_SEEK_AND_DESTROY:
 		break;
 
+#if defined( TF_MVM_MODE )
 	case CTFBot::MISSION_DESTROY_SENTRIES:
 		return new CTFBotMissionSuicideBomber;
+#endif
 
 	case CTFBot::MISSION_SNIPER:
 		return new CTFBotSniperLurk;
@@ -180,6 +182,7 @@ Action< CTFBot > *CTFBotScenarioMonitor::DesiredScenarioAndClassAction( CTFBot *
 	}
 #endif // TF_RAID_MODE	
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
 		if ( me->IsPlayerClass( TF_CLASS_SPY ) )
@@ -224,6 +227,7 @@ Action< CTFBot > *CTFBotScenarioMonitor::DesiredScenarioAndClassAction( CTFBot *
 		// capture the flag
 		return new CTFBotFetchFlag;
 	}
+#endif
 
 	if ( me->IsPlayerClass( TF_CLASS_SPY ) )
 	{

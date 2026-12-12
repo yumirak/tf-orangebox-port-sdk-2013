@@ -2730,3 +2730,9 @@ void CTFWeaponBase::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 	return;
 }
 #endif // GAME_DLL
+
+
+bool WeaponID_IsSniperRifle( int iWeaponID )
+{
+	return iWeaponID == TF_WEAPON_SNIPERRIFLE;
+}

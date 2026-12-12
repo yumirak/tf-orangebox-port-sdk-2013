@@ -10,6 +10,7 @@
 #include "engine/IEngineSound.h"
 #include "tf_player.h"
 #include "tf_team.h"
+#include "tf_gamerules.h"
 #include "vguiscreen.h"
 #include "world.h"
 #include "explode.h"
@@ -168,6 +169,34 @@ CObjectDispenser::~CObjectDispenser()
 }
 
 //-----------------------------------------------------------------------------
+// Purpose:
+//-----------------------------------------------------------------------------
+void CObjectDispenser::DetonateObject( void )
+{
+	// We already dying?
+	if ( m_bDying )
+		return;
+
+	if ( TFGameRules() )
+	{
+		TFGameRules()->OnDispenserDestroyed( this );
+	}
+
+	BaseClass::DetonateObject();
+}
+
+//-----------------------------------------------------------------------------
+void CObjectDispenser::DestroyObject( void )
+{
+	if ( TFGameRules() )
+	{
+		TFGameRules()->OnDispenserDestroyed( this );
+	}
+
+	BaseClass::DestroyObject();
+}
+
+//-----------------------------------------------------------------------------
 // Purpose: 
 //-----------------------------------------------------------------------------
 void CObjectDispenser::Spawn()
@@ -191,6 +220,9 @@ bool CObjectDispenser::StartBuilding( CBaseEntity *pBuilder )
 	SetModel( DISPENSER_MODEL_BUILDING );
 
 	CreateBuildPoints();
+
+	if( TFGameRules() )
+		TFGameRules()->OnDispenserBuilt( this );
 
 	return BaseClass::StartBuilding( pBuilder );
 }
@@ -592,6 +624,10 @@ int CObjectDispenser::DrawDebugTextOverlays(void)
 	return text_offset;
 }
 
+int CObjectDispenser::GetAvailableMetal( void )
+{
+	return m_iAmmoMetal;
+}
 
 //-----------------------------------------------------------------------------
 // Cart Dispenser
@@ -618,6 +654,9 @@ void CObjectCartDispenser::Spawn( void )
 	SetObjectFlags( GetObjectFlags() | OF_DOESNT_HAVE_A_MODEL );
 	m_takedamage = DAMAGE_NO;
 	m_iUpgradeLevel = 1;
+
+	if( TFGameRules() )
+		TFGameRules()->OnDispenserBuilt( this );
 }
 
 //-----------------------------------------------------------------------------

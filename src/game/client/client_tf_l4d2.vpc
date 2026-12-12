@@ -8,6 +8,7 @@ $Macro SRCDIR		"..\.."
 $Macro GAMENAME 	"tf_l4d2"
 
 $Include "$SRCDIR\game\client\client_base.vpc"
+$Conditional NEXT_BOT "1"
 
 $Configuration
 {
@@ -15,6 +16,7 @@ $Configuration
 	{
 		$AdditionalIncludeDirectories	".\hl2;.\hl2\elements;.\$GAMENAME\;.\$GAMENAME\vgui;..\statemachine;$SRCDIR\game\shared\Multiplayer;$SRCDIR\game\shared\$GAMENAME\;$SRCDIR\game\shared\items;$SRCDIR\game\shared\olditems;$SRCDIR\demo_polish;$BASE"
 		$PreprocessorDefinitions		"$BASE;TF_L4D2_CLIENT_DLL;USES_PERSISTENT_ITEMS;" // DEMOPOLISH_ENABLED
+		$PreprocessorDefinitions		"$BASE;NEXT_BOT" [$NEXT_BOT]
 	}
 }
 
@@ -346,6 +348,12 @@ $Project "Client (TF)"
 				$File	"$GAMENAME\vgui\vgui_rotation_slider.cpp"
 				$File	"$GAMENAME\vgui\vgui_rotation_slider.h"
 			}
+		}
+
+		$Folder	"NextBot" [$NEXT_BOT]
+		{
+			$File	"NextBot\C_NextBot.cpp"
+			$File	"NextBot\C_NextBot.h"
 		}
 
 		$Folder	"game_controls"

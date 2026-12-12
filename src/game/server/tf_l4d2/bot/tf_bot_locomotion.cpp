@@ -41,6 +41,7 @@ void CTFBotLocomotion::Update( void )
 // Move directly towards the given position
 void CTFBotLocomotion::Approach( const Vector &pos, float goalWeight )
 {
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
 		if ( !IsOnGround() && !IsClimbingOrJumping() )
@@ -49,6 +50,7 @@ void CTFBotLocomotion::Approach( const Vector &pos, float goalWeight )
 			return;
 		}
 	}
+#endif
 
 	BaseClass::Approach( pos, goalWeight );
 }
@@ -123,6 +125,7 @@ void CTFBotLocomotion::Jump( void )
 		return;
 	}
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
 	{
 		int iCustomJumpParticle = 0;
@@ -134,4 +137,5 @@ void CTFBotLocomotion::Jump( void )
 			DispatchParticleEffect( pEffectName, PATTACH_POINT_FOLLOW, me, "foot_R" );
 		}
 	}
+#endif
 }

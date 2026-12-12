@@ -20,17 +20,25 @@
 #include "NextBotUtil.h"
 #include "tier3/tier3.h"
 #include "vgui/ILocalize.h"
+#if defined( TF_ITEM_ECON )
 #include "econ_item_system.h"
+#endif
 #include "bot/behavior/tf_bot_use_item.h"
 // #include "tf_wearable_item_demoshield.h"
+#if defined( TF_UNUSED )
 #include "tf_weapon_buff_item.h"
 #include "tf_weapon_lunchbox.h"
+#endif
 #include "func_respawnroom.h"
 #include "soundenvelope.h"
 
+#if defined( TF_ITEM_ECON )
 #include "econ_entity_creation.h"
+#endif
 
+#if defined( TF_MVM_MODE )
 #include "player_vs_environment/tf_population_manager.h"
+#endif
 
 #include "bot/behavior/tf_bot_behavior.h"
 #include "bot/map_entities/tf_bot_generator.h"
@@ -639,7 +647,12 @@ void CTFBot::PressFireButton( float duration )
 {
 	// can't fire if stunned
 	// @todo Tom Bui: Eventually, we'll probably want to check the actual weapon for supress fire
-	if ( m_Shared.IsControlStunned() || m_Shared.IsLoserStateStunned() || HasAttribute( CTFBot::SUPPRESS_FIRE ) )
+	if ( HasAttribute( CTFBot::SUPPRESS_FIRE )
+#if defined( TF_UNUSED )
+		|| m_Shared.IsControlStunned()
+		|| m_Shared.IsLoserStateStunned()
+#endif
+	)
 	{
 		ReleaseFireButton();
 		return;
@@ -654,7 +667,12 @@ void CTFBot::PressAltFireButton( float duration )
 {
 	// can't fire if stunned
 	// @todo Tom Bui: Eventually, we'll probably want to check the actual weapon for supress fire
-	if ( m_Shared.IsControlStunned() || m_Shared.IsLoserStateStunned() || HasAttribute( CTFBot::SUPPRESS_FIRE ) )
+	if ( HasAttribute( CTFBot::SUPPRESS_FIRE )
+#if defined( TF_UNUSED )
+		|| m_Shared.IsControlStunned()
+		|| m_Shared.IsLoserStateStunned()
+#endif
+	)
 	{
 		ReleaseAltFireButton();
 		return;
@@ -669,7 +687,12 @@ void CTFBot::PressSpecialFireButton( float duration )
 {
 	// can't fire if stunned
 	// @todo Tom Bui: Eventually, we'll probably want to check the actual weapon for supress fire
-	if ( m_Shared.IsControlStunned() || m_Shared.IsLoserStateStunned() || HasAttribute( CTFBot::SUPPRESS_FIRE ) )
+	if ( HasAttribute( CTFBot::SUPPRESS_FIRE )
+#if defined( TF_UNUSED )
+		|| m_Shared.IsControlStunned()
+		|| m_Shared.IsLoserStateStunned()
+#endif
+	)
 	{
 		ReleaseAltFireButton();
 		return;
@@ -689,7 +712,7 @@ public:
 		m_myTeam = teamID;
 		m_teamSize = 0;
 		
-		for( int i=0; i<TF_LAST_NORMAL_CLASS; ++i )
+		for( int i=0; i<=TF_LAST_NORMAL_CLASS; i++ )
 			m_count[i] = 0;
 	}
 
@@ -782,7 +805,7 @@ const char *CTFBot::GetNextSpawnClassname( void ) const
 	if ( IsPlayerClass( TF_CLASS_ENGINEER ) )
 	{
 		if ( const_cast< CTFBot * >( this )->GetObjectOfType( OBJ_SENTRYGUN ) ||
-			 const_cast< CTFBot * >( this )->GetObjectOfType( OBJ_TELEPORTER, MODE_TELEPORTER_EXIT ) )
+			 const_cast< CTFBot * >( this )->GetObjectOfType( OBJ_TELEPORTER_EXIT ) )
 		{
 			return "engineer";
 		}
@@ -795,11 +818,14 @@ const char *CTFBot::GetNextSpawnClassname( void ) const
 	// assume offense
 	ClassSelectionInfo *desiredRoster = offenseRoster;
 	
+#if defined( TF_UNUSED )
 	if ( TFGameRules()->IsMatchTypeCompetitive() )
 	{
 		desiredRoster = compRoster;
 	}
-	else if ( TFGameRules()->IsInKothMode() )
+	else
+#endif
+	if ( TFGameRules()->IsInKothMode() )
 	{
 		CTeamControlPoint *point = GetMyControlPoint();
 		if ( point )
@@ -1088,10 +1114,12 @@ void CTFBot::PhysicsSimulate( void )
 		m_spawnArea = GetLastKnownArea();
 	}
 
+#if defined( TF_COND_CRITBOOSTED_USER_BUFF )
 	if ( HasAttribute( CTFBot::ALWAYS_CRIT ) && !m_Shared.InCond( TF_COND_CRITBOOSTED_USER_BUFF ) )
 	{
 		m_Shared.AddCond( TF_COND_CRITBOOSTED_USER_BUFF );
 	}
+#endif
 
 	// force my speed to be recalculated to keep squad together and restore speed afterwards
 	TeamFortress_SetSpeed();
@@ -1111,8 +1139,10 @@ void CTFBot::PhysicsSimulate( void )
 	// sometimes force an immediate respawn, which will destroy the bot's existing actions out from under it.
 	if ( !IsAlive() && !m_didReselectClass && tf_bot_keep_class_after_death.GetBool() == false && TFGameRules()->CanBotChangeClass( this ) )
 	{
+#if defined( TF_MVM_MODE )
 		if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
 			return;
+#endif
 
 		const char *classname = FStrEq( tf_bot_force_class.GetString(), "" ) ? GetNextSpawnClassname() : tf_bot_force_class.GetString();
 
@@ -1133,12 +1163,14 @@ void CTFBot::Touch( CBaseEntity *pOther )
 	{
 		if ( them->m_Shared.IsStealthed() || them->m_Shared.InCond( TF_COND_DISGUISED ) )
 		{
+#if defined( TF_MVM_MODE )
 			// bumped a spy - they are discovered!
 			if ( TFGameRules()->IsMannVsMachineMode() )	// we have to build up to knowing that they are a spy in MvM
 			{
 				SuspectSpy( them );
 			}
 			else
+#endif
 			{
 				RealizeSpy( them );
 			}
@@ -1167,11 +1199,13 @@ void CTFBot::AvoidPlayers( CUserCmd *pCmd )
 	Vector avoidVector = vec3_origin;
 
 	float tooClose = 50.0f;
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
 	{
 		// bots stay farther apart in MvM mode
 		tooClose = 150.0f;
 	}
+#endif
 
 	for( int i=0; i<playerVector.Count(); ++i )
 	{
@@ -1256,11 +1290,13 @@ int CTFBot::ShouldTransmit( const CCheckTransmitInfo *pInfo )
 }
 
 
+#if defined( TF_UNUSED )
 //-----------------------------------------------------------------------------------------------------
 void CTFBot::ChangeTeam( int iTeamNum, bool bAutoTeam, bool bSilent, bool bAutoBalance /*= false*/  )
 {
 	BaseClass::ChangeTeam( iTeamNum, bAutoTeam, bSilent, bAutoBalance );
-	
+
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
 		SetPrevMission( CTFBot::NO_MISSION );
@@ -1268,25 +1304,29 @@ void CTFBot::ChangeTeam( int iTeamNum, bool bAutoTeam, bool bSilent, bool bAutoB
 		// Clear Sound
 		StopIdleSound();
 	}
+#endif
 }
-
 
 //-----------------------------------------------------------------------------------------------------
 bool CTFBot::ShouldGib( const CTakeDamageInfo &info )
 {
+#if defined( TF_MVM_MODE )
 	// only gib giant/miniboss
 	if ( TFGameRules()->IsMannVsMachineMode() && ( IsMiniBoss() || GetModelScale() > 1.f ) )
 	{
 		return true;
 	}
+#endif
 
 	return BaseClass::ShouldGib( info );
 }
+#endif
 
 
 //-----------------------------------------------------------------------------------------------------
 bool CTFBot::IsAllowedToPickUpFlag( void ) const
 {
+#if defined( TF_UNUSED )
 	if ( !BaseClass::IsAllowedToPickUpFlag() )
 	{
 		return false;
@@ -1298,9 +1338,13 @@ bool CTFBot::IsAllowedToPickUpFlag( void ) const
 
 	// mission bots can't pick up the flag
 	return !IsOnAnyMission();
+#else
+	return true;
+#endif
 }
 
 
+#if defined( TF_MVM_MODE )
 //-----------------------------------------------------------------------------------------------------
 void CTFBot::InitClass( void )
 {
@@ -1331,11 +1375,14 @@ void CTFBot::ModifyMaxHealth( int nNewMaxHealth, bool bSetCurrentHealth /*= true
 		SetHealth( nNewMaxHealth );
 	}
 
+#if defined( TF_MVM_MODE )
 	if ( bAllowModelScaling && IsMiniBoss() )
 	{
 		SetModelScale( m_fModelScaleOverride > 0.0f ? m_fModelScaleOverride : tf_mvm_miniboss_scale.GetFloat() );		
 	}
+#endif
 }
+#endif
 
 //-----------------------------------------------------------------------------------------------------
 /**
@@ -1394,6 +1441,7 @@ void CTFBot::Event_Killed( const CTakeDamageInfo &info )
 		GetProxy()->OnKilled();
 	}
 
+#if defined( TF_MVM_MODE )
 	// announce Spies
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
@@ -1465,7 +1513,7 @@ void CTFBot::Event_Killed( const CTakeDamageInfo &info )
 				for ( int i=0; i<IBaseObjectAutoList::AutoList().Count(); ++i )
 				{
 					CBaseObject* pObj = static_cast< CBaseObject* >( IBaseObjectAutoList::AutoList()[i] );
-					if ( pObj->GetType() == OBJ_TELEPORTER && pObj->GetTeamNumber() == TF_TEAM_PVE_INVADERS )
+					if ( pObj->GetType() == OBJ_TELEPORTER_ENTRANCE && pObj->GetTeamNumber() == TF_TEAM_PVE_INVADERS )
 					{
 						bEngineerTeleporterInTheWorld = true;
 					}
@@ -1492,6 +1540,7 @@ void CTFBot::Event_Killed( const CTakeDamageInfo &info )
 			}
 		}
 	} // MvM
+#endif
 
 	if ( HasSpawner() )
 	{
@@ -1692,11 +1741,12 @@ CTeamControlPoint *CTFBot::GetMyControlPoint( void ) const
 
 //-----------------------------------------------------------------------------------------------------
 // Return flag we want to fetch
-CCaptureFlag *CTFBot::GetFlagToFetch( void ) const
+CCaptureFlag *CTFBot::GetFlagToFetch( void )
 {
 	CUtlVector<CCaptureFlag *> flagsVector;
 	int nCarriedFlags = 0;
 
+#if defined( TF_MVM_MODE )
 	// MvM Engineer bot never pick up a flag
 	if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
 	{
@@ -1715,6 +1765,7 @@ CCaptureFlag *CTFBot::GetFlagToFetch( void ) const
 			return GetFlagTarget();
 		}
 	}
+#endif
 
 	// Collect flags
 	for ( int i=0; i<ICaptureFlagAutoList::AutoList().Count(); ++i )
@@ -1733,7 +1784,7 @@ CCaptureFlag *CTFBot::GetFlagToFetch( void ) const
 			}
 		}
 
-		switch( flag->GetType() )
+		switch( flag->GetGameType() )
 		{
 		case TF_FLAGTYPE_CTF:
 			if ( flag->GetTeamNumber() == GetEnemyTeam( GetTeamNumber() ) )
@@ -1765,6 +1816,7 @@ CCaptureFlag *CTFBot::GetFlagToFetch( void ) const
 	CCaptureFlag *pClosestUncarriedFlag = NULL;
 	float flClosestUncarriedFlagDist = FLT_MAX;
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
 	{
 		int nMinFollower = INT_MAX;
@@ -1809,6 +1861,7 @@ CCaptureFlag *CTFBot::GetFlagToFetch( void ) const
 		}
 	}
 	else
+#endif
 	{
 		FOR_EACH_VEC( flagsVector, i )
 		{
@@ -1956,6 +2009,7 @@ bool CTFBot::IsNearPoint( CTeamControlPoint *point ) const
 // Return time left to capture the point before we lose the game
 float CTFBot::GetTimeLeftToCapture( void ) const
 {
+#if defined( TF_MODE_KOTH )
 	if ( TFGameRules()->IsInKothMode() )
 	{
 		if ( TFGameRules()->GetKothTeamTimer( GetEnemyTeam( GetTeamNumber() ) ) )
@@ -1963,7 +2017,9 @@ float CTFBot::GetTimeLeftToCapture( void ) const
 			return TFGameRules()->GetKothTeamTimer( GetEnemyTeam( GetTeamNumber() ) )->GetTimeRemaining();
 		}
 	}
-	else if ( TFGameRules()->GetActiveRoundTimer() )
+	else
+#endif
+	if ( TFGameRules()->GetActiveRoundTimer() )
 	{
 		return TFGameRules()->GetActiveRoundTimer()->GetTimeRemaining();
 	}
@@ -2559,8 +2615,10 @@ void CTFBot::UpdateLookingAroundForEnemies( void )
 	if ( HasAttribute( CTFBot::IGNORE_ENEMIES ) )
 		return;
 
+#if defined( TF_UNUSED )
 	if ( m_Shared.IsControlStunned() )
 		return;
+#endif
 
 	const float maxLookInterval = 1.0f;
 
@@ -2813,6 +2871,7 @@ float CTFBot::GetMaxAttackRange( void ) const
 	
 	if ( myWeapon->IsWeapon( TF_WEAPON_FLAMETHROWER ) )
 	{
+#if defined( TF_MVM_MODE )
 		if ( TFGameRules()->IsMannVsMachineMode() )
 		{
 			const float flameRange = 350.0f;
@@ -2826,6 +2885,7 @@ float CTFBot::GetMaxAttackRange( void ) const
 
 			return flameRange;
 		}
+#endif
 
 		return 250.0f;
 	}
@@ -2879,7 +2939,11 @@ float CTFBot::GetDesiredAttackRange( void ) const
 		return FLT_MAX;
 	}
 
-	if ( myWeapon->IsWeapon( TF_WEAPON_ROCKETLAUNCHER ) && !TFGameRules()->IsMannVsMachineMode() )
+	if ( myWeapon->IsWeapon( TF_WEAPON_ROCKETLAUNCHER )
+#if defined( TF_MVM_MODE )
+		&& !TFGameRules()->IsMannVsMachineMode()
+#endif
+	)
 	{
 		return 1250.0f;
 	}
@@ -2900,7 +2964,11 @@ bool CTFBot::EquipRequiredWeapon( void )
 		return Weapon_Switch( pWeapon );
 	}
 
-	if ( TheTFBots().IsMeleeOnly() || TFGameRules()->IsInMedievalMode() || HasWeaponRestriction( MELEE_ONLY ) )
+	if ( TheTFBots().IsMeleeOnly()
+#if defined( TF_UNUSED )
+		|| TFGameRules()->IsInMedievalMode()
+#endif
+		|| HasWeaponRestriction( MELEE_ONLY ) )
 	{
 		// force use of melee weapons
 		Weapon_Switch( Weapon_GetSlot( TF_WPN_TYPE_MELEE ) );
@@ -2960,6 +3028,7 @@ void CTFBot::EquipBestWeaponForThreat( const CKnownEntity *threat )
 		secondary = NULL;
 	}
 
+#if defined( TF_MVM_MODE )
 	// no secondary weapons in MvM
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
@@ -2972,6 +3041,7 @@ void CTFBot::EquipBestWeaponForThreat( const CKnownEntity *threat )
 
 		secondary = NULL;
 	}
+#endif
 
 	CTFWeaponBase *melee = dynamic_cast< CTFWeaponBase *>( Weapon_GetSlot( TF_WPN_TYPE_MELEE ) );
 	if ( !IsCombatWeapon( melee ) )
@@ -3107,9 +3177,11 @@ void CTFBot::EquipBestWeaponForThreat( const CKnownEntity *threat )
 // NOTE: This assumes default weapon loadouts
 bool CTFBot::EquipLongRangeWeapon( void )
 {
+#if defined( TF_MVM_MODE )
 	// no secondary weapons in MvM
 	if ( TFGameRules()->IsMannVsMachineMode() )
 		return false;
+#endif
 
 	if ( IsPlayerClass( TF_CLASS_SOLDIER ) || 
 		 IsPlayerClass( TF_CLASS_DEMOMAN ) ||
@@ -3179,9 +3251,11 @@ bool CTFBot::IsCombatWeapon( CTFWeaponBase *weapon ) const
 		case TF_WEAPON_BUILDER:
 		case TF_WEAPON_DISPENSER:
 		case TF_WEAPON_INVIS:
+#if defined( TF_WEAPON_LUNCHBOX )
 		case TF_WEAPON_LUNCHBOX:
 		case TF_WEAPON_BUFF_ITEM:
 		case TF_WEAPON_PUMPKIN_BOMB:
+#endif
 			return false;
 		};
 	}
@@ -3211,19 +3285,21 @@ bool CTFBot::IsHitScanWeapon( CTFWeaponBase *weapon ) const
 		case TF_WEAPON_SNIPERRIFLE:
 		case TF_WEAPON_MINIGUN:
 		case TF_WEAPON_SMG:
-		case TF_WEAPON_CHARGED_SMG:
 		case TF_WEAPON_PISTOL:
 		case TF_WEAPON_PISTOL_SCOUT:
 		case TF_WEAPON_REVOLVER:
 		case TF_WEAPON_SENTRY_BULLET:
 		case TF_WEAPON_SENTRY_ROCKET:
+#if defined( TF_WEAPON_SENTRY_REVENGE )
 		case TF_WEAPON_SENTRY_REVENGE:
+		case TF_WEAPON_CHARGED_SMG:
 		case TF_WEAPON_HANDGUN_SCOUT_PRIMARY:
 		case TF_WEAPON_HANDGUN_SCOUT_SECONDARY:
 		case TF_WEAPON_SODA_POPPER:
 		case TF_WEAPON_SNIPERRIFLE_DECAP:
 		case TF_WEAPON_PEP_BRAWLER_BLASTER:
 		case TF_WEAPON_SNIPERRIFLE_CLASSIC:
+#endif
 			return true;
 		};
 	}
@@ -3249,14 +3325,16 @@ bool CTFBot::IsContinuousFireWeapon( CTFWeaponBase *weapon ) const
 		switch ( weapon->GetWeaponID() )
 		{
 		case TF_WEAPON_ROCKETLAUNCHER:
-		case TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT:
 		case TF_WEAPON_GRENADELAUNCHER:
 		case TF_WEAPON_PIPEBOMBLAUNCHER:
 		case TF_WEAPON_PISTOL:
 		case TF_WEAPON_PISTOL_SCOUT:
+#if defined( TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT )
+		case TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT:
 		case TF_WEAPON_FLAREGUN:
 		case TF_WEAPON_JAR:
 		case TF_WEAPON_COMPOUND_BOW:
+#endif
 			return false;
 		};
 	}
@@ -3280,10 +3358,12 @@ bool CTFBot::IsExplosiveProjectileWeapon( CTFWeaponBase *weapon ) const
 		switch ( weapon->GetWeaponID() )
 		{
 		case TF_WEAPON_ROCKETLAUNCHER:
-		case TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT:
 		case TF_WEAPON_GRENADELAUNCHER:
 		case TF_WEAPON_PIPEBOMBLAUNCHER:
+#if defined( TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT )
+		case TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT:
 		case TF_WEAPON_JAR:
+#endif
 			return true;
 		};
 	}
@@ -3306,7 +3386,9 @@ bool CTFBot::IsBarrageAndReloadWeapon( CTFWeaponBase *weapon ) const
 		switch ( weapon->GetWeaponID() )
 		{
 		case TF_WEAPON_ROCKETLAUNCHER:
+#if defined( TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT )
 		case TF_WEAPON_ROCKETLAUNCHER_DIRECTHIT:
+#endif
 		case TF_WEAPON_GRENADELAUNCHER:
 		case TF_WEAPON_PIPEBOMBLAUNCHER:
 		case TF_WEAPON_SCATTERGUN:
@@ -3341,12 +3423,14 @@ bool CTFBot::IsQuietWeapon( CTFWeaponBase *weapon ) const
 		case TF_WEAPON_MEDIGUN:
 		case TF_WEAPON_DISPENSER:
 		case TF_WEAPON_INVIS:
+#if defined( TF_WEAPON_FLAREGUN )
 		case TF_WEAPON_FLAREGUN:
 		case TF_WEAPON_LUNCHBOX:
 		case TF_WEAPON_JAR:
 		case TF_WEAPON_COMPOUND_BOW:
 		case TF_WEAPON_SWORD:
 		case TF_WEAPON_CROSSBOW:
+#endif
 			return true;
 		};
 	}
@@ -3701,6 +3785,7 @@ bool CTFBot::IsWeaponRestricted( CTFWeaponBase *weapon ) const
 		return false;
 	}
 
+#if defined( TF_ITEM_ECON )
 	// Get the weapon's loadout slot
 	CEconItemView *pEconItemView = weapon->GetAttributeContainer()->GetItem();
 	if ( !pEconItemView )
@@ -3724,6 +3809,7 @@ bool CTFBot::IsWeaponRestricted( CTFWeaponBase *weapon ) const
 	{
 		return (iLoadoutSlot != LOADOUT_POSITION_SECONDARY);
 	}
+#endif
 
 	return false;
 }
@@ -3768,7 +3854,11 @@ bool CTFBot::ShouldFireCompressionBlast( void )
 		}
 	}
 
+#if defined( TF_MVM_MODE )
 	bool shouldPushPlayers = !TFGameRules()->IsMannVsMachineMode();
+#else
+	bool shouldPushPlayers = true;
+#endif
 
 	if ( shouldPushPlayers )
 	{
@@ -4027,6 +4117,7 @@ void CTFBot::UpdateDelayedThreatNotices( void )
 }
 
 
+#if defined( TF_ITEM_ECON )
 //---------------------------------------------------------------------------------------------
 void CTFBot::GiveRandomItem( loadout_positions_t loadoutPosition )
 {
@@ -4058,6 +4149,7 @@ void CTFBot::GiveRandomItem( loadout_positions_t loadoutPosition )
 	}
 }
 
+#endif
 
 //---------------------------------------------------------------------------------------------
 bool CTFBot::IsSquadmate( CTFPlayer *who ) const
@@ -4172,6 +4264,7 @@ Action< CTFBot > *CTFBot::OpportunisticallyUseWeaponAbilities( void )
 	m_opportunisticTimer.Start( RandomFloat( 0.1f, 0.2f ) );
 
 
+#if defined( TF_UNUSED )
 	// if I'm wearing a charge shield, use it!
 	if ( IsPlayerClass( TF_CLASS_DEMOMAN ) && m_Shared.IsShieldEquipped() )
 	{
@@ -4215,13 +4308,19 @@ Action< CTFBot > *CTFBot::OpportunisticallyUseWeaponAbilities( void )
 			}
 		}
 	}
+#endif
 
 	// don't use items if we have the flag, since most of them are unusable (unless we're a bomb carrier in MvM)
-	if ( HasTheFlag() && !TFGameRules()->IsMannVsMachineMode() )
+	if ( HasTheFlag()
+#if defined( TF_MVM_MODE )
+		&& !TFGameRules()->IsMannVsMachineMode()
+#endif
+	)
 	{
 		return NULL;
 	}
 
+#if defined( TF_UNUSED )
 	for ( int w=0; w<MAX_WEAPONS; ++w )
 	{
 		CTFWeaponBase *weapon = ( CTFWeaponBase * )GetWeapon( w );
@@ -4264,6 +4363,7 @@ Action< CTFBot > *CTFBot::OpportunisticallyUseWeaponAbilities( void )
 			}
 		}
 	}
+#endif
 
 	return NULL;
 }
@@ -4309,6 +4409,7 @@ void CTFBot::StartIdleSound( void )
 {
 	StopIdleSound();
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules() && !TFGameRules()->IsMannVsMachineMode() )
 		return;
 
@@ -4362,6 +4463,7 @@ void CTFBot::StartIdleSound( void )
 			controller.Play( m_pIdleSound, 1.0, 100 );
 		}
 	}
+#endif
 }
 
 //-----------------------------------------------------------------------------------------
@@ -4396,6 +4498,7 @@ bool CTFBot::ShouldAutoJump()
 
 void CTFBot::SetFlagTarget( CCaptureFlag* pFlag )
 {
+#if defined( TF_MVM_MODE )
 	if ( m_hFollowingFlagTarget != pFlag )
 	{
 		if ( m_hFollowingFlagTarget )
@@ -4409,6 +4512,7 @@ void CTFBot::SetFlagTarget( CCaptureFlag* pFlag )
 			m_hFollowingFlagTarget->AddFollower( this );
 		}
 	}
+#endif
 }
 
 
@@ -4430,6 +4534,7 @@ int CTFBot::DrawDebugTextOverlays(void)
 }
 
 
+#if defined( TF_MVM_MODE )
 void CTFBot::AddEventChangeAttributes( const CTFBot::EventChangeAttributes_t* newEvent )
 {
 	m_eventChangeAttributes.AddToTail( newEvent );
@@ -4545,8 +4650,10 @@ void CTFBot::OnEventChangeAttributes( const CTFBot::EventChangeAttributes_t* pEv
 		}
 	}
 }
+#endif
 
 
+#if defined( TF_ITEM_ECON )
 void CTFBot::AddItem( const char* pszItemName )
 {
 	CItemSelectionCriteria criteria;
@@ -4617,15 +4724,18 @@ void CTFBot::AddItem( const char* pszItemName )
 	}
 }
 
+#endif
 
 int CTFBot::GetUberHealthThreshold()
 {
+#if defined( TF_UNUSED )
 	int iUberHealthThreshold = 0;
 	CALL_ATTRIB_HOOK_INT( iUberHealthThreshold, bot_medic_uber_health_threshold );
 	if ( iUberHealthThreshold > 0 )
 	{
 		return iUberHealthThreshold;
 	}
+#endif
 
 	return 50;
 }
@@ -4633,6 +4743,7 @@ int CTFBot::GetUberHealthThreshold()
 
 float CTFBot::GetUberDeployDelayDuration()
 {
+#if defined( TF_UNUSED )
 	float flDelayUberDuration = 0;
 	CALL_ATTRIB_HOOK_INT( flDelayUberDuration, bot_medic_uber_deploy_delay_duration );
 	if ( flDelayUberDuration > 0 )
@@ -4640,5 +4751,6 @@ float CTFBot::GetUberDeployDelayDuration()
 		return flDelayUberDuration;
 	}
 	
+#endif
 	return -1.f;
 }

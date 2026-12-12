@@ -30,7 +30,9 @@ ConVar tf_bot_sniper_patience_duration( "tf_bot_sniper_patience_duration", "10",
 ConVar tf_bot_sniper_target_linger_duration( "tf_bot_sniper_target_linger_duration", "2", FCVAR_CHEAT, "How long a Sniper bot will keep toward at a target it just lost sight of" );
 ConVar tf_bot_sniper_allow_opportunistic( "tf_bot_sniper_allow_opportunistic", "1", FCVAR_NONE, "If set, Snipers will stop on their way to their preferred lurking spot to snipe at opportunistic targets" );
 
+#if defined( TF_MVM_MODE )
 ConVar tf_mvm_bot_sniper_target_by_dps( "tf_mvm_bot_sniper_target_by_dps", "1", FCVAR_CHEAT | FCVAR_DEVELOPMENTONLY, "If set, Snipers in MvM mode target the victim that has the highest DPS" );
+#endif
 
 #ifdef STAGING_ONLY
 extern ConVar tf_bot_use_items;
@@ -65,6 +67,7 @@ ActionResult< CTFBot >	CTFBotSniperLurk::OnStart( CTFBot *me, Action< CTFBot > *
 
 	m_priorHint = NULL;
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() && me->GetTeamNumber() == TF_TEAM_PVE_INVADERS )
 	{
 		// mann vs machine snipers shouldn't stop until they reach their home
@@ -73,6 +76,7 @@ ActionResult< CTFBot >	CTFBotSniperLurk::OnStart( CTFBot *me, Action< CTFBot > *
 		// mann vs machine snipers should ignore the scenario and just snipe
 		me->SetMission( CTFBot::MISSION_SNIPER, MISSION_DOESNT_RESET_BEHAVIOR_SYSTEM );
 	}
+#endif
 
 #ifdef STAGING_ONLY
 	if ( tf_bot_use_items.GetInt() && ( RandomInt(0, 100) <= tf_bot_use_items.GetInt() ) )
@@ -211,7 +215,11 @@ ActionResult< CTFBot >	CTFBotSniperLurk::Update( CTFBot *me, float interval )
 		{
 			me->Weapon_Switch( myGun );
 
-			if ( !me->m_Shared.InCond( TF_COND_ZOOMED ) && !myGun->IsWeapon( TF_WEAPON_COMPOUND_BOW ) )
+			if ( !me->m_Shared.InCond( TF_COND_ZOOMED )
+#if defined( TF_WEAPON_COMPOUND_BOW )
+				&& !myGun->IsWeapon( TF_WEAPON_COMPOUND_BOW )
+#endif
+			)
 			{
 				// zoom in and stand still
 				me->PressAltFireButton();
@@ -514,6 +522,7 @@ bool CTFBotSniperLurk::FindNewHome( CTFBot *me )
 //---------------------------------------------------------------------------------------------
 QueryResultType CTFBotSniperLurk::ShouldAttack( const INextBot *bot, const CKnownEntity *them ) const
 {
+#if defined( TF_MVM_MODE )
 	CTFBot *me = (CTFBot *)bot->GetEntity();
 
 	CTFNavArea *area = me->GetLastKnownArea();
@@ -523,6 +532,7 @@ QueryResultType CTFBotSniperLurk::ShouldAttack( const INextBot *bot, const CKnow
 		// don't fire while in the spawn area
 		return ANSWER_NO;
 	}
+#endif
 
 	// take the shot if you've got it
 	return ANSWER_YES;
@@ -532,10 +542,12 @@ QueryResultType CTFBotSniperLurk::ShouldAttack( const INextBot *bot, const CKnow
 //---------------------------------------------------------------------------------------------
 QueryResultType CTFBotSniperLurk::ShouldRetreat( const INextBot *me ) const
 {
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() && me->GetEntity()->GetTeamNumber() == TF_TEAM_PVE_INVADERS )
 	{
 		return ANSWER_NO;
 	}
+#endif
 
 	return ANSWER_UNDEFINED;
 }
@@ -547,6 +559,7 @@ const CKnownEntity *CTFBotSniperLurk::SelectMoreDangerousThreat( const INextBot 
 																 const CKnownEntity *threat1, 
 																 const CKnownEntity *threat2 ) const
 {
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() && tf_mvm_bot_sniper_target_by_dps.GetBool() )
 	{
 		CTFBot *me = ToTFBot( meBot->GetEntity() );
@@ -622,6 +635,7 @@ const CKnownEntity *CTFBotSniperLurk::SelectMoreDangerousThreat( const INextBot 
 			}
 		}
 	}
+#endif
 
 	// Use normal threat selection
 	return NULL;

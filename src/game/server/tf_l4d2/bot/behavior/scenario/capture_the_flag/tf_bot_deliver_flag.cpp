@@ -13,8 +13,10 @@
 #include "bot/behavior/tf_bot_mvm_deploy_bomb.h"
 
 #include "tf_objective_resource.h"
+#if defined( TF_MVM_MODE )
 #include "player_vs_environment/tf_population_manager.h"
 #include "econ_item_system.h"
+#endif
 #include "tf_gamestats.h"
 
 #include "bot/behavior/nav_entities/tf_bot_nav_ent_move_to.h"
@@ -22,6 +24,7 @@
 
 #include "particle_parse.h"
 
+#if defined( TF_MVM_MODE )
 ConVar tf_mvm_bot_allow_flag_carrier_to_fight( "tf_mvm_bot_allow_flag_carrier_to_fight", "1", FCVAR_CHEAT );
 
 ConVar tf_mvm_bot_flag_carrier_interval_to_1st_upgrade( "tf_mvm_bot_flag_carrier_interval_to_1st_upgrade", "5", FCVAR_CHEAT );
@@ -29,6 +32,7 @@ ConVar tf_mvm_bot_flag_carrier_interval_to_2nd_upgrade( "tf_mvm_bot_flag_carrier
 ConVar tf_mvm_bot_flag_carrier_interval_to_3rd_upgrade( "tf_mvm_bot_flag_carrier_interval_to_3rd_upgrade", "15", FCVAR_CHEAT );
 
 ConVar tf_mvm_bot_flag_carrier_health_regen( "tf_mvm_bot_flag_carrier_health_regen", "45.0f", FCVAR_CHEAT );
+#endif
 
 
 //---------------------------------------------------------------------------------------------
@@ -38,6 +42,7 @@ ActionResult< CTFBot >	CTFBotDeliverFlag::OnStart( CTFBot *me, Action< CTFBot > 
 
 	m_path.SetMinLookAheadDistance( me->GetDesiredPathLookAheadRange() );
 
+#if defined( TF_MVM_MODE )
 	if ( tf_mvm_bot_allow_flag_carrier_to_fight.GetBool() == false )
 	{
 		me->SetAttribute( CTFBot::SUPPRESS_FIRE );
@@ -66,6 +71,7 @@ ActionResult< CTFBot >	CTFBotDeliverFlag::OnStart( CTFBot *me, Action< CTFBot > 
 		}
 		
 	}
+#endif
 
 	return Continue();
 }
@@ -75,6 +81,7 @@ ActionResult< CTFBot >	CTFBotDeliverFlag::OnStart( CTFBot *me, Action< CTFBot > 
 // In Mann Vs Machine, the flag carrier gets stronger the longer he carries the flag
 bool CTFBotDeliverFlag::UpgradeOverTime( CTFBot *me )
 {
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() && m_upgradeLevel != DONT_UPGRADE )
 	{
 		CTFNavArea *myArea = me->GetLastKnownArea();
@@ -188,6 +195,7 @@ bool CTFBotDeliverFlag::UpgradeOverTime( CTFBot *me )
 			}
 		}
 	}
+#endif
 
 	return false;
 }
@@ -209,6 +217,7 @@ ActionResult< CTFBot > CTFBotDeliverFlag::Update( CTFBot *me, float interval )
 		return Done( "I'm no longer carrying the flag" );
 	}
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
 		// let the bomb carrier use it's buff banners/etc
@@ -218,6 +227,7 @@ ActionResult< CTFBot > CTFBotDeliverFlag::Update( CTFBot *me, float interval )
 			return SuspendFor( result, "Opportunistically using buff item" );
 		}
 	}
+#endif
 
 	const CKnownEntity *threat = me->GetVisionInterface()->GetPrimaryKnownThreat();
 	if ( threat && threat->IsVisibleRecently() )
@@ -239,6 +249,7 @@ ActionResult< CTFBot > CTFBotDeliverFlag::Update( CTFBot *me, float interval )
 		CTFBotPathCost cost( me, FASTEST_ROUTE );
 		m_path.Compute( me, zone->WorldSpaceCenter(), cost );
 
+#if defined( TF_MVM_MODE )
 		float flOldTravelDistance = m_flTotalTravelDistance;
 
 		m_flTotalTravelDistance = NavAreaTravelDistance( me->GetLastKnownArea(), TheNavMesh->GetNavArea( zone->WorldSpaceCenter() ), cost );
@@ -269,6 +280,7 @@ ActionResult< CTFBot > CTFBotDeliverFlag::Update( CTFBot *me, float interval )
 				}
 			}
 		}
+#endif
 
 		m_repathTimer.Start( RandomFloat( 1.0f, 2.0f ) );
 	}
@@ -289,20 +301,24 @@ void CTFBotDeliverFlag::OnEnd( CTFBot *me, Action< CTFBot > *nextAction )
 {
 	me->ClearAttribute( CTFBot::SUPPRESS_FIRE );
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules() && TFGameRules()->IsMannVsMachineMode() )
 	{
 		me->m_Shared.ResetRageBuffs();
 	}
+#endif
 }
 
 
 //---------------------------------------------------------------------------------------------
 QueryResultType CTFBotDeliverFlag::ShouldAttack( const INextBot *me, const CKnownEntity *them ) const
 {
+#if defined( TF_MVM_MODE )
 	if ( tf_mvm_bot_allow_flag_carrier_to_fight.GetBool() )
 	{
 		return ANSWER_UNDEFINED;
 	}
+#endif
 
 	return ANSWER_NO;
 }
@@ -327,10 +343,12 @@ QueryResultType	CTFBotDeliverFlag::ShouldRetreat( const INextBot *me ) const
 //---------------------------------------------------------------------------------------------
 EventDesiredResult< CTFBot > CTFBotDeliverFlag::OnContact( CTFBot *me, CBaseEntity *other, CGameTrace *result )
 {
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() && other && FClassnameIs( other, "func_capturezone" ) )
 	{
 		return TrySuspendFor( new CTFBotMvMDeployBomb, RESULT_CRITICAL, "Delivering the bomb!" );
 	}
+#endif
 
 	return TryContinue();
 }

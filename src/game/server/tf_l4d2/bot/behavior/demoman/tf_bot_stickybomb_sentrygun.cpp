@@ -150,11 +150,13 @@ ActionResult< CTFBot >	CTFBotStickybombSentrygun::Update( CTFBot *me, float inte
 
 	int requiredStickyBombs = 3;
 
+#if defined( TF_MVM_MODE )
 	if ( TFGameRules()->IsMannVsMachineMode() )
 	{
 		// launch more stickies to make sure we take out beefed-up sentries
 		requiredStickyBombs = 5;
 	}
+#endif
 
 	if ( stickyLauncher->GetPipeBombCount() >= requiredStickyBombs || me->GetAmmoCount( TF_AMMO_SECONDARY ) <= 0 )
 	{

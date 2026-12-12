@@ -56,7 +56,7 @@ ActionResult< CTFBot >	CTFBotEngineerBuildTeleportExit::Update( CTFBot *me, floa
 		return Done( "Ouch! I'm under attack" );
 	}
 
-	CBaseObject	*myTeleportEntrance = me->GetObjectOfType( OBJ_TELEPORTER, MODE_TELEPORTER_EXIT );
+	CBaseObject	*myTeleportEntrance = me->GetObjectOfType( OBJ_TELEPORTER_EXIT );
 	if ( myTeleportEntrance )
 	{
 		// successfully built
@@ -65,7 +65,7 @@ ActionResult< CTFBot >	CTFBotEngineerBuildTeleportExit::Update( CTFBot *me, floa
 
 
 	// collect metal as we move to our build location
-	if ( me->CanBuild( OBJ_TELEPORTER, MODE_TELEPORTER_EXIT ) == CB_NEED_RESOURCES )
+	if ( me->CanBuild( OBJ_TELEPORTER_EXIT ) == CB_NEED_RESOURCES )
 	{
 		if ( m_getAmmoTimer.IsElapsed() && CTFBotGetAmmo::IsPossible( me ) )
 		{
@@ -110,7 +110,7 @@ ActionResult< CTFBot >	CTFBotEngineerBuildTeleportExit::Update( CTFBot *me, floa
 		CObjectTeleporter *myTeleporterExit = (CObjectTeleporter *)CreateEntityByName( "obj_teleporter" );
 		if ( myTeleporterExit )
 		{
-			myTeleporterExit->SetObjectMode( MODE_TELEPORTER_EXIT );
+			// myTeleporterExit->SetObjectMode( MODE_TELEPORTER_EXIT );
 			myTeleporterExit->SetAbsOrigin( m_buildLocation );
 			myTeleporterExit->SetAbsAngles( QAngle( 0, m_buildAngle, 0 ) );
 			myTeleporterExit->Spawn();
@@ -161,7 +161,7 @@ ActionResult< CTFBot >	CTFBotEngineerBuildTeleportExit::Update( CTFBot *me, floa
 		else
 		{
 			// switch to teleporter builder
-			me->StartBuildingObjectOfType( OBJ_TELEPORTER, MODE_TELEPORTER_EXIT );
+			me->StartBuildingObjectOfType( OBJ_TELEPORTER_EXIT );
 		}
 	}
 

@@ -62,7 +62,11 @@ ActionResult< CTFBot > CTFBotAttackFlagDefenders::Update( CTFBot *me, float inte
 		}
 
 		// can't reach flag if it is at home
-		if ( !TFGameRules()->IsMannVsMachineMode() || !flag->IsHome() )
+		if ( !flag->IsHome()
+#if defined( TF_MVM_MODE )
+			|| !TFGameRules()->IsMannVsMachineMode()
+#endif
+		 )
 		{
 			CTFPlayer *carrier = ToTFPlayer( flag->GetOwnerEntity() );
 			if ( !carrier )
@@ -115,7 +119,11 @@ ActionResult< CTFBot > CTFBotAttackFlagDefenders::Update( CTFBot *me, float inte
 			m_repathTimer.Start( RandomFloat( 1.0f, 3.0f ) );
 
 			CTFBotPathCost cost( me, DEFAULT_ROUTE );
-			float maxPathLength = TFGameRules()->IsMannVsMachineMode() ? TFBOT_MVM_MAX_PATH_LENGTH : 0.0f;
+			float maxPathLength = 0.0f;
+#if defined( TF_MVM_MODE )
+			if ( TFGameRules()->IsMannVsMachineMode() )
+				maxPathLength = TFBOT_MVM_MAX_PATH_LENGTH;
+#endif
 			m_path.Compute( me, m_chasePlayer, cost, maxPathLength );
 		}
 

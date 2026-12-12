@@ -18,6 +18,11 @@
 #define CTFPipebombLauncher C_TFPipebombLauncher
 #endif
 
+// hard code these eventually
+#define TF_PIPEBOMB_MIN_CHARGE_VEL 900
+#define TF_PIPEBOMB_MAX_CHARGE_VEL 2400
+#define TF_PIPEBOMB_MAX_CHARGE_TIME 4.0f
+
 //=============================================================================
 //
 // TF Weapon Pipebomb Launcher.
@@ -92,6 +97,13 @@ private:
 	float	m_flLastDenySoundTime;
 
 	CTFPipebombLauncher( const CTFPipebombLauncher & ) {}
+public:
+	const CUtlVector< CHandle< CTFGrenadePipebombProjectile > > &GetPipeBombVector( void ) const;
 };
+
+inline const CUtlVector< CHandle< CTFGrenadePipebombProjectile > > &CTFPipebombLauncher::GetPipeBombVector( void ) const
+{
+	return m_Pipebombs;
+}
 
 #endif // TF_WEAPON_PIPEBOMBLAUNCHER_H

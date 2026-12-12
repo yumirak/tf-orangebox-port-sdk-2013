@@ -37,10 +37,15 @@ public:
 	virtual void	GetControlPanelInfo( int nPanelIndex, const char *&pPanelName );
 	virtual void	Precache();
 
+	virtual void	DetonateObject( void ) OVERRIDE;
+	virtual void	DestroyObject( void ) OVERRIDE;		// Silent cleanup
+
 	virtual void	OnGoActive( void );	
 	virtual bool	StartBuilding( CBaseEntity *pBuilder );
 	virtual int		DrawDebugTextOverlays(void) ;
 	virtual void	SetModel( const char *pModel );
+
+	virtual int		GetAvailableMetal( void );
 
 	virtual int		DispenseMetal( CTFPlayer *pPlayer );
 
