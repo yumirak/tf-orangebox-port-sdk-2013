@@ -3681,6 +3681,24 @@ void SetupHeadLabelMaterials( void )
 	}
 }
 
+void C_TFPlayer::ComputeFxBlend( void )
+{
+	BaseClass::ComputeFxBlend();
+
+	if ( GetPlayerClass()->IsClass( TF_CLASS_SPY ) )
+	{
+		float flInvisible = GetPercentInvisible();
+		if ( flInvisible != 0.0f )
+		{
+			// Tell our shadow
+			ClientShadowHandle_t hShadow = GetShadowHandle();
+			if ( hShadow != CLIENTSHADOW_INVALID_HANDLE )
+			{
+				g_pClientShadowMgr->SetFalloffBias( hShadow, flInvisible * 255 );
+			}
+		}
+	}
+}
 
 //-----------------------------------------------------------------------------
 // Purpose:

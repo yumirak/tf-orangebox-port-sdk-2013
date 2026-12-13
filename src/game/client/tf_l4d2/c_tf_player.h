@@ -114,6 +114,8 @@ public:
 
 	void GetTeamColor( Color &color );
 
+	virtual void ComputeFxBlend( void );
+
 	// Taunts/VCDs
 	virtual bool	StartSceneEvent( CSceneEventInfo *info, CChoreoScene *scene, CChoreoEvent *event, CChoreoActor *actor, C_BaseEntity *pTarget );
 	virtual void	CalcView( Vector &eyeOrigin, QAngle &eyeAngles, float &zNear, float &zFar, float &fov );
