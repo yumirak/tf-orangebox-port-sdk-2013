@@ -378,11 +378,6 @@ void CTFHudPlayerHealth::ApplySchemeSettings( IScheme *pScheme )
 //-----------------------------------------------------------------------------
 void CTFHudPlayerHealth::SetHealth( int iNewHealth, int iMaxHealth, int	iMaxBuffedHealth )
 {
-	if ( iMaxBuffedHealth == 0 )
-	{
-		return;
-	}
-
 	int nPrevHealth = m_nHealth;
 
 	// set our health
