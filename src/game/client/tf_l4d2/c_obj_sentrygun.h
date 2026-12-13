@@ -67,7 +67,7 @@ private:
 
 	int m_iKills;
 
-	CNewParticleEffect *m_pDamageEffects;
+	CUtlReference<CNewParticleEffect> m_pDamageEffects;
 
 	int m_iPlacementBodygroup;
 

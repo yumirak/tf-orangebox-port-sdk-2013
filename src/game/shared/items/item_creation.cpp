@@ -101,6 +101,8 @@ CBaseEntity *CItemGeneration::SpawnItem( int iChosenItem, const Vector &vecAbsOr
 CBaseEntity *CItemGeneration::SpawnItem( CScriptCreatedItem *pData, const Vector &vecAbsOrigin, const QAngle &vecAbsAngles )
 {
 	Assert( pData->GetStaticData() );
+	if ( !pData || !pData->GetStaticData() )
+		return NULL;
 
 	const char *pszClassname = pData->GetStaticData()->m_pszItemClassname;
 	CBaseEntity *pItem = CreateEntityByName( pszClassname );

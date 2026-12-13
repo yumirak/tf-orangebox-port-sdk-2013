@@ -503,7 +503,12 @@ void CHudBaseDeathNotice::FireGameEvent( IGameEvent *event )
 			if ( event->GetInt( "damagebits" ) & DMG_FALL )
 			{
 				// special case text for falling death
-				V_wcsncpy( m_DeathNotices[iMsg].wzInfoText, g_pVGuiLocalize->Find( "#DeathMsg_Fall" ), sizeof( m_DeathNotices[iMsg].wzInfoText ) );
+				const wchar_t *pLocalized = g_pVGuiLocalize->Find( "#DeathMsg_Fall" );
+
+				if( pLocalized && pLocalized[0] )
+				{
+					V_wcsncpy( m_DeathNotices[iMsg].wzInfoText, pLocalized, sizeof( m_DeathNotices[iMsg].wzInfoText ) );
+				}
 			}
 			else if ( ( event->GetInt( "damagebits" ) & DMG_VEHICLE ) || ( 0 == Q_stricmp( m_DeathNotices[iMsg].szIcon, "d_tracktrain" ) ) )
 			{
@@ -592,7 +597,12 @@ void CHudBaseDeathNotice::FireGameEvent( IGameEvent *event )
 		}		
 
 		Q_strncpy( m_DeathNotices[iMsg].Killer.szName, szCappers, sizeof(m_DeathNotices[iMsg].Killer.szName) );
-		V_wcsncpy( m_DeathNotices[iMsg].wzInfoText, g_pVGuiLocalize->Find( len > 1 ? "#Msg_Captured_Multiple" : "#Msg_Captured" ), sizeof( m_DeathNotices[iMsg].wzInfoText ) );
+		const wchar_t *pLocalized = g_pVGuiLocalize->Find( len > 1 ? "#Msg_Captured_Multiple" : "#Msg_Captured" );
+
+		if( pLocalized && pLocalized[0] )
+		{
+			V_wcsncpy( m_DeathNotices[iMsg].wzInfoText, pLocalized, sizeof( m_DeathNotices[iMsg].wzInfoText ) );
+		}
 
 		// print a log message
 		Msg( "%s captured %s for team #%d\n", m_DeathNotices[iMsg].Killer.szName, m_DeathNotices[iMsg].Victim.szName, m_DeathNotices[iMsg].Killer.iTeam );
@@ -600,7 +610,13 @@ void CHudBaseDeathNotice::FireGameEvent( IGameEvent *event )
 	else if ( FStrEq( "teamplay_capture_blocked", pszEventName ) )
 	{
 		GetLocalizedControlPointName( event, m_DeathNotices[iMsg].Victim.szName, ARRAYSIZE( m_DeathNotices[iMsg].Victim.szName ) );
-		V_wcsncpy( m_DeathNotices[iMsg].wzInfoText, g_pVGuiLocalize->Find( "#Msg_Defended" ), sizeof( m_DeathNotices[iMsg].wzInfoText ) );
+
+		const wchar_t *pLocalized = g_pVGuiLocalize->Find( "#Msg_Defended" );
+
+		if( pLocalized && pLocalized[0] )
+		{
+			V_wcsncpy( m_DeathNotices[iMsg].wzInfoText, pLocalized, sizeof( m_DeathNotices[iMsg].wzInfoText ) );
+		}
 
 		int iPlayerIndex = event->GetInt( "blocker" );
 		const char *blocker_name = g_PR->GetPlayerName( iPlayerIndex );

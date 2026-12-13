@@ -108,6 +108,9 @@ attribute_scriptfile_data *CScriptCreatedAttribute::GetStaticData( void )
 void CScriptCreatedAttribute::UpdateDescription( void )
 {
 #if 1 // #ifndef _LINUX
+	if( !g_pVGuiLocalize )
+		return;
+
 	Assert( !GetStaticData()->m_bHidden );
 	attribute_scriptfile_data *pData = GetStaticData();
 
@@ -191,7 +194,7 @@ BEGIN_NETWORK_TABLE_NOBASE( CScriptCreatedItem, DT_ScriptCreatedItem )
 #if !defined( CLIENT_DLL )
 	SendPropInt( SENDINFO( m_iItemDefinitionIndex ), 10, SPROP_UNSIGNED ),
 	SendPropInt( SENDINFO( m_iEntityLevel ), 8 ),
-	SendPropInt( SENDINFO( m_iGlobalIndex ), 64, SPROP_UNSIGNED ),
+	SendPropInt( SENDINFO( m_iGlobalIndex ), 10, SPROP_UNSIGNED ),
 	SendPropInt( SENDINFO( m_iEntityQuality ), 4 ),
 	SendPropUtlVectorDataTable( m_Attributes, MAX_ATTRIBUTES_PER_ITEM, DT_ScriptCreatedAttribute ),
 	SendPropBool( SENDINFO( m_bInitialized ) ),
@@ -404,6 +407,9 @@ void CScriptCreatedItem::UpdateDescription( void )
 void CScriptCreatedItem::BuildItemName( void )
 {
 #if 1 // #ifndef _LINUX
+	if( !g_pVGuiLocalize )
+		return;
+
 	memset( m_wszItemName, 0, sizeof(m_wszItemName) );
 	memset( m_szItemName, 0, sizeof(m_szItemName) );
 
@@ -522,6 +528,9 @@ void CScriptCreatedItem::BuildItemName( void )
 void CScriptCreatedItem::BuildAttributeDescription( void )
 {
 #if 1 // #ifndef _LINUX
+	if( !g_pVGuiLocalize )
+		return;
+
 	memset( m_szAttributeDescription, 0, sizeof(m_szAttributeDescription) );
 
 	// Start with a single line for the item name & type
@@ -557,11 +566,18 @@ void CScriptCreatedItem::BuildAttributeDescription( void )
 void CScriptCreatedItem::SetItemName( const wchar_t *wszItemName )
 {
 	Q_wcsncpy( m_wszItemName, wszItemName, sizeof( m_wszItemName ) );
+
+	if( !g_pVGuiLocalize )
+		return;
+
 	g_pVGuiLocalize->ConvertUnicodeToANSI( m_wszItemName, m_szItemName, sizeof( m_szItemName ) );
 }
 
 void CScriptCreatedItem::SetItemName( const char *szItemName )
 {
+	if( !g_pVGuiLocalize )
+		return;
+
 	Q_strcpy( m_szItemName, szItemName );
 
 	wchar_t *pLocalizedText = g_pVGuiLocalize->Find( m_szItemName );

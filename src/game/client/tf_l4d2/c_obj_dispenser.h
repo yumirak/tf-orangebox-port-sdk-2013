@@ -47,7 +47,7 @@ private:
 	struct healingtargeteffects_t
 	{
 		C_BaseEntity		*pTarget;
-		CUtlReference<CNewParticleEffect> pEffect;
+		CNewParticleEffect	*pEffect;
 	};
 	CUtlVector<healingtargeteffects_t> m_hHealingTargetEffects;
 
